@@ -26,6 +26,18 @@
 
             <section class="flex flex-col w-full gap-2">
                 <p class="text-xs font-semibold text-base-content px-1">
+                    {% trans "Badges" %}
+                </p>
+                <div class="grid grid-cols-4 gap-2 px-1">
+                    {% for badge in profile_context.badges %}
+                        <c-users.badge :badge="badge"
+                                       position="{% if forloop.first %}first{% elif forloop.last %}last{% else %}middle{% endif %}" />
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="flex flex-col w-full gap-2">
+                <p class="text-xs font-semibold text-base-content px-1">
                     {% trans "Platform transparency metrics" %}
                 </p>
                 <div class="grid w-full grid-cols-1 gap-3 pt-2 sm:grid-cols-2">

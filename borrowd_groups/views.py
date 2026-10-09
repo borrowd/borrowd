@@ -28,6 +28,7 @@ from borrowd.util import (
     BorrowdTemplateFinderMixin,
     resolve_back_url,
 )
+from borrowd_badges.services import award_local_activist_if_needed
 from borrowd_items.models import (
     GROUP_LEAVE_BLOCKING_TRANSACTION_STATUSES,
     Transaction,
@@ -258,6 +259,7 @@ class GroupCreateView(
 
         response = super().form_valid(form)
         NotificationService.send_add_profile_photo_nudge_if_needed(form.instance)
+        award_local_activist_if_needed(get_authenticated_user(self.request))
         return response
 
     def form_invalid(self, form: GroupCreateForm) -> HttpResponse:
