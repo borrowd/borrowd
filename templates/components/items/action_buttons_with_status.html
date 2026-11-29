@@ -1,4 +1,4 @@
-{% load heroicons %}
+{% load heroicons i18n %}
 
 {% comment %}
 Action Buttons Component
@@ -32,7 +32,7 @@ For variant='card', also accepts:
                     </div>
                 </div>
             {% endif %}
-            {% for action in action_context.actions %}
+            {% for action in action_context.card_button_actions %}
                 <!-- Modal actions -->
                 <!-- Modal's hidden form handles the actual POST -->
                 {% if action.name == 'REQUEST_ITEM' %}
@@ -99,7 +99,7 @@ For variant='card', also accepts:
                     <div class="flex-1">
                         <button type="button"
                                 onclick="showModal('giveaway-offer-modal{{ modal_suffix }}')"
-                                class="btn btn-warning btn-sm md:btn-md w-full">
+                                class="btn btn-soft btn-primary btn-sm md:btn-md w-full">
                             Give away
                         </button>
                     </div>
@@ -224,6 +224,47 @@ For variant='card', also accepts:
                     </form>
                 {% endif %}
             {% endfor %}
+            {% if action_context.card_overflow_actions %}
+                <!-- Overflow menu: opens upward so the card's overflow-hidden doesn't clip it -->
+                <div class="relative shrink-0"
+                     x-data="{ open: false }"
+                     @keydown.escape.window="open = false">
+                    <button type="button"
+                            @click="open = !open"
+                            :aria-expanded="open"
+                            aria-haspopup="menu"
+                            aria-label="{% translate 'More actions' %}"
+                            class="btn btn-ghost btn-sm md:btn-md btn-square">
+                        {% heroicon_mini "ellipsis-vertical" class="size-5" %}
+                    </button>
+                    <div x-show="open"
+                         x-cloak
+                         @click.away="open = false"
+                         role="menu"
+                         class="absolute right-0 bottom-full mb-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
+                        {% for action in action_context.card_overflow_actions %}
+                            {% if action.name == 'OFFER_GIVEAWAY' %}
+                                <button type="button"
+                                        role="menuitem"
+                                        onclick="showModal('giveaway-offer-modal{{ modal_suffix }}')"
+                                        class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
+                                    {% translate "Give away" %}
+                                </button>
+                            {% else %}
+                                <form method="POST" action="{% url 'item-borrow' item.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="{{ action.name }}">
+                                    <button type="submit"
+                                            role="menuitem"
+                                            class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
+                                        {{ action.label }}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
         </div>
 
     {% else %}

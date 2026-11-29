@@ -89,6 +89,29 @@ class ItemActionContext:
     # Non-interactive text to show in place of action buttons
     waiting_text: str | None = None
 
+    # Most buttons an item card's action row holds; the rest go in an overflow menu.
+    MAX_CARD_BUTTONS = 2
+
+    @property
+    def _card_actions(self) -> tuple[ItemAction, ...]:
+        """Actions the card renders itself, excluding those the modals own."""
+        return tuple(
+            action
+            for action in self.actions
+            if action != ItemAction.RESOLVE_DISPUTE_NOT_RETURNED
+        )
+
+    @property
+    def card_button_actions(self) -> tuple[ItemAction, ...]:
+        """Actions shown as buttons in the card's action row."""
+        slots = self.MAX_CARD_BUTTONS - (1 if self.waiting_text else 0)
+        return self._card_actions[:slots]
+
+    @property
+    def card_overflow_actions(self) -> tuple[ItemAction, ...]:
+        """Actions that don't fit in the card's action row."""
+        return self._card_actions[len(self.card_button_actions) :]
+
 
 @dataclass
 class PrecomputedItemState:
