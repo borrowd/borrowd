@@ -27,6 +27,9 @@ jobs:
         id: filter
         if: github.event_name == 'pull_request'
         with:
+          # `every` makes the `!` rules exclude files; under the default
+          # `some`, `'**'` would match every file regardless.
+          predicate-quantifier: every
           filters: |
             code:
               - '**'
