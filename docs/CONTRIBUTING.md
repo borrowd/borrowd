@@ -361,6 +361,10 @@ uv run manage.py makemessages -l en --keep-pot --add-location=file \
 churn the catalogue. Compiled `.mo` files are built at deploy time and
 are never committed.
 
+Every run rewrites the `POT-Creation-Date` header in `locale/django.pot`.
+If that is the only change in `git status`, discard it with
+`git checkout locale/django.pot`.
+
 ## Users and Authentication
 
 We use [django-allauth](https://allauth.org/) for authentication. The
