@@ -2439,6 +2439,28 @@ class BulkToggleCreatesRowsTests(TestCase):
                 pref.email_enabled, f"{ntype_value} email should be enabled"
             )
 
+    def test_created_rows_use_the_sender_defaults_for_other_channels(self) -> None:
+        """A row created by a toggle matches what the sender would create,
+        so an email-excluded type keeps email off when in-app is toggled."""
+        NotificationPreference.objects.filter(
+            user=self.user,
+            notification_type=NotificationType.ITEM_ADDED_NEEDS_GROUP.value,
+        ).delete()
+
+        response = self.client.post(
+            "/settings/notifications/bulk-toggle/",
+            {"scope": "onboarding", "channel": "APP", "enabled": "true"},
+        )
+        self.assertEqual(response.status_code, 204)
+
+        pref = NotificationPreference.objects.get(
+            user=self.user,
+            notification_type=NotificationType.ITEM_ADDED_NEEDS_GROUP.value,
+        )
+        self.assertTrue(pref.in_app_enabled)
+        self.assertFalse(pref.email_enabled)
+        self.assertFalse(pref.push_enabled)
+
 
 class NotificationIconTests(TestCase):
     """_get_notification_icon picks a type's own icon over its row's."""

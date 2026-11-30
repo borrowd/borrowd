@@ -255,9 +255,6 @@ def _build_preferences_context(user: BorrowdUser) -> dict[str, Any]:
         if cat["slug"] == "messages" and not settings.MESSAGING_ENABLED:
             continue
 
-        cat_optional_app = True
-        cat_optional_email = True
-        cat_optional_push = True
         cat_has_togglable_email = False
 
         types_ctx = []
@@ -281,20 +278,8 @@ def _build_preferences_context(user: BorrowdUser) -> dict[str, Any]:
             )
             push_on = stored["push_enabled"]
 
-            if not is_mandatory:
-                if not app_on:
-                    cat_optional_app = False
-                # Excluded types don't count toward "all optional types have
-                # email on" -- their email is forced off, the same way
-                # mandatory types are excluded for forcing it on.
-                if not is_email_excluded and not email_on:
-                    cat_optional_email = False
-                if not is_email_excluded:
-                    cat_has_togglable_email = True
-
-            # push are not mendatory
-            if not push_on:
-                cat_optional_push = False
+            if not is_mandatory and not is_email_excluded:
+                cat_has_togglable_email = True
 
             types_ctx.append(
                 {
@@ -316,9 +301,6 @@ def _build_preferences_context(user: BorrowdUser) -> dict[str, Any]:
                 "always_sent": cat["always_sent"],
                 "included": cat["included"],
                 "types": types_ctx,
-                "all_optional_app_enabled": cat_optional_app,
-                "all_optional_email_enabled": cat_optional_email,
-                "all_optional_push_enabled": cat_optional_push,
                 "has_togglable_email": cat_has_togglable_email,
             }
         )
@@ -385,6 +367,7 @@ def bulk_toggle_preferences(request: HttpRequest) -> HttpResponse:
             user=user,
             notification_type=ntype.value,
             defaults={field_name: enabled},
+            create_defaults={**default_preference_values(ntype), field_name: enabled},
         )
 
     return HttpResponse(status=204)
