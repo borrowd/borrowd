@@ -2462,6 +2462,108 @@ class BulkToggleCreatesRowsTests(TestCase):
         self.assertFalse(pref.push_enabled)
 
 
+class NormalizeMixedCategoryPreferencesMigrationTests(TestCase):
+    """The 0018 migration turns on the off events in any row and channel
+    whose switch controls some on and some off events, and leaves rows whose
+    events are all off alone."""
+
+    def setUp(self) -> None:
+        self.user = BorrowdUser.objects.create_user(
+            username="veteran", email="veteran@example.com", password="password"
+        )
+
+    def _set(self, ntype: NotificationType, **fields: bool) -> None:
+        NotificationPreference.objects.filter(
+            user=self.user, notification_type=ntype.value
+        ).update(**fields)
+
+    def _get(self, ntype: NotificationType) -> NotificationPreference:
+        return NotificationPreference.objects.get(
+            user=self.user, notification_type=ntype.value
+        )
+
+    def _migrate(self) -> None:
+        from django.apps import apps as live_apps
+
+        migration_module = importlib.import_module(
+            "borrowd_notifications.migrations.0018_normalize_mixed_category_preferences"
+        )
+        migration_module.normalize_mixed_category_preferences(live_apps, None)
+
+    def test_turns_on_the_off_events_in_a_mixed_row(self) -> None:
+        self._set(NotificationType.ITEM_REQUEST_DENIED, email_enabled=False)
+        self._set(NotificationType.ITEM_DISPUTED, in_app_enabled=False)
+
+        self._migrate()
+
+        self.assertTrue(self._get(NotificationType.ITEM_REQUEST_DENIED).email_enabled)
+        self.assertTrue(self._get(NotificationType.ITEM_DISPUTED).in_app_enabled)
+
+    def test_leaves_a_row_that_is_all_off(self) -> None:
+        optional_groups = [
+            NotificationType.GROUP_MEMBER_JOINED,
+            NotificationType.COMMUNITY_REQUEST_POSTED,
+            NotificationType.GROUP_NEEDS_MODERATOR,
+            NotificationType.MEMBERSHIP_APPROVED,
+        ]
+        for ntype in optional_groups:
+            self._set(ntype, email_enabled=False)
+
+        self._migrate()
+
+        for ntype in optional_groups:
+            self.assertFalse(self._get(ntype).email_enabled, ntype)
+
+    def test_ignores_mandatory_and_email_excluded_types(self) -> None:
+        """A mandatory type that's off doesn't make the row mixed, and an
+        email-excluded type's email stays off."""
+        self._set(NotificationType.MEMBERSHIP_PENDING, email_enabled=False)
+        self._set(NotificationType.ITEM_ADDED_NEEDS_GROUP, in_app_enabled=False)
+
+        self._migrate()
+
+        self.assertFalse(self._get(NotificationType.MEMBERSHIP_PENDING).email_enabled)
+        self.assertTrue(
+            self._get(NotificationType.ITEM_ADDED_NEEDS_GROUP).in_app_enabled
+        )
+        for ntype in NotificationType.email_excluded_types():
+            self.assertFalse(self._get(ntype).email_enabled, ntype)
+
+    def test_turns_on_push_in_a_mixed_row(self) -> None:
+        self._set(NotificationType.ITEM_SUBSCRIPTION, push_enabled=True)
+
+        self._migrate()
+
+        self.assertTrue(
+            self._get(NotificationType.ITEM_NOTIFY_WHEN_AVAILABLE).push_enabled
+        )
+
+    def test_leaves_push_off_when_the_row_is_all_off(self) -> None:
+        self._migrate()
+
+        self.assertFalse(
+            NotificationPreference.objects.filter(
+                user=self.user, push_enabled=True
+            ).exists()
+        )
+
+    def test_creates_a_missing_row_that_needs_turning_on(self) -> None:
+        """A missing row counts as its defaults (push off), so it's created
+        with push on when the rest of its row has push on."""
+        self._set(NotificationType.ITEM_SUBSCRIPTION, push_enabled=True)
+        NotificationPreference.objects.filter(
+            user=self.user,
+            notification_type=NotificationType.ITEM_NOTIFY_WHEN_AVAILABLE.value,
+        ).delete()
+
+        self._migrate()
+
+        pref = self._get(NotificationType.ITEM_NOTIFY_WHEN_AVAILABLE)
+        self.assertTrue(pref.push_enabled)
+        self.assertTrue(pref.in_app_enabled)
+        self.assertTrue(pref.email_enabled)
+
+
 class NotificationIconTests(TestCase):
     """_get_notification_icon picks a type's own icon over its row's."""
 
