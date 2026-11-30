@@ -379,4 +379,9 @@ if IS_RUNNING_MANAGE_PY_TESTS:
         "propagate": False,
     }
 
+# Password hashing is deliberately slow; the suite creates and logs in many
+# users, so use a fast hasher while running tests.
+if IS_RUNNING_MANAGE_PY_TESTS:
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
 SENTRY_DSN = "https://ba24455003326bec7fc90b49af2d5c27@o4510502108594176.ingest.us.sentry.io/4510660596137984"
