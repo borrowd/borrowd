@@ -242,6 +242,7 @@ For variant='card', also accepts:
                          @click.away="open = false"
                          role="menu"
                          class="absolute right-0 bottom-full mb-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
+                        {# Only actions with an entry here can overflow; each needs the same confirmation step as its button. #}
                         {% for action in action_context.card_overflow_actions %}
                             {% if action.name == 'OFFER_GIVEAWAY' %}
                                 <button type="button"
@@ -250,16 +251,6 @@ For variant='card', also accepts:
                                         class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
                                     {% translate "Give away" %}
                                 </button>
-                            {% else %}
-                                <form method="POST" action="{% url 'item-borrow' item.pk %}">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="action" value="{{ action.name }}">
-                                    <button type="submit"
-                                            role="menuitem"
-                                            class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
-                                        {{ action.label }}
-                                    </button>
-                                </form>
                             {% endif %}
                         {% endfor %}
                     </div>

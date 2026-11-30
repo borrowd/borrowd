@@ -100,3 +100,18 @@ class CardActionRowRenderTests(SimpleTestCase):
             )
         )
         self.assertNotIn('aria-haspopup="menu"', html)
+
+    def test_overflow_action_without_menu_entry_is_not_posted_bare(self) -> None:
+        """Actions that need a confirmation modal must not render as a bare POST."""
+        html = render_card_actions(
+            ItemActionContext(
+                actions=(
+                    ItemAction.CONFIRM_RETURNED,
+                    ItemAction.REQUEST_RETURN,
+                    ItemAction.RAISE_DISPUTE,
+                ),
+                status_text="",
+            )
+        )
+        self.assertNotIn('value="RAISE_DISPUTE"', html)
+        self.assertNotIn('role="menuitem"', html)

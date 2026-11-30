@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Optional, cast
+from typing import TYPE_CHECKING, ClassVar, Optional, cast
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -90,11 +90,14 @@ class ItemActionContext:
     waiting_text: str | None = None
 
     # Most buttons an item card's action row holds; the rest go in an overflow menu.
-    MAX_CARD_BUTTONS = 2
+    MAX_CARD_BUTTONS: ClassVar[int] = 2
 
     @property
     def _card_actions(self) -> tuple[ItemAction, ...]:
-        """Actions the card renders itself, excluding those the modals own."""
+        """
+        Actions the card renders itself. RESOLVE_DISPUTE_NOT_RETURNED is
+        offered inside the dispute resolution modal, so it has no card entry.
+        """
         return tuple(
             action
             for action in self.actions
