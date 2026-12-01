@@ -26,6 +26,25 @@ def render_card_actions(action_context: ItemActionContext) -> str:
 
 
 class ActionContextSplitTests(SimpleTestCase):
+    def test_unsupported_third_action_stays_a_button(self) -> None:
+        context = ItemActionContext(
+            actions=(
+                ItemAction.CONFIRM_RETURNED,
+                ItemAction.REQUEST_RETURN,
+                ItemAction.RAISE_DISPUTE,
+            ),
+            status_text="",
+        )
+        self.assertEqual(
+            context.card_button_actions,
+            (
+                ItemAction.CONFIRM_RETURNED,
+                ItemAction.REQUEST_RETURN,
+                ItemAction.RAISE_DISPUTE,
+            ),
+        )
+        self.assertEqual(context.card_overflow_actions, ())
+
     def test_lent_item_lender_overflows_give_away(self) -> None:
         context = ItemActionContext(
             actions=(
@@ -51,12 +70,12 @@ class ActionContextSplitTests(SimpleTestCase):
 
     def test_waiting_text_takes_a_button_slot(self) -> None:
         context = ItemActionContext(
-            actions=(ItemAction.CONFIRM_RETURNED, ItemAction.REQUEST_RETURN),
+            actions=(ItemAction.CONFIRM_RETURNED, ItemAction.OFFER_GIVEAWAY),
             status_text="",
             waiting_text="Waiting",
         )
         self.assertEqual(context.card_button_actions, (ItemAction.CONFIRM_RETURNED,))
-        self.assertEqual(context.card_overflow_actions, (ItemAction.REQUEST_RETURN,))
+        self.assertEqual(context.card_overflow_actions, (ItemAction.OFFER_GIVEAWAY,))
 
     def test_modal_owned_action_takes_no_slot(self) -> None:
         context = ItemActionContext(
@@ -101,8 +120,8 @@ class CardActionRowRenderTests(SimpleTestCase):
         )
         self.assertNotIn('aria-haspopup="menu"', html)
 
-    def test_overflow_action_without_menu_entry_is_not_posted_bare(self) -> None:
-        """Actions that need a confirmation modal must not render as a bare POST."""
+    def test_unsupported_third_action_stays_a_button(self) -> None:
+        """An action the menu can't hold is still shown, with its own modal."""
         html = render_card_actions(
             ItemActionContext(
                 actions=(
@@ -113,5 +132,5 @@ class CardActionRowRenderTests(SimpleTestCase):
                 status_text="",
             )
         )
-        self.assertNotIn('value="RAISE_DISPUTE"', html)
-        self.assertNotIn('role="menuitem"', html)
+        self.assertIn("raise-dispute-modal-1", html)
+        self.assertNotIn('aria-haspopup="menu"', html)

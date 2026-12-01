@@ -89,8 +89,12 @@ class ItemActionContext:
     # Non-interactive text to show in place of action buttons
     waiting_text: str | None = None
 
-    # Most buttons an item card's action row holds; the rest go in an overflow menu.
+    # Most buttons an item card's action row holds; later actions that the card's
+    # overflow menu supports go in the menu instead.
     MAX_CARD_BUTTONS: ClassVar[int] = 2
+    CARD_OVERFLOW_ACTIONS: ClassVar[frozenset[ItemAction]] = frozenset(
+        {ItemAction.OFFER_GIVEAWAY}
+    )
 
     @property
     def _card_actions(self) -> tuple[ItemAction, ...]:
@@ -105,15 +109,32 @@ class ItemActionContext:
         )
 
     @property
+    def _card_button_slots(self) -> int:
+        return self.MAX_CARD_BUTTONS - (1 if self.waiting_text else 0)
+
+    @property
     def card_button_actions(self) -> tuple[ItemAction, ...]:
-        """Actions shown as buttons in the card's action row."""
-        slots = self.MAX_CARD_BUTTONS - (1 if self.waiting_text else 0)
-        return self._card_actions[:slots]
+        """
+        Actions shown as buttons in the card's action row: the first ones that
+        fit, plus any later action the overflow menu can't hold, so no action
+        is ever dropped.
+        """
+        slots = self._card_button_slots
+        actions = self._card_actions
+        return actions[:slots] + tuple(
+            action
+            for action in actions[slots:]
+            if action not in self.CARD_OVERFLOW_ACTIONS
+        )
 
     @property
     def card_overflow_actions(self) -> tuple[ItemAction, ...]:
-        """Actions that don't fit in the card's action row."""
-        return self._card_actions[len(self.card_button_actions) :]
+        """Actions beyond the card's button slots that the overflow menu holds."""
+        return tuple(
+            action
+            for action in self._card_actions[self._card_button_slots :]
+            if action in self.CARD_OVERFLOW_ACTIONS
+        )
 
 
 @dataclass
