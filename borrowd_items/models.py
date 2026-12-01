@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Optional, cast
+from typing import TYPE_CHECKING, ClassVar, Optional, cast
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -88,6 +88,53 @@ class ItemActionContext:
     status_text: str
     # Non-interactive text to show in place of action buttons
     waiting_text: str | None = None
+
+    # Most buttons an item card's action row holds; later actions that the card's
+    # overflow menu supports go in the menu instead.
+    MAX_CARD_BUTTONS: ClassVar[int] = 2
+    CARD_OVERFLOW_ACTIONS: ClassVar[frozenset[ItemAction]] = frozenset(
+        {ItemAction.OFFER_GIVEAWAY}
+    )
+
+    @property
+    def _card_actions(self) -> tuple[ItemAction, ...]:
+        """
+        Actions the card renders itself. RESOLVE_DISPUTE_NOT_RETURNED is
+        offered inside the dispute resolution modal, so it has no card entry.
+        """
+        return tuple(
+            action
+            for action in self.actions
+            if action != ItemAction.RESOLVE_DISPUTE_NOT_RETURNED
+        )
+
+    @property
+    def _card_button_slots(self) -> int:
+        return self.MAX_CARD_BUTTONS - (1 if self.waiting_text else 0)
+
+    @property
+    def card_button_actions(self) -> tuple[ItemAction, ...]:
+        """
+        Actions shown as buttons in the card's action row: the first ones that
+        fit, plus any later action the overflow menu can't hold, so no action
+        is ever dropped.
+        """
+        slots = self._card_button_slots
+        actions = self._card_actions
+        return actions[:slots] + tuple(
+            action
+            for action in actions[slots:]
+            if action not in self.CARD_OVERFLOW_ACTIONS
+        )
+
+    @property
+    def card_overflow_actions(self) -> tuple[ItemAction, ...]:
+        """Actions beyond the card's button slots that the overflow menu holds."""
+        return tuple(
+            action
+            for action in self._card_actions[self._card_button_slots :]
+            if action in self.CARD_OVERFLOW_ACTIONS
+        )
 
 
 @dataclass
