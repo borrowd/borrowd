@@ -3,6 +3,7 @@ from typing import Any, cast
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import FileExtensionValidator
+from django.utils.translation import gettext_lazy as _
 
 from borrowd.validators import (
     ALLOWED_IMAGE_ACCEPT,
@@ -13,7 +14,7 @@ from borrowd.validators import (
 from borrowd_groups.models import BorrowdGroup
 from borrowd_users.models import BorrowdUser
 
-DUPLICATE_GROUP_NAME_ERROR = "You already have a group with this name."
+DUPLICATE_GROUP_NAME_ERROR = _("You already have a group with this name.")
 
 
 class BorrowdGroupForm(forms.ModelForm[BorrowdGroup]):
@@ -21,7 +22,7 @@ class BorrowdGroupForm(forms.ModelForm[BorrowdGroup]):
 
     banner = forms.ImageField(
         required=False,
-        label="Picture (optional)",
+        label=_("Picture (optional)"),
         validators=[
             FileExtensionValidator(allowed_extensions=ALLOWED_IMAGE_EXTENSIONS)
         ],
@@ -57,8 +58,8 @@ class BorrowdGroupForm(forms.ModelForm[BorrowdGroup]):
         ]
 
         labels = {
-            "name": "Group name",
-            "description": "Group description",
+            "name": _("Group name"),
+            "description": _("Group description"),
             "membership_requires_approval": "",
             "members_can_share_invite_link": "",
         }
@@ -73,7 +74,7 @@ class BorrowdGroupForm(forms.ModelForm[BorrowdGroup]):
             "description": forms.Textarea(
                 attrs={
                     "class": "block w-full h-20 px-3 py-2 box-border",
-                    "placeholder": "Enter a helpful description for your group",
+                    "placeholder": _("Enter a helpful description for your group"),
                 }
             ),
             "membership_requires_approval": forms.CheckboxInput(
@@ -100,7 +101,7 @@ class BorrowdGroupForm(forms.ModelForm[BorrowdGroup]):
         name: str | None = self.cleaned_data.get("name")
 
         if not name:
-            raise forms.ValidationError("Group name is required.")
+            raise forms.ValidationError(_("Group name is required."))
 
         # Check for duplicate group names owned by the same user
         queryset = BorrowdGroup.objects.filter(

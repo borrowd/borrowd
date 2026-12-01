@@ -1,15 +1,15 @@
 {% extends "groups/layout.html" %}
 
-{% load heroicons %}
+{% load heroicons i18n %}
 
 {% comment %} This template is used for both
 creating and editing. Checking `view.object.pk` is strangely the best way to
 check if we are creating or editing. {% endcomment %}
 {% block head_title %}
     {% if not view.object.pk %}
-        Create group
+        {% translate "Create group" %}
     {% else %}
-        Edit group
+        {% translate "Edit group" %}
     {% endif %}
 {% endblock %}
 
@@ -21,9 +21,9 @@ check if we are creating or editing. {% endcomment %}
     {% load static %}
 
     {% if not view.object.pk %}
-        <c-page-header title="Create group" />
+        <c-page-header title="{% translate 'Create group' %}" />
     {% else %}
-        <c-page-header title="Edit group" />
+        <c-page-header title="{% translate 'Edit group' %}" />
     {% endif %}
 
     <c-form.frame enctype="multipart/form-data">
@@ -102,14 +102,14 @@ check if we are creating or editing. {% endcomment %}
                                              x-show="showExisting">
                                             <div class="w-full aspect-square overflow-hidden rounded-t">
                                                 <img src="{{ view.object.banner.url }}"
-                                                     alt="Current picture"
+                                                     alt="{% translate 'Current picture' %}"
                                                      class="w-full h-full object-cover" />
                                             </div>
                                             <button type="button"
                                                     class="btn btn-xs gap-1 mt-2 text-[11px] font-semibold"
                                                     @click="removeExisting()">
                                                 {% heroicon_mini "trash" class="size-3" %}
-                                                Remove
+                                                {% translate "Remove" %}
                                             </button>
                                         </div>
                                     {% endif %}
@@ -119,15 +119,15 @@ check if we are creating or editing. {% endcomment %}
                                         <div class="border border-dashed border-base-content/30 rounded flex flex-col items-center pb-2 overflow-hidden w-full max-w-[96px] relative">
                                             <div class="w-full aspect-square overflow-hidden rounded-t">
                                                 <img :src="pendingPreview"
-                                                     alt="Pending upload"
+                                                     alt="{% translate 'Pending upload' %}"
                                                      class="w-full h-full object-cover" />
                                             </div>
-                                            <span class="absolute top-1 right-1 bg-base-content/70 text-base-100 text-[9px] font-semibold px-1 py-px rounded leading-none">New</span>
+                                            <span class="absolute top-1 right-1 bg-base-content/70 text-base-100 text-[9px] font-semibold px-1 py-px rounded leading-none">{% translate "New" %}</span>
                                             <button type="button"
                                                     class="btn btn-xs gap-1 mt-2 text-[11px] font-semibold"
                                                     @click="removePending()">
                                                 {% heroicon_mini "trash" class="size-3" %}
-                                                Remove
+                                                {% translate "Remove" %}
                                             </button>
                                         </div>
                                     </template>
@@ -136,11 +136,11 @@ check if we are creating or editing. {% endcomment %}
                                 {# File picker — hidden once a pending file is selected (only one banner allowed) #}
                                 <fieldset class="fieldset w-full gap-0 px-2.5" x-show="!pendingPreview">
                                     <legend class="fieldset-legend text-xs font-semibold text-base-content/60">
-                                        Upload picture
+                                        {% translate "Upload picture" %}
                                     </legend>
                                     <label class="border border-base-content/20 rounded flex items-center w-full cursor-pointer bg-primary-content hover:bg-base-200/40 transition-colors h-10 overflow-hidden">
-                                        <span class="inline-flex items-center justify-center self-stretch bg-base-200 font-semibold text-sm px-4 shrink-0">Choose file</span>
-                                        <span class="text-base-content/50 text-sm truncate px-4">No file chosen</span>
+                                        <span class="inline-flex items-center justify-center self-stretch bg-base-200 font-semibold text-sm px-4 shrink-0">{% translate "Choose file" %}</span>
+                                        <span class="text-base-content/50 text-sm truncate px-4">{% translate "No file chosen" %}</span>
                                         {# Picker input — no name, so it is never submitted. Cleared after each selection. #}
                                         <input type="file"
                                                accept="image/*"
@@ -153,7 +153,7 @@ check if we are creating or editing. {% endcomment %}
                                         </div>
                                     {% endif %}
                                     <div class="label pt-1">
-                                        <span class="label-text-alt text-base-content/60">Max size 10MB</span>
+                                        <span class="label-text-alt text-base-content/60">{% translate "Max size 10MB" %}</span>
                                     </div>
                                 </fieldset>
 
@@ -180,14 +180,14 @@ check if we are creating or editing. {% endcomment %}
             {% endfor %}
         </div>
         <div class="flex items-center justify-end gap-4 pt-4">
-            <a href="{{ back_url }}" class="btn btn-ghost">Cancel</a>
+            <a href="{{ back_url }}" class="btn btn-ghost">{% translate "Cancel" %}</a>
             {% if form.instance.pk %}
                 <button type="submit" class="btn btn-primary" x-bind:disabled="isSubmitting">
-                    Save changes
+                    {% translate "Save changes" %}
                 </button>
             {% else %}
                 <button type="submit" class="btn btn-primary" x-bind:disabled="isSubmitting">
-                    Create group
+                    {% translate "Create group" %}
                 </button>
             {% endif %}
         </div>

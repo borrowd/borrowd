@@ -23,6 +23,7 @@ from django.db.models import (
 )
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from imagekit.models import ProcessedImageField
 from imagekit.processors import ResizeToFit
 
@@ -333,11 +334,11 @@ class BorrowdGroup(Model):
 
 
 class MembershipStatus(TextChoices):
-    PENDING = ("PENDING", "Pending")
-    ACTIVE = ("ACTIVE", "Active")
-    SUSPENDED = ("SUSPENDED", "Suspended")
-    BANNED = ("BANNED", "Banned")
-    ENDED = ("ENDED", "Ended")
+    PENDING = ("PENDING", _("Pending"))
+    ACTIVE = ("ACTIVE", _("Active"))
+    SUSPENDED = ("SUSPENDED", _("Suspended"))
+    BANNED = ("BANNED", _("Banned"))
+    ENDED = ("ENDED", _("Ended"))
 
 
 class MembershipJoinMethod(TextChoices):

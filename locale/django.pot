@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 02:14+0000\n"
+"POT-Creation-Date: 2026-12-01 02:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,15 +22,177 @@ msgstr ""
 msgid "English"
 msgstr ""
 
-#: borrowd_items/filters.py templates/components/items/filter_form.html
+#: borrowd_groups/filters.py borrowd_items/filters.py
+#: templates/components/items/filter_form.html
 msgid "Search"
+msgstr ""
+
+#: borrowd_groups/forms.py
+msgid "You already have a group with this name."
+msgstr ""
+
+#: borrowd_groups/forms.py
+msgid "Picture (optional)"
+msgstr ""
+
+#: borrowd_groups/forms.py
+msgid "Group name"
+msgstr ""
+
+#: borrowd_groups/forms.py
+msgid "Group description"
+msgstr ""
+
+#: borrowd_groups/forms.py
+msgid "Enter a helpful description for your group"
+msgstr ""
+
+#: borrowd_groups/forms.py
+msgid "Group name is required."
+msgstr ""
+
+#: borrowd_groups/models.py templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+#: templates/groups/group_list_card.html
+msgid "Pending"
+msgstr ""
+
+#: borrowd_groups/models.py
+msgid "Active"
+msgstr ""
+
+#: borrowd_groups/models.py
+msgid "Suspended"
+msgstr ""
+
+#: borrowd_groups/models.py
+msgid "Banned"
+msgstr ""
+
+#: borrowd_groups/models.py
+msgid "Ended"
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "Moderator"
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "Member"
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "Invite link reset. Old links and printed posters no longer work."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "Your request is still pending."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "You are already a member of this group."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "You cannot join this group while membership is suspended."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "You cannot join this group while membership is banned."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "You cannot join this group while membership is ended."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "Your request is pending approval by a moderator."
+msgstr ""
+
+#: borrowd_groups/views.py
+#, python-format
+msgid "Thanks for joining %(group)s!"
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "All"
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "You manage"
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "Group not found."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "You do not have permission to remove members."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "Member not found in this group."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "You cannot remove yourself from the group."
+msgstr ""
+
+#: borrowd_groups/views.py
+#, python-format
+msgid "Cannot remove %(member)s: they are the last moderator of this group."
+msgstr ""
+
+#: borrowd_groups/views.py
+#, python-format
+msgid "%(member)s has been removed from the group."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "Request approved."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "Request denied."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "You don't have a pending request for this group."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "Your request has been cancelled."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "You are not a member of this group."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid ""
+"You must first confirm the return of any borrowed items before leaving this "
+"group."
+msgstr ""
+
+#: borrowd_groups/views.py
+#, python-format
+msgid "You left %(group)s."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "This group already has a moderator."
+msgstr ""
+
+#: borrowd_groups/views.py
+msgid "You’re now a moderator"
 msgstr ""
 
 #: borrowd_items/filters.py templates/items/item_form.html
 msgid "Categories"
 msgstr ""
 
-#: borrowd_items/filters.py templates/includes/header.html
+#: borrowd_items/filters.py templates/groups/group_list.html
+#: templates/includes/header.html templates/onboarding/step1.html
 msgid "Groups"
 msgstr ""
 
@@ -582,6 +744,8 @@ msgstr ""
 #: templates/components/items/modals/raise_dispute_modal.html
 #: templates/components/items/modals/request_giveaway_modal.html
 #: templates/components/items/modals/request_return_modal.html
+#: templates/groups/group_detail.html templates/groups/group_form.html
+#: templates/groups/group_invite.html templates/groups/group_list_card.html
 #: templates/items/item_form.html templates/items/itemphoto_form.html
 #: templates/settings/account.html
 msgid "Cancel"
@@ -755,6 +919,7 @@ msgid ""
 msgstr ""
 
 #: templates/account/password_reset.html templates/account/signup.html
+#: templates/onboarding/step1.html templates/onboarding/step2.html
 msgid "Continue"
 msgstr ""
 
@@ -777,6 +942,7 @@ msgid "Return to Log In"
 msgstr ""
 
 #: templates/account/password_reset_from_key.html
+#: templates/onboarding/step2.html templates/onboarding/step3.html
 msgid "Back"
 msgstr ""
 
@@ -886,11 +1052,29 @@ msgstr ""
 msgid "Show password"
 msgstr ""
 
+#: templates/components/groups/member_row.html
+msgid "Are you sure you want to remove this member?"
+msgstr ""
+
+#: templates/components/groups/member_row.html
+msgid "Remove member"
+msgstr ""
+
+#: templates/components/groups/members_list.html
+#, python-format
+msgid "Members (%(n)s)"
+msgstr ""
+
+#: templates/components/groups/members_list.html
+msgid "No members in this group yet."
+msgstr ""
+
 #: templates/components/items/action_buttons_with_status.html
 msgid "Request item"
 msgstr ""
 
 #: templates/components/items/action_buttons_with_status.html
+#: templates/groups/group_join.html
 msgid "Accept"
 msgstr ""
 
@@ -923,6 +1107,7 @@ msgstr ""
 #: templates/components/items/action_buttons_with_status.html
 #: templates/components/items/modals/accept_request_modal.html
 #: templates/components/items/modals/request_item_modal.html
+#: templates/groups/group_join.html
 msgid "Decline"
 msgstr ""
 
@@ -931,6 +1116,7 @@ msgid "Request gift"
 msgstr ""
 
 #: templates/components/items/action_buttons_with_status.html
+#: templates/groups/group_detail.html
 msgid "Approve"
 msgstr ""
 
@@ -1048,11 +1234,6 @@ msgid "Borrowed %(time_ago)s ago by %(person_name)s"
 msgstr ""
 
 #: templates/components/items/item_card_header.html
-#: templates/components/items/search_card.html
-msgid "Pending"
-msgstr ""
-
-#: templates/components/items/item_card_header.html
 #, python-format
 msgid "Return requested by %(person_name)s"
 msgstr ""
@@ -1117,7 +1298,9 @@ msgid ""
 "borrowing and lending."
 msgstr ""
 
-#: templates/components/items/item_grid.html templates/items/item_list.html
+#: templates/components/items/item_grid.html templates/groups/group_form.html
+#: templates/groups/group_list.html templates/groups/group_list_card.html
+#: templates/items/item_list.html
 msgid "Create group"
 msgstr ""
 
@@ -1409,6 +1592,254 @@ msgstr ""
 msgid "close"
 msgstr ""
 
+#: templates/groups/403.html
+msgid "Group access denied"
+msgstr ""
+
+#: templates/groups/403.html
+msgid "You cannot currently access this group."
+msgstr ""
+
+#: templates/groups/403.html
+msgid "Try asking a member of the group for an invitation!"
+msgstr ""
+
+#: templates/groups/__group_delete_content.html
+msgid "Are you sure?"
+msgstr ""
+
+#: templates/groups/__group_delete_content.html
+#, python-format
+msgid "This will permanently remove the group <strong>%(name)s</strong>"
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "Group details"
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "This group doesn’t currently <br /> have a moderator."
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "Would you like to step in?"
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "Become moderator"
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "Group banner image"
+msgstr ""
+
+#: templates/groups/group_detail.html
+#, python-format
+msgid "%(name)s logo"
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "Get invite link"
+msgstr ""
+
+#: templates/groups/group_detail.html templates/groups/group_invite.html
+msgid "Create sharing poster"
+msgstr ""
+
+#: templates/groups/group_detail.html
+#, python-format
+msgid "Pending approval (%(n)s)"
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "Deny"
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "Leave group"
+msgstr ""
+
+#: templates/groups/group_detail.html templates/groups/group_form.html
+msgid "Edit group"
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "Are you sure you want to leave this group?"
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "You will need moderator approval to re-join this group later."
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid ""
+"To continue seeing items shared with this group you will need to re-join "
+"later."
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "You have an active borrowing activity with a member of this group."
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "Got it"
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid ""
+"Before you can leave, you must first confirm the return of any borrowed "
+"items."
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "You have an active lending activity with a member of this group."
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "You're the group moderator. Are you sure you want to leave?"
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid ""
+"If you leave, we'll ask another member of the group to take over as "
+"moderator."
+msgstr ""
+
+#: templates/groups/group_detail.html
+msgid "Until someone accepts, new members won't be able to join the group."
+msgstr ""
+
+#: templates/groups/group_form.html
+msgid "Current picture"
+msgstr ""
+
+#: templates/groups/group_form.html templates/items/item_form.html
+msgid "Remove"
+msgstr ""
+
+#: templates/groups/group_form.html templates/items/item_form.html
+msgid "Pending upload"
+msgstr ""
+
+#: templates/groups/group_form.html templates/items/item_form.html
+msgid "New"
+msgstr ""
+
+#: templates/groups/group_form.html
+msgid "Upload picture"
+msgstr ""
+
+#: templates/groups/group_form.html
+msgid "Choose file"
+msgstr ""
+
+#: templates/groups/group_form.html templates/items/item_form.html
+msgid "No file chosen"
+msgstr ""
+
+#: templates/groups/group_form.html templates/items/item_form.html
+#: templates/users/profile.html
+msgid "Max size 10MB"
+msgstr ""
+
+#: templates/groups/group_form.html templates/items/item_form.html
+msgid "Save changes"
+msgstr ""
+
+#: templates/groups/group_invite.html
+msgid "Group invite"
+msgstr ""
+
+#: templates/groups/group_invite.html
+msgid "Invite link"
+msgstr ""
+
+#: templates/groups/group_invite.html
+msgid "Copy link"
+msgstr ""
+
+#: templates/groups/group_invite.html
+msgid "Reset invite link"
+msgstr ""
+
+#: templates/groups/group_invite.html
+msgid "Reset the invite link?"
+msgstr ""
+
+#: templates/groups/group_invite.html
+msgid "Reset link"
+msgstr ""
+
+#: templates/groups/group_invite.html
+msgid ""
+"The current link and every printed poster will stop working. Anyone who "
+"already joined stays in the group. Share the new link or print a new poster "
+"afterwards."
+msgstr ""
+
+#: templates/groups/group_invite.html
+msgid "Invite link copied to clipboard!"
+msgstr ""
+
+#: templates/groups/group_join.html
+#, python-format
+msgid "Join '%(name)s'!"
+msgstr ""
+
+#: templates/groups/group_join.html
+msgid "Do you want to join this group?"
+msgstr ""
+
+#: templates/groups/group_join.html templates/groups/group_list_card.html
+msgid "Members"
+msgstr ""
+
+#: templates/groups/group_join_error.html
+msgid "Group joining error"
+msgstr ""
+
+#: templates/groups/group_join_error.html
+msgid "Error"
+msgstr ""
+
+#: templates/groups/group_join_error.html
+msgid "Invite link expired"
+msgstr ""
+
+#: templates/groups/group_join_error.html
+msgid "Invite link invalid"
+msgstr ""
+
+#: templates/groups/group_list_card.html
+msgid "Group"
+msgstr ""
+
+#: templates/groups/group_list_card.html
+#, python-format
+msgid "%(name)s banner"
+msgstr ""
+
+#: templates/groups/group_list_card.html
+#, python-format
+msgid "Cancel your request to join %(name)s?"
+msgstr ""
+
+#: templates/groups/group_list_card.html
+msgid "Join requests to review"
+msgstr ""
+
+#: templates/groups/group_list_card.html
+msgid "Needs a moderator"
+msgstr ""
+
+#: templates/groups/group_list_card.html
+msgid "Create a group"
+msgstr ""
+
+#: templates/groups/group_list_card.html
+msgid "Add a group to start sharing and borrowing items"
+msgstr ""
+
 #: templates/groups/group_poster.html
 #, python-format
 msgid "%(name)s poster"
@@ -1528,7 +1959,7 @@ msgstr ""
 msgid "Item search"
 msgstr ""
 
-#: templates/includes/header.html
+#: templates/includes/header.html templates/onboarding/step3.html
 msgid "Community requests"
 msgstr ""
 
@@ -1649,14 +2080,6 @@ msgid "Apply"
 msgstr ""
 
 #: templates/items/item_form.html
-msgid "No file chosen"
-msgstr ""
-
-#: templates/items/item_form.html templates/users/profile.html
-msgid "Max size 10MB"
-msgstr ""
-
-#: templates/items/item_form.html
 msgid "Photos"
 msgstr ""
 
@@ -1664,18 +2087,6 @@ msgstr ""
 #: templates/notifications/_notification_card.html
 #: templates/settings/account.html templates/users/profile.html
 msgid "Delete"
-msgstr ""
-
-#: templates/items/item_form.html
-msgid "Pending upload"
-msgstr ""
-
-#: templates/items/item_form.html
-msgid "New"
-msgstr ""
-
-#: templates/items/item_form.html
-msgid "Remove"
 msgstr ""
 
 #: templates/items/item_form.html
@@ -1695,10 +2106,6 @@ msgid "Photo limit (5) reached. Delete a photo to add another."
 msgstr ""
 
 #: templates/items/item_form.html
-msgid "Save changes"
-msgstr ""
-
-#: templates/items/item_form.html
 msgid "Delete item"
 msgstr ""
 
@@ -1710,7 +2117,7 @@ msgstr ""
 msgid "Yes, delete item"
 msgstr ""
 
-#: templates/items/item_list.html
+#: templates/items/item_list.html templates/onboarding/step2.html
 msgid "Items"
 msgstr ""
 
@@ -1890,6 +2297,48 @@ msgstr ""
 #: templates/notifications/preferences.html
 #, python-format
 msgid "%(name)s: never sent by email"
+msgstr ""
+
+#: templates/onboarding/step1.html
+msgid ""
+"Borrowing only happens within groups of people you already know in real life "
+"- friends, neighbors, family, coworkers, sports teams."
+msgstr ""
+
+#: templates/onboarding/step1.html
+msgid ""
+"If you don't already have a group invitation, you should create your own "
+"group and invite the people you want to start sharing with."
+msgstr ""
+
+#: templates/onboarding/step2.html
+msgid ""
+"When you add items to Borrow'd, you decide which groups you want to share "
+"them with. Your groups are also sharing with you - together, you have a "
+"shared inventory of things!"
+msgstr ""
+
+#: templates/onboarding/step2.html
+msgid ""
+"To borrow an item, request it from the item search page. Use the messaging "
+"feature to ask questions, establish timelines, and organize item pick up."
+msgstr ""
+
+#: templates/onboarding/step3.html
+msgid ""
+"If you can't find the item you need to borrow, you can make a community "
+"request! This alerts the members of your groups that you're looking for "
+"something they may have."
+msgstr ""
+
+#: templates/onboarding/step3.html
+msgid ""
+"Visit the Community requests page to see if you have items the people in "
+"your communities need."
+msgstr ""
+
+#: templates/onboarding/step3.html
+msgid "Get started"
 msgstr ""
 
 #: templates/settings/account.html

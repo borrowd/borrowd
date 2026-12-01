@@ -1,7 +1,9 @@
 {% extends "groups/layout.html" %}
 
+{% load i18n %}
+
 {% block head_title %}
-    Group invite
+    {% translate "Group invite" %}
 {% endblock %}
 
 {% block groups_content %}
@@ -11,7 +13,7 @@
                 {{ object.name }}
             </c-h1>
             <c-h2 class="text-gray-500 mb-4">
-                Invite link
+                {% translate "Invite link" %}
             </c-h2>
             <canvas data-qr-value="{{ join_url }}" class="mb-4"></canvas>
             <p class="text-gray-700 mb-4 break-all whitespace-normal overflow-hidden"
@@ -19,16 +21,16 @@
                 {{ join_url }}
             </p>
             <button class="btn btn-primary" @click.prevent="onShareClick">
-                Copy link
+                {% translate "Copy link" %}
             </button>
             <a class="btn btn-outline btn-primary mt-2"
                href="{% url 'borrowd_groups:group-poster' object.pk %}"
-               target="_blank">Create sharing poster</a>
+               target="_blank">{% translate "Create sharing poster" %}</a>
             {% if can_reset_invite_link %}
                 <button type="button"
                         class="btn btn-ghost text-error mt-2"
                         onclick="showModal('reset-invite-link-modal')">
-                    Reset invite link
+                    {% translate "Reset invite link" %}
                 </button>
             {% endif %}
         </div>
@@ -41,25 +43,26 @@
             {% csrf_token %}
         </form>
         <c-modal modal_id="reset-invite-link-modal"
-                 modal_title="Reset the invite link?"
-                 cancel_button_text="Cancel"
-                 confirm_button_text="Reset link"
+                 modal_title="{% translate 'Reset the invite link?' %}"
+                 cancel_button_text="{% translate 'Cancel' %}"
+                 confirm_button_text="{% translate 'Reset link' %}"
                  confirm_submit_form_id="reset-invite-link-form"
                  button_layout="end"
                  cancel_button_class="btn btn-ghost font-semibold"
                  confirm_button_class="btn btn-error btn-soft font-semibold transition-none hover:scale-100">
             <p class="text-base leading-8">
-                The current link and every printed poster will stop working. Anyone who already joined stays in the group. Share the new link or print a new poster afterwards.
+                {% translate "The current link and every printed poster will stop working. Anyone who already joined stays in the group. Share the new link or print a new poster afterwards." %}
             </p>
         </c-modal>
     {% endif %}
+    {% translate "Invite link copied to clipboard!" as invite_link_copied %}
     <script>
     function onShareClick(e) {
         const inviteLink = document.getElementById('join-link').innerText;
 
         navigator.clipboard.writeText(inviteLink)
             .then(() => {
-                alert('Invite link copied to clipboard!');
+                alert('{{ invite_link_copied|escapejs }}');
             })
             .catch(err => {
                 console.error('Failed to copy text: ', err);
