@@ -1,6 +1,6 @@
 {% extends "layouts/default.html" %}
 
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
     <section class="flex flex-col items-center justify-center min-h-[344px] gap-6 md:gap-8 px-[40px] py-[12px]">
@@ -13,19 +13,19 @@
              src="{% static 'Onboarding Step 2 - Groups.PNG' %}" />
 
         <h2 class="text-center text-[24px] font-normal tracking-tight leading-[120%] font-roboto-slab">
-            Groups
+            {% translate "Groups" %}
         </h2>
 
         <p class="font-roboto text-[16px] font-normal leading-[140%] max-w-[42ch]">
-            Borrowing only happens within groups of people you already know in real life - friends, neighbors, family, coworkers, sports teams.
+            {% translate "Borrowing only happens within groups of people you already know in real life - friends, neighbors, family, coworkers, sports teams." %}
         </p>
         <p class="font-roboto text-[16px] font-normal leading-[140%] max-w-[42ch]">
-            If you don't already have a group invitation, you should create your own group and invite the people you want to start sharing with.
+            {% translate "If you don't already have a group invitation, you should create your own group and invite the people you want to start sharing with." %}
         </p>
 
         <a href="{% url 'onboarding_step2' %}"
            class="bg-primary text-white py-2 px-6 md:px-10 rounded-lg mt-10 font-medium shadow-md hover:shadow-lg hover:bg-[#25448A] active:scale-[0.98] transition">
-            Continue
+            {% translate "Continue" %}
         </a>
     </section>
 {% endblock %}

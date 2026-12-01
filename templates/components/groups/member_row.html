@@ -1,4 +1,4 @@
-{% load heroicons %}
+{% load heroicons i18n %}
 
 <div class="flex items-center py-3">
     <div class="member-avatar mr-3">
@@ -37,13 +37,14 @@
                  @click.away="open = false"
                  class="absolute right-0 w-48 bg-white rounded-md shadow-lg py-1 z-10"
                  :class="placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'">
+                {% translate "Are you sure you want to remove this member?" as remove_member_confirm %}
                 <form method="post"
                       action="{% url 'borrowd_groups:remove-member' object.pk member.user_id %}"
-                      onsubmit=" return confirm('Are you sure you want to remove this member?'); ">
+                      onsubmit=" return confirm('{{ remove_member_confirm|escapejs }}'); ">
                     {% csrf_token %}
                     <button type="submit"
                             class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100">
-                        Remove member
+                        {% translate "Remove member" %}
                     </button>
                 </form>
             </div>
