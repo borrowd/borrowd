@@ -1,4 +1,4 @@
-{% load heroicons %}
+{% load heroicons i18n %}
 
 {% comment %}
 Category Picker Component
@@ -52,7 +52,7 @@ Parameters:
         {% endif %}
 
     {% endfor %}
-    ], toggle(id) { if (this.selectedIds.includes(id)) { this.selectedIds = this.selectedIds.filter(s => s !== id); } else if (this.multiple) { this.selectedIds.push(id); } else { this.selectedIds = [id]; } }, isSelected(id) { return this.selectedIds.includes(id); }, get buttonText() { if (this.selectedIds.length === 0) return 'Select a category'; const names = this.selectedIds.slice(0, 2).map(id => this.categories.find(c => c.id === id)?.name || ''); if (this.selectedIds.length <= 2) return names.join(', '); return names.join(', ') + ' + ' + (this.selectedIds.length - 2) + ' more'; }, /* Snapshot of selectedIds taken when the modal opens. The confirm button stays disabled until the selection differs from it. */ initialIds: [], openCategoryModal() { this.initialIds = [...this.selectedIds]; showModal('{{ modal_id }}'); }, hasChangedSelection() { const a = [...this.selectedIds].sort(); const b = [...this.initialIds].sort(); return JSON.stringify(a) !== JSON.stringify(b); }, clearFilters() { this.selectedIds = []; closeModal('{{ modal_id }}'); }, applyFilters() { closeModal('{{ modal_id }}'); } }">
+    ], toggle(id) { if (this.selectedIds.includes(id)) { this.selectedIds = this.selectedIds.filter(s => s !== id); } else if (this.multiple) { this.selectedIds.push(id); } else { this.selectedIds = [id]; } }, isSelected(id) { return this.selectedIds.includes(id); }, get buttonText() { if (this.selectedIds.length === 0) return '{% translate "Select a category" as select_category %}{{ select_category|escapejs }}'; const names = this.selectedIds.slice(0, 2).map(id => this.categories.find(c => c.id === id)?.name || ''); if (this.selectedIds.length <= 2) return names.join(', '); return names.join(', ') + ' + ' + (this.selectedIds.length - 2) + ' more'; }, /* Snapshot of selectedIds taken when the modal opens. The confirm button stays disabled until the selection differs from it. */ initialIds: [], openCategoryModal() { this.initialIds = [...this.selectedIds]; showModal('{{ modal_id }}'); }, hasChangedSelection() { const a = [...this.selectedIds].sort(); const b = [...this.initialIds].sort(); return JSON.stringify(a) !== JSON.stringify(b); }, clearFilters() { this.selectedIds = []; closeModal('{{ modal_id }}'); }, applyFilters() { closeModal('{{ modal_id }}'); } }">
     <button type="button"
             @click="openCategoryModal()"
             :aria-label="buttonText"
@@ -60,7 +60,7 @@ Parameters:
         {% if multiple %}
             <span class="flex flex-wrap gap-2.5 items-center flex-1 min-w-0 overflow-hidden">
                 <span x-show="selectedIds.length === 0"
-                      class="text-sm text-base-content/50 leading-none">Select a category</span>
+                      class="text-sm text-base-content/50 leading-none">{% translate "Select a category" %}</span>
                 <template x-if="selectedIds.length > 0">
                     <span class="inline-flex items-center justify-center h-[18px] px-[9px] py-px rounded-full border border-base-300 bg-base-100 text-base-content text-[10px] font-medium whitespace-nowrap shrink-0"
                           x-text="categories.find(c => c.id === selectedIds[0])?.name || ''"></span>
@@ -77,7 +77,7 @@ Parameters:
         {% else %}
             <span class="flex-1 min-w-0 text-left truncate">
                 <span x-show="selectedIds.length === 0"
-                      class="text-sm text-base-content/50 leading-none">Select a category</span>
+                      class="text-sm text-base-content/50 leading-none">{% translate "Select a category" %}</span>
                 <span x-show="selectedIds.length > 0" class="text-sm" x-text="buttonText"></span>
             </span>
         {% endif %}

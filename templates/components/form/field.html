@@ -29,10 +29,12 @@
                    {% if inputmode %}inputmode="{{ inputmode }}"{% endif %}
                    {% if max_length %}maxlength="{{ max_length }}"{% endif %}
                    {% if required == "true" %}required{% endif %} />
+            {% translate "Hide password" as hide_password %}
+            {% translate "Show password" as show_password %}
             <button type="button"
                     @click="show = !show"
                     class="absolute right-3 top-1/2 -translate-y-1/2 text-base-content z-10"
-                    :aria-label="show ? 'Hide password' : 'Show password'">
+                    :aria-label="show ? '{{ hide_password|escapejs }}' : '{{ show_password|escapejs }}'">
                 <span x-show="!show">{% heroicon_solid "eye" class="w-4 h-4" %}</span>
                 <span x-show="show">{% heroicon_outline "eye-slash" class="w-4 h-4" stroke_width=1.5 %}</span>
             </button>

@@ -1,13 +1,15 @@
 {% extends "layouts/error.html" %}
 
+{% load i18n %}
+
 {% block head_title %}
-    Access denied
+    {% translate "Access denied" %}
 {% endblock %}
 
 {% block error_content %}
     <c-box>
         <p>
-            Sorry, you don't have access to this.
+            {% translate "Sorry, you don't have access to this." %}
         </p>
     </c-box>
 {% endblock %}
