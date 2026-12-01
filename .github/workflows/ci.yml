@@ -123,6 +123,11 @@ jobs:
       - run: uv run manage.py collectstatic --noinput
       - run: uv run manage.py compilemessages --ignore=.venv --ignore=node_modules
 
+      # Fails when text marked for translation changed without the English
+      # catalogue being regenerated, so Weblate always sees every string.
+      - name: Check translation catalogue is up to date
+        run: uv run manage.py updatemessages --check
+
       # The test runner migrates its own database, so the suite also exercises
       # every migration against Postgres. Workers run in parallel, each on its
       # own clone of that database.
