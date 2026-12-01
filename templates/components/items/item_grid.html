@@ -1,3 +1,5 @@
+{% load i18n %}
+
 <div class="{{ class|default:'' }}">
     {% if title %}
         <c-h2>
@@ -11,32 +13,32 @@
 
                 {% if user_has_items and not user_has_groups %}
                     <img src="{% static 'items/no_groups.PNG' %}"
-                         alt="No groups yet"
+                         alt="{% translate "No groups yet" %}"
                          class="max-w-40 h-auto" />
                     <p class="text-base text-base-content text-center leading-normal">
-                        No items to borrow yet. Create a group and invite people you trust to start borrowing and lending.
+                        {% translate "No items to borrow yet. Create a group and invite people you trust to start borrowing and lending." %}
                     </p>
                     <c-button-nav url="{% url 'borrowd_groups:group-create' %}"
                                   class="btn btn-primary btn-lg">
-                        Create group
+                        {% translate "Create group" %}
                     </c-button-nav>
                 {% elif user_has_items %}
                     <img src="{% static 'items/no-items-in-groups.png' %}"
-                         alt="No group items yet"
+                         alt="{% translate "No group items yet" %}"
                          class="max-w-40 h-auto" />
                     <p class="text-base text-base-content text-center leading-normal">
-                        To grow your shared inventory, show your friends how easy it is to add items on Borrow'd!
+                        {% translate "To grow your shared inventory, show your friends how easy it is to add items on Borrow'd!" %}
                     </p>
                 {% else %}
                     <img src="{% static 'items/no-items-img.png' %}"
-                         alt="Add an item"
+                         alt="{% translate "Add an item" %}"
                          class="max-w-40 h-auto" />
                     <p class="text-base text-base-content text-center leading-normal">
-                        Add an item to start sharing!
+                        {% translate "Add an item to start sharing!" %}
                     </p>
                     <!-- todo: remove the styling on this because component should handle -->
                     <c-button-nav url="{% url 'item-create' %}" class="btn btn-primary btn-lg">
-                        Add an item
+                        {% translate "Add an item" %}
                     </c-button-nav>
                 {% endif %}
             </div>

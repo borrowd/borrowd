@@ -1,7 +1,9 @@
+{% load i18n %}
+
 <p>
-    You are requesting permanent ownership of <strong>{{ item.name }}</strong>.
+    {% blocktranslate with item_name=item.name %}You are requesting permanent ownership of <strong>{{ item_name }}</strong>.{% endblocktranslate %}
 </p>
 <p class="mt-2 text-sm">
-    Ownership transfers once the owner approves your request.
+    {% translate "Ownership transfers once the owner approves your request." %}
 </p>
 {% include "components/items/modals/_request_conversation_group_field.html" %}
