@@ -228,11 +228,10 @@ For variant='card', also accepts:
                 <!-- Overflow menu: opens upward so the card's overflow-hidden doesn't clip it -->
                 <div class="relative shrink-0"
                      x-data="{ open: false }"
-                     @keydown.escape.window="open = false">
+                     @keydown.escape="open = false">
                     <button type="button"
                             @click="open = !open"
                             :aria-expanded="open"
-                            aria-haspopup="menu"
                             aria-label="{% translate 'More actions' %}"
                             class="btn btn-ghost btn-sm md:btn-md btn-square">
                         {% heroicon_mini "ellipsis-vertical" class="size-5" %}
@@ -240,13 +239,12 @@ For variant='card', also accepts:
                     <div x-show="open"
                          x-cloak
                          @click.away="open = false"
-                         role="menu"
+                         id="{{ container_id }}-overflow-menu"
                          class="absolute right-0 bottom-full mb-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
                         {# Entries here must match ItemActionContext.CARD_OVERFLOW_ACTIONS. #}
                         {% for action in action_context.card_overflow_actions %}
                             {% if action.name == 'OFFER_GIVEAWAY' %}
                                 <button type="button"
-                                        role="menuitem"
                                         onclick="showModal('giveaway-offer-modal{{ modal_suffix }}')"
                                         class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
                                     {% translate "Give away" %}

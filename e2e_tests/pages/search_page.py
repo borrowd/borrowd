@@ -38,9 +38,11 @@ class SearchPage:
 
         # overflow menu: actions beyond the card's two buttons
         self.more_actions_button = self.card.get_by_role("button", name="More actions")
-        self.overflow_menu = self.card.get_by_role("menu")
+        self.overflow_menu = page.locator(
+            f"#item-card-actions-{context}-{item_id}-overflow-menu"
+        )
         self.give_away_menu_item = self.overflow_menu.get_by_role(
-            "menuitem", name="Give away"
+            "button", name="Give away"
         )
         self.giveaway_offer_modal = page.locator(
             f"#giveaway-offer-modal-{context}-{item_id}"

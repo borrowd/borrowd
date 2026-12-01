@@ -103,13 +103,13 @@ class CardActionRowRenderTests(SimpleTestCase):
                 status_text="",
             )
         )
-        self.assertIn('aria-haspopup="menu"', html)
-        self.assertEqual(html.count('role="menuitem"'), 1)
+        self.assertIn(":aria-expanded", html)
+        self.assertIn("-overflow-menu", html)
         self.assertIn("giveaway-offer-modal-1", html)
         self.assertNotIn("btn-warning", html)
         # Give away appears only inside the menu, after the two buttons.
         self.assertGreater(html.index("Give away"), html.index("Request return"))
-        self.assertGreater(html.index("Give away"), html.index('role="menu"'))
+        self.assertGreater(html.index("Give away"), html.index("-overflow-menu"))
 
     def test_no_menu_when_actions_fit(self) -> None:
         html = render_card_actions(
@@ -118,7 +118,7 @@ class CardActionRowRenderTests(SimpleTestCase):
                 status_text="",
             )
         )
-        self.assertNotIn('aria-haspopup="menu"', html)
+        self.assertNotIn("-overflow-menu", html)
 
     def test_unsupported_third_action_stays_a_button(self) -> None:
         """An action the menu can't hold is still shown, with its own modal."""
@@ -133,4 +133,4 @@ class CardActionRowRenderTests(SimpleTestCase):
             )
         )
         self.assertIn("raise-dispute-modal-1", html)
-        self.assertNotIn('aria-haspopup="menu"', html)
+        self.assertNotIn("-overflow-menu", html)
