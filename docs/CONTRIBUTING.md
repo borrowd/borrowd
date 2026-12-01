@@ -353,17 +353,16 @@ When you add or change text marked for translation, regenerate the
 English catalogue and template and commit them with your change:
 
 ```bash
-uv run manage.py makemessages -l en --keep-pot --add-location=file \
-  -i .venv -i node_modules -i build -i media -i mobile -i e2e_tests -i docs
+uv run manage.py updatemessages
 ```
 
-`--add-location=file` leaves out line numbers, so unrelated edits don't
-churn the catalogue. Compiled `.mo` files are built at deploy time and
-are never committed.
-
-Every run rewrites the `POT-Creation-Date` header in `locale/django.pot`.
-If that is the only change in `git status`, discard it with
-`git checkout locale/django.pot`.
+It runs `makemessages` for English with the project's ignore list and
+`--add-location=file`, which leaves out line numbers so unrelated edits
+don't churn the catalogue. A run that would only change the
+`POT-Creation-Date` header leaves the files alone. CI runs
+`uv run manage.py updatemessages --check` and fails if the committed
+catalogue is out of date. Compiled `.mo` files are built at deploy time
+and are never committed.
 
 ## Users and Authentication
 
