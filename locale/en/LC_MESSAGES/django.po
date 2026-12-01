@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 01:47+0000\n"
+"POT-Creation-Date: 2026-12-01 01:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,6 +19,38 @@ msgstr ""
 
 #: borrowd/config/base.py
 msgid "English"
+msgstr ""
+
+#: templates/403.html
+msgid "Access denied"
+msgstr ""
+
+#: templates/403.html
+msgid "Sorry, you don't have access to this."
+msgstr ""
+
+#: templates/403_csrf.html
+msgid "Session expired"
+msgstr ""
+
+#: templates/403_csrf.html
+msgid "Your session expired. Please refresh the page and try again."
+msgstr ""
+
+#: templates/404.html
+msgid "404 Not Found"
+msgstr ""
+
+#: templates/404.html
+msgid "Hmmm...there doesn't appear to be anything here!"
+msgstr ""
+
+#: templates/500.html
+msgid "Unknown error"
+msgstr ""
+
+#: templates/500.html
+msgid "Oh no! Something went wrong! Please try your request again later."
 msgstr ""
 
 #: templates/account/confirm_login_code.html
@@ -311,6 +343,26 @@ msgstr ""
 msgid "Confirm password"
 msgstr ""
 
+#: templates/base.html
+msgid "Install Borrow'd"
+msgstr ""
+
+#: templates/base.html
+msgid "Install Borrow'd on your device for quick access."
+msgstr ""
+
+#: templates/base.html
+msgid "Add to Home Screen"
+msgstr ""
+
+#: templates/base.html
+msgid "Dismiss install prompt"
+msgstr ""
+
+#: templates/base.html
+msgid "Dismiss"
+msgstr ""
+
 #: templates/beta/signup_form.html
 msgid "Enter beta code"
 msgstr ""
@@ -319,12 +371,28 @@ msgstr ""
 msgid "There was an error processing your beta code."
 msgstr ""
 
+#: templates/components/form/category_picker.html
+msgid "Select a category"
+msgstr ""
+
+#: templates/components/form/field.html
+msgid "Hide password"
+msgstr ""
+
+#: templates/components/form/field.html
+msgid "Show password"
+msgstr ""
+
 #: templates/components/items/action_buttons_with_status.html
 msgid "More actions"
 msgstr ""
 
 #: templates/components/items/action_buttons_with_status.html
 msgid "Give away"
+msgstr ""
+
+#: templates/components/modal.html
+msgid "close"
 msgstr ""
 
 #: templates/groups/group_poster.html
@@ -414,6 +482,30 @@ msgstr ""
 msgid "This is a beta version of Borrow'd."
 msgstr ""
 
+#: templates/includes/beta.html
+msgid "Sign up for early access"
+msgstr ""
+
+#: templates/includes/footer.html templates/includes/header.html
+msgid "Borrow'd's logo, complete with friendly bumble bee"
+msgstr ""
+
+#: templates/includes/footer.html
+msgid "Privacy Policy"
+msgstr ""
+
+#: templates/includes/footer.html
+msgid "Terms of Use"
+msgstr ""
+
+#: templates/includes/footer.html
+msgid "All rights reserved © Borrow'd 2026"
+msgstr ""
+
+#: templates/includes/header.html
+msgid "close sidebar"
+msgstr ""
+
 #: templates/includes/header.html
 msgid "View profile"
 msgstr ""
@@ -448,6 +540,10 @@ msgstr ""
 
 #: templates/includes/header.html
 msgid "Log out"
+msgstr ""
+
+#: templates/layouts/error.html
+msgid "Error!"
 msgstr ""
 
 #: templates/layouts/settings.html

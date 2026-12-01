@@ -1,13 +1,15 @@
 {% extends "layouts/error.html" %}
 
+{% load i18n %}
+
 {% block head_title %}
-    Unknown error
+    {% translate "Unknown error" %}
 {% endblock %}
 
 {% block error_content %}
     <c-box>
         <p>
-            Oh no! Something went wrong! Please try your request again later.
+            {% translate "Oh no! Something went wrong! Please try your request again later." %}
         </p>
     </c-box>
 {% endblock %}
