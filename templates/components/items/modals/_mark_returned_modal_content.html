@@ -1,10 +1,12 @@
+{% load i18n %}
+
 <p>
-    Please confirm that this item has been returned.
+    {% translate "Please confirm that this item has been returned." %}
 </p>
 <p class="mt-2 text-sm">
     {% if request.user == item.owner %}
-        As the lender, your confirmation closes out the loan right away.
+        {% translate "As the lender, your confirmation closes out the loan right away." %}
     {% else %}
-        The lender will still need to confirm before the loan is marked complete.
+        {% translate "The lender will still need to confirm before the loan is marked complete." %}
     {% endif %}
 </p>

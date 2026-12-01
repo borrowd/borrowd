@@ -1,7 +1,9 @@
 {% extends "items/layout.html" %}
 
+{% load i18n %}
+
 {% block head_title %}
-    View item
+    {% translate "View item" %}
 {% endblock %}
 {% block items_content %}
 
@@ -15,7 +17,7 @@
             </c-button-nav>
 
             <c-h1 class="font-normal text-[24px] w-full text-center">
-                Item details
+                {% translate "Item details" %}
             </c-h1>
         </div>
 
@@ -35,7 +37,7 @@
                                     {% for photo in item.photos.all %}
                                         <div class="shrink-0 w-full">
                                             <img src="{{ photo.image.url }}"
-                                                 alt="{{ item.name }} photo {{ forloop.counter }}"
+                                                 alt="{% blocktranslate with name=item.name number=forloop.counter %}{{ name }} photo {{ number }}{% endblocktranslate %}"
                                                  class="w-full h-[320px] md:h-[400px] object-contain rounded-xl bg-base-200" />
                                         </div>
                                     {% endfor %}
@@ -60,7 +62,7 @@
                                         <button type="button"
                                                 class="item-slider-dot w-2.5 h-2.5 rounded-full bg-gray-300"
                                                 data-index="{{ forloop.counter0 }}"
-                                                aria-label="Go to slide {{ forloop.counter }}">
+                                                aria-label="{% blocktranslate with number=forloop.counter %}Go to slide {{ number }}{% endblocktranslate %}">
                                         </button>
                                     {% endfor %}
                                 </div>
@@ -75,11 +77,11 @@
                             {% if user.is_authenticated and item.owner == user %}
                                 <a href="{% url 'itemphoto-create' item_pk=pk %}?next={% url 'item-detail' pk %}"
                                    class="absolute btn border-none btn-soft top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                                    Add a photo
+                                    {% translate "Add a photo" %}
                                 </a>
                             {% else %}
                                 <div class="absolute border-none btn-soft top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                                    No photo
+                                    {% translate "No photo" %}
                                 </div>
                             {% endif %}
                         </div>
@@ -97,7 +99,7 @@
                                 <c-button-nav url="{% url 'item-edit' item.pk %}"
                                               class="shrink-0 flex items-center gap-2 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-medium rounded-lg border border-gray-200 transition">
                                     {% heroicon_mini "pencil" class="size-4" %}
-                                    Edit
+                                    {% translate "Edit" %}
                                 </c-button-nav>
                             {% endif %}
                         </div>
@@ -105,7 +107,7 @@
                         <div class="flex flex-wrap gap-2 my-5">
                             {% if user.is_authenticated and item.owner == user %}
                                 <div class="badge text-[10px] md:text-[12x] p-3 font-medium">
-                                    Yours
+                                    {% translate "Yours" %}
                                 </div>
                             {% endif %}
 
@@ -114,7 +116,7 @@
                                     {{ category }}
                                 </div>
                             {% empty %}
-                                <span class="text-gray-400 text-sm">No categories</span>
+                                <span class="text-gray-400 text-sm">{% translate "No categories" %}</span>
                             {% endfor %}
                         </div>
                     </div>
@@ -123,11 +125,11 @@
                         <div class="px-3 flex items-center gap-3 mb-4 lg:px-0 lg:mt-2">
                             {% if item.share_with_all_groups %}
                                 <div class="badge badge-success badge-soft font-medium text-xs border-xl p-3">
-                                    Shared with all groups
+                                    {% translate "Shared with all groups" %}
                                 </div>
                             {% elif item.shared_with_groups.exists %}
                                 <div class="badge badge-success badge-soft font-medium text-xs border-xl p-3">
-                                    Shared with {{ item.shared_with_groups.count }} group{{ item.shared_with_groups.count|pluralize }}
+                                    {% blocktranslate count counter=item.shared_with_groups.count %}Shared with {{ counter }} group{% plural %}Shared with {{ counter }} groups{% endblocktranslate %}
                                 </div>
                             {% endif %}
                         </div>
@@ -157,7 +159,7 @@
                      class="w-full pt-3"
                      aria-labelledby="item-conversations-heading">
                 <h2 id="item-conversations-heading" class="mb-3 text-xl font-semibold">
-                    Conversations
+                    {% translate "Conversations" %}
                 </h2>
 
                 {% if item_conversation_summaries %}
@@ -169,11 +171,11 @@
                     </div>
                     <div class="mt-2 text-right">
                         <a href="{% url 'item-conversation-history' item.pk %}"
-                           class="btn btn-ghost btn-sm">View all conversations</a>
+                           class="btn btn-ghost btn-sm">{% translate "View all conversations" %}</a>
                     </div>
                 {% else %}
                     <p class="text-sm text-base-content/70">
-                        No conversations yet.
+                        {% translate "No conversations yet." %}
                     </p>
                 {% endif %}
             </section>

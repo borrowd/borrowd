@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 01:49+0000\n"
+"POT-Creation-Date: 2026-12-01 02:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,9 +16,500 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: borrowd/config/base.py
 msgid "English"
+msgstr ""
+
+#: borrowd_items/filters.py templates/components/items/filter_form.html
+msgid "Search"
+msgstr ""
+
+#: borrowd_items/filters.py templates/items/item_form.html
+msgid "Categories"
+msgstr ""
+
+#: borrowd_items/filters.py templates/includes/header.html
+msgid "Groups"
+msgstr ""
+
+#: borrowd_items/forms.py
+msgid "Item name"
+msgstr ""
+
+#: borrowd_items/forms.py
+msgid "Drill, stepladder, etc..."
+msgstr ""
+
+#: borrowd_items/forms.py
+msgid "Enter a detailed description of your item..."
+msgstr ""
+
+#: borrowd_items/forms.py
+msgid "Photo (optional)"
+msgstr ""
+
+#: borrowd_items/models.py
+msgctxt "listing type"
+msgid "Lend"
+msgstr ""
+
+#: borrowd_items/models.py
+msgctxt "listing type"
+msgid "Give away"
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "At least one category is required."
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "Waiting on confirmation from lender..."
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "Someone"
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "Borrower"
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid ""
+"This item is being disputed. Use 'resolve dispute' once you've settled it "
+"with %(borrower)s."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid "Giveaway offered to %(borrower)s - awaiting acceptance."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid ""
+"You requested this item back from %(borrower)s. Confirm once you receive it."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid "%(requester)s wants your giveaway!"
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid "%(requester)s has requested to borrow this item!"
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid ""
+"You've accepted %(borrower)s's borrow request, please mark the item as "
+"Collected when you've given it to them."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid "%(borrower)s marked item as collected, confirm you have lent it."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid ""
+"You are currently lending this item to %(borrower)s. Mark it as returned "
+"when you have received it back."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid ""
+"%(borrower)s marked item as returned, confirm you have received it back."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid ""
+"You've marked this item as lent, waiting for %(borrower)s to confirm "
+"collected."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid "Waiting for %(borrower)s to confirm returned."
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "This is your item, listed as a giveaway."
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "This is your item and it is available for borrowing."
+msgstr ""
+
+#: borrowd_items/models.py
+msgid ""
+"This item is being disputed. Please coordinate with the owner to make it "
+"right."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid "%(owner)s is offering you this item! Accept the gift to make it yours."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid "%(owner)s has requested this item back. Please coordinate its return."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid ""
+"%(owner)s accepted request, mark Collected when you have received the item."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid "%(owner)s marked item as collected, confirm you have received it."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid ""
+"You are currently borrowing this item. Mark it as returned when you have "
+"returned it to %(owner)s."
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid "%(owner)s marked item as returned, confirm you have given it back."
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "You're currently borrowing this item!"
+msgstr ""
+
+#: borrowd_items/models.py
+#, python-format
+msgid "Waiting %(owner)s confirmation of returned item."
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "Not available for borrowing"
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "Gift requested, waiting on owner response..."
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "Requested to borrow, waiting on owner response..."
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "Available to request!"
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "Free to keep!"
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "You've requested to be notified when this item is available again."
+msgstr ""
+
+#: borrowd_items/models.py
+msgid "Item is reserved"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Request Item"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Accept Request"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Reject Request"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Mark Collected"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Confirm Collected"
+msgstr ""
+
+#: borrowd_items/statuses.py
+#: templates/components/items/action_buttons_with_status.html
+msgid "Notify when available"
+msgstr ""
+
+#: borrowd_items/statuses.py
+#: templates/components/items/action_buttons_with_status.html
+msgid "Cancel notification request"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Mark Returned"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Confirm Returned"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Cancel Request"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Close Out Transaction"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Request Return"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Cannot Return Item"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Raise Dispute"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Resolve Dispute: Item Returned"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Resolve Dispute: Item Not Returned"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Give Away"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Accept Gift"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Decline Gift"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Request Gift"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Approve Giveaway Request"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Decline Giveaway Request"
+msgstr ""
+
+#: borrowd_items/statuses.py templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+msgid "Available"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Requested"
+msgstr ""
+
+#: borrowd_items/statuses.py
+msgid "Reserved"
+msgstr ""
+
+#: borrowd_items/statuses.py templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+msgid "Borrowed"
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s requested."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s request accepted."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s request declined."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s marked as collected."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s collection confirmed."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s marked as returned."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s return confirmed."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s request canceled."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s notification requested."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s notification request canceled."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s transaction closed out."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s return requested."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s flagged as cannot be returned."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s dispute raised."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s dispute resolved, item returned."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s dispute resolved, item removed."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s offered as a giveaway."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s is now yours."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s giveaway declined."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s gift requested."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s giveaway approved - ownership transferred."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(item)s gift request declined."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "Unknown action for '%(item)s'."
+msgstr ""
+
+#: borrowd_items/views.py
+msgid "Sorry! Another user requested this item just before you."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "Unable to perform that action on '%(item)s' right now."
+msgstr ""
+
+#: borrowd_items/views.py templates/items/item_form.html
+msgid "Add item"
+msgstr ""
+
+#: borrowd_items/views.py
+msgid "You can't fulfill your own request."
+msgstr ""
+
+#: borrowd_items/views.py
+msgid "Your item has been linked to the community request."
+msgstr ""
+
+#: borrowd_items/views.py
+msgid "Only available items can be deleted."
+msgstr ""
+
+#: borrowd_items/views.py
+msgid "Item deleted."
+msgstr ""
+
+#: borrowd_items/views.py
+msgid "View conversation"
+msgstr ""
+
+#: borrowd_items/views.py
+msgid "Message lender"
+msgstr ""
+
+#: borrowd_items/views.py
+msgid "Edit item"
+msgstr ""
+
+#: borrowd_items/views.py
+msgid "Changes saved."
+msgstr ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(count)d photo was skipped -- invalid format or over %(size)s."
+msgid_plural ""
+"%(count)d photos were skipped -- invalid format or over %(size)s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: borrowd_items/views.py
+#, python-format
+msgid "%(count)d photo was skipped -- photo limit (5) reached."
+msgid_plural "%(count)d photos were skipped -- photo limit (5) reached."
+msgstr[0] ""
+msgstr[1] ""
+
+#: borrowd_items/views.py
+msgid "Photo deleted."
 msgstr ""
 
 #: templates/403.html
@@ -80,7 +571,19 @@ msgstr ""
 #: templates/account/confirm_login_code.html
 #: templates/account/password_change.html
 #: templates/account/password_reset_from_key.html
-#: templates/account/request_login_code.html templates/settings/account.html
+#: templates/account/request_login_code.html
+#: templates/components/items/modals/accept_giveaway_modal.html
+#: templates/components/items/modals/approve_giveaway_request_modal.html
+#: templates/components/items/modals/cannot_return_modal.html
+#: templates/components/items/modals/giveaway_offer_modal.html
+#: templates/components/items/modals/group_sharing_modal.html
+#: templates/components/items/modals/mark_collected_modal.html
+#: templates/components/items/modals/mark_returned_modal.html
+#: templates/components/items/modals/raise_dispute_modal.html
+#: templates/components/items/modals/request_giveaway_modal.html
+#: templates/components/items/modals/request_return_modal.html
+#: templates/items/item_form.html templates/items/itemphoto_form.html
+#: templates/settings/account.html
 msgid "Cancel"
 msgstr ""
 
@@ -384,11 +887,522 @@ msgid "Show password"
 msgstr ""
 
 #: templates/components/items/action_buttons_with_status.html
-msgid "More actions"
+msgid "Request item"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "Accept"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "Confirm picked up"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "Confirm returned"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "Item was returned"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+#: templates/components/items/modals/request_return_modal.html
+msgid "Request return"
 msgstr ""
 
 #: templates/components/items/action_buttons_with_status.html
 msgid "Give away"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+#: templates/components/items/modals/accept_giveaway_modal.html
+msgid "Accept gift"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+#: templates/components/items/modals/accept_request_modal.html
+#: templates/components/items/modals/request_item_modal.html
+msgid "Decline"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "Request gift"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "Approve"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "Cannot return"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+#: templates/components/items/modals/_dispute_resolution_modal_content.html
+msgid "Item not returned"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "Resolve dispute"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "Cancel request"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "Close out transaction"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "More actions"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "I have returned this item"
+msgstr ""
+
+#: templates/components/items/action_buttons_with_status.html
+msgid "I cannot return the item"
+msgstr ""
+
+#: templates/components/items/filter_form.html
+msgid "Filter by category"
+msgstr ""
+
+#: templates/components/items/filter_form.html
+msgid "Filter by group"
+msgstr ""
+
+#. Translators: Filter button label when several are selected, e.g. "Home & Kitch... + 3 more".
+#: templates/components/items/filter_form.html
+#, python-brace-format
+msgid "{name} + {count} more"
+msgstr ""
+
+#: templates/components/items/filter_form.html
+msgid "Search for an item"
+msgstr ""
+
+#: templates/components/items/filter_form.html
+#: templates/components/items/modals/category_filter_modal.html
+#: templates/components/items/modals/group_filter_modal.html
+msgid "Clear"
+msgstr ""
+
+#: templates/components/items/filter_form.html
+msgid "Update search"
+msgstr ""
+
+#: templates/components/items/item_card.html
+#: templates/components/items/search_card.html
+msgid "Item image"
+msgstr ""
+
+#: templates/components/items/item_card.html
+msgid "Owner left Borrow'd"
+msgstr ""
+
+#: templates/components/items/item_card.html templates/items/item_detail.html
+msgid "Yours"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#, python-format
+msgid ""
+"Requested %(time_ago)s ago by <a href=\"%(person_url)s\" class=\"underline "
+"hover:no-underline\">%(person_name)s</a>"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+#, python-format
+msgid "Requested %(time_ago)s ago by %(person_name)s"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#, python-format
+msgid ""
+"Reserved %(time_ago)s ago by <a href=\"%(person_url)s\" class=\"underline "
+"hover:no-underline\">%(person_name)s</a>"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+#, python-format
+msgid "Reserved %(time_ago)s ago by %(person_name)s"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#, python-format
+msgid ""
+"Borrowed %(time_ago)s ago by <a href=\"%(person_url)s\" class=\"underline "
+"hover:no-underline\">%(person_name)s</a>"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+#, python-format
+msgid "Borrowed %(time_ago)s ago by %(person_name)s"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+msgid "Pending"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#, python-format
+msgid "Return requested by %(person_name)s"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+msgid "Return requested"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+#, python-format
+msgid "%(person_name)s is offering you this item!"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+msgid "Giveaway offered - awaiting acceptance"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+msgid "Free to a good home"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#, python-format
+msgid ""
+"<a href=\"%(person_url)s\" class=\"underline hover:no-"
+"underline\">%(person_name)s</a> wants your giveaway!"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+#, python-format
+msgid "%(person_name)s wants your giveaway!"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+msgid "Gift requested - awaiting response"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+msgid "This item is being disputed"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+#: templates/components/items/search_card.html
+msgid "Waitlisted"
+msgstr ""
+
+#: templates/components/items/item_card_header.html
+msgid "item removed from Borrow'd"
+msgstr ""
+
+#: templates/components/items/item_grid.html templates/items/item_list.html
+msgid "No groups yet"
+msgstr ""
+
+#: templates/components/items/item_grid.html templates/items/item_list.html
+msgid ""
+"No items to borrow yet. Create a group and invite people you trust to start "
+"borrowing and lending."
+msgstr ""
+
+#: templates/components/items/item_grid.html templates/items/item_list.html
+msgid "Create group"
+msgstr ""
+
+#: templates/components/items/item_grid.html templates/items/item_list.html
+msgid "No group items yet"
+msgstr ""
+
+#: templates/components/items/item_grid.html templates/items/item_list.html
+msgid ""
+"To grow your shared inventory, show your friends how easy it is to add items "
+"on Borrow'd!"
+msgstr ""
+
+#: templates/components/items/item_grid.html templates/items/item_list.html
+msgid "Add an item"
+msgstr ""
+
+#: templates/components/items/item_grid.html templates/items/item_list.html
+msgid "Add an item to start sharing!"
+msgstr ""
+
+#: templates/components/items/modals/_accept_giveaway_modal_content.html
+#, python-format
+msgid ""
+"Accepting makes <strong>%(item_name)s</strong> permanently yours. It will "
+"move into your inventory and leave the lender's."
+msgstr ""
+
+#: templates/components/items/modals/_accept_giveaway_modal_content.html
+#: templates/components/items/modals/_approve_giveaway_request_modal_content.html
+#: templates/components/items/modals/_giveaway_offer_modal_content.html
+msgid "This cannot be undone."
+msgstr ""
+
+#: templates/components/items/modals/_accept_request_modal_content.html
+msgid "Let's lend with care!"
+msgstr ""
+
+#: templates/components/items/modals/_accept_request_modal_content.html
+#: templates/components/items/modals/_request_item_modal_content.html
+msgid ""
+"We keep our community strong by lending responsibly. Please confirm you "
+"agree to:"
+msgstr ""
+
+#: templates/components/items/modals/_accept_request_modal_content.html
+#: templates/components/items/modals/_request_item_modal_content.html
+msgid "Borrower–Lender Liability Agreement"
+msgstr ""
+
+#: templates/components/items/modals/_accept_request_modal_content.html
+#: templates/components/items/modals/_request_item_modal_content.html
+msgid "(keeps us safe)"
+msgstr ""
+
+#: templates/components/items/modals/_accept_request_modal_content.html
+#: templates/components/items/modals/_request_item_modal_content.html
+msgid "Borrow'd Code of Conduct"
+msgstr ""
+
+#: templates/components/items/modals/_accept_request_modal_content.html
+#: templates/components/items/modals/_request_item_modal_content.html
+msgid "(keeps trust strong)"
+msgstr ""
+
+#: templates/components/items/modals/_approve_giveaway_request_modal_content.html
+msgid "the requester"
+msgstr ""
+
+#: templates/components/items/modals/_approve_giveaway_request_modal_content.html
+#: templates/components/items/modals/_giveaway_offer_modal_content.html
+#, python-format
+msgid ""
+"You are about to permanently transfer ownership of <strong>%(item_name)s</"
+"strong> to <strong>%(recipient_name)s</strong>."
+msgstr ""
+
+#: templates/components/items/modals/_cannot_return_modal_content.html
+msgid ""
+"If, for any reason, you cannot return the item you borrowed in the same (or "
+"better) condition, the Borrow'd Code of Conduct asks you to make it right "
+"with the item owner. Please confirm your intention."
+msgstr ""
+
+#: templates/components/items/modals/_cannot_return_modal_content.html
+msgid ""
+"If you select ‘I will make it right’, a dispute process will be started."
+msgstr ""
+
+#: templates/components/items/modals/_dispute_resolution_modal_content.html
+msgid ""
+"Select the current status of this disputed item. Selecting \"Item not "
+"returned\" will remove it from your inventory."
+msgstr ""
+
+#: templates/components/items/modals/_dispute_resolution_modal_content.html
+msgid "Item returned"
+msgstr ""
+
+#: templates/components/items/modals/_giveaway_offer_modal_content.html
+msgid "the borrower"
+msgstr ""
+
+#: templates/components/items/modals/_group_sharing_modal_content.html
+#: templates/items/item_form.html
+msgid "All groups"
+msgstr ""
+
+#: templates/components/items/modals/_group_sharing_modal_content.html
+msgid "You have no groups to share with individually."
+msgstr ""
+
+#: templates/components/items/modals/_mark_collected_modal_content.html
+msgid "Please confirm that this item has been collected."
+msgstr ""
+
+#: templates/components/items/modals/_mark_collected_modal_content.html
+msgid ""
+"Both the lender and borrower must confirm before the loan officially begins."
+msgstr ""
+
+#: templates/components/items/modals/_mark_returned_modal_content.html
+msgid "Please confirm that this item has been returned."
+msgstr ""
+
+#: templates/components/items/modals/_mark_returned_modal_content.html
+msgid "As the lender, your confirmation closes out the loan right away."
+msgstr ""
+
+#: templates/components/items/modals/_mark_returned_modal_content.html
+msgid ""
+"The lender will still need to confirm before the loan is marked complete."
+msgstr ""
+
+#: templates/components/items/modals/_raise_dispute_modal_content.html
+msgid ""
+"Disputes are meant as a last step — after you've made a genuine effort to "
+"resolve the issue together."
+msgstr ""
+
+#: templates/components/items/modals/_raise_dispute_modal_content.html
+msgid ""
+"Borrow'd works best when members approach conflicts in good faith, as "
+"outlined in our Code of Conduct."
+msgstr ""
+
+#: templates/components/items/modals/_raise_dispute_modal_content.html
+msgid ""
+"Disputes are visible on profiles and become part of your account history."
+msgstr ""
+
+#: templates/components/items/modals/_request_conversation_group_field.html
+msgid "Choose the group for this request"
+msgstr ""
+
+#: templates/components/items/modals/_request_conversation_group_field.html
+msgid "Choose a group"
+msgstr ""
+
+#: templates/components/items/modals/_request_conversation_group_field.html
+msgid "The request and its conversation will be filed under this group."
+msgstr ""
+
+#: templates/components/items/modals/_request_giveaway_modal_content.html
+#, python-format
+msgid ""
+"You are requesting permanent ownership of <strong>%(item_name)s</strong>."
+msgstr ""
+
+#: templates/components/items/modals/_request_giveaway_modal_content.html
+msgid "Ownership transfers once the owner approves your request."
+msgstr ""
+
+#: templates/components/items/modals/_request_item_modal_content.html
+msgid "Let's share with care!"
+msgstr ""
+
+#: templates/components/items/modals/_request_return_modal_content.html
+msgid ""
+"Once an item return has been requested, the borrower will get an email "
+"notification, and their profile will display that an item return has been "
+"requested."
+msgstr ""
+
+#: templates/components/items/modals/_request_return_modal_content.html
+msgid "This action cannot be undone."
+msgstr ""
+
+#: templates/components/items/modals/accept_giveaway_modal.html
+msgid "Accept this gift"
+msgstr ""
+
+#: templates/components/items/modals/accept_request_modal.html
+msgid "Accept request"
+msgstr ""
+
+#: templates/components/items/modals/accept_request_modal.html
+#: templates/components/items/modals/request_item_modal.html
+msgid "Agree"
+msgstr ""
+
+#: templates/components/items/modals/approve_giveaway_request_modal.html
+msgid "Give this item away"
+msgstr ""
+
+#: templates/components/items/modals/approve_giveaway_request_modal.html
+msgid "Approve request"
+msgstr ""
+
+#: templates/components/items/modals/cannot_return_modal.html
+msgid "Starting a dispute"
+msgstr ""
+
+#: templates/components/items/modals/cannot_return_modal.html
+msgid "I will make it right"
+msgstr ""
+
+#: templates/components/items/modals/category_filter_modal.html
+#: templates/items/item_form.html
+msgid "Select categories"
+msgstr ""
+
+#: templates/components/items/modals/dispute_resolution_modal.html
+msgid "Dispute status"
+msgstr ""
+
+#: templates/components/items/modals/giveaway_offer_modal.html
+msgid "Give away this item"
+msgstr ""
+
+#: templates/components/items/modals/giveaway_offer_modal.html
+msgid "Offer item"
+msgstr ""
+
+#: templates/components/items/modals/group_filter_modal.html
+#: templates/items/item_form.html
+msgid "Select groups"
+msgstr ""
+
+#: templates/components/items/modals/group_sharing_modal.html
+#: templates/items/item_form.html
+msgid "Shared with"
+msgstr ""
+
+#: templates/components/items/modals/mark_collected_modal.html
+msgid "Confirm collection"
+msgstr ""
+
+#: templates/components/items/modals/mark_collected_modal.html
+#: templates/components/items/modals/mark_returned_modal.html
+msgid "Confirm"
+msgstr ""
+
+#: templates/components/items/modals/mark_returned_modal.html
+msgid "Confirm return"
+msgstr ""
+
+#: templates/components/items/modals/raise_dispute_modal.html
+msgid "Raise dispute"
+msgstr ""
+
+#: templates/components/items/modals/raise_dispute_modal.html
+msgid "Submit a dispute"
+msgstr ""
+
+#: templates/components/items/modals/request_giveaway_modal.html
+msgid "Request this gift"
+msgstr ""
+
+#: templates/components/items/modals/request_giveaway_modal.html
+msgid "Request item ownership"
+msgstr ""
+
+#: templates/components/items/modals/request_item_modal.html
+msgid "Confirm request"
+msgstr ""
+
+#: templates/components/items/search_card.html
+#, python-format
+msgid "Requested %(time_ago)s ago"
+msgstr ""
+
+#: templates/components/items/search_card.html
+#, python-format
+msgid "Reserved %(time_ago)s ago"
 msgstr ""
 
 #: templates/components/modal.html
@@ -515,10 +1529,6 @@ msgid "Item search"
 msgstr ""
 
 #: templates/includes/header.html
-msgid "Groups"
-msgstr ""
-
-#: templates/includes/header.html
 msgid "Community requests"
 msgstr ""
 
@@ -540,6 +1550,212 @@ msgstr ""
 
 #: templates/includes/header.html
 msgid "Log out"
+msgstr ""
+
+#: templates/items/_item_delete_content.html
+#, python-format
+msgid ""
+"Are you sure? This will permanently remove <strong>%(name)s</strong> and all "
+"its photos."
+msgstr ""
+
+#: templates/items/_photo_delete_content.html
+#, python-format
+msgid "Are you sure you want to delete <strong>\"%(object)s\"</strong>?"
+msgstr ""
+
+#: templates/items/_photo_delete_last_content.html
+msgid ""
+"A photo helps your community understand if it's the item they need — and "
+"that makes sharing easier and more comfortable for everyone."
+msgstr ""
+
+#: templates/items/item_detail.html
+msgid "View item"
+msgstr ""
+
+#: templates/items/item_detail.html
+msgid "Item details"
+msgstr ""
+
+#: templates/items/item_detail.html templates/items/item_form.html
+#, python-format
+msgid "%(name)s photo %(number)s"
+msgstr ""
+
+#: templates/items/item_detail.html
+#, python-format
+msgid "Go to slide %(number)s"
+msgstr ""
+
+#: templates/items/item_detail.html
+msgid "Add a photo"
+msgstr ""
+
+#: templates/items/item_detail.html
+msgid "No photo"
+msgstr ""
+
+#: templates/items/item_detail.html templates/users/profile.html
+msgid "Edit"
+msgstr ""
+
+#: templates/items/item_detail.html
+msgid "No categories"
+msgstr ""
+
+#: templates/items/item_detail.html
+msgid "Shared with all groups"
+msgstr ""
+
+#: templates/items/item_detail.html
+#, python-format
+msgid "Shared with %(counter)s group"
+msgid_plural "Shared with %(counter)s groups"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/items/item_detail.html
+msgid "Conversations"
+msgstr ""
+
+#: templates/items/item_detail.html
+msgid "View all conversations"
+msgstr ""
+
+#: templates/items/item_detail.html
+msgid "No conversations yet."
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "How do you want to share it?"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "You keep it. Borrowers return it when they're done."
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Someone in your groups can request to keep it."
+msgstr ""
+
+#: templates/items/item_form.html
+#, python-brace-format
+msgid "{names} + {count} more"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Apply"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "No file chosen"
+msgstr ""
+
+#: templates/items/item_form.html templates/users/profile.html
+msgid "Max size 10MB"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Photos"
+msgstr ""
+
+#: templates/items/item_form.html
+#: templates/notifications/_notification_card.html
+#: templates/settings/account.html templates/users/profile.html
+msgid "Delete"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Pending upload"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "New"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Remove"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Add Photo"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Max size 10MB per photo. Up to 5 photos total."
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Photo limit (5) reached. Remove a pending photo or save first."
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Photo limit (5) reached. Delete a photo to add another."
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Save changes"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Delete item"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Confirm deletion"
+msgstr ""
+
+#: templates/items/item_form.html
+msgid "Yes, delete item"
+msgstr ""
+
+#: templates/items/item_list.html
+msgid "Items"
+msgstr ""
+
+#: templates/items/item_list.html
+#, python-format
+msgid ""
+"We couldn't find any %(search_term)s. Would you like to make a community "
+"request?"
+msgstr ""
+
+#: templates/items/item_list.html
+msgid "Post a request"
+msgstr ""
+
+#: templates/items/item_list.html
+#, python-format
+msgid "We couldn't find any %(search_term)s."
+msgstr ""
+
+#: templates/items/itemphoto_confirm_delete.html
+msgid "Your item should have at least one picture"
+msgstr ""
+
+#: templates/items/itemphoto_confirm_delete.html
+msgid "Are you sure you want to delete your photo?"
+msgstr ""
+
+#: templates/items/itemphoto_confirm_delete.html templates/users/profile.html
+msgid "No, cancel"
+msgstr ""
+
+#: templates/items/itemphoto_confirm_delete.html templates/users/profile.html
+msgid "Yes, delete"
+msgstr ""
+
+#: templates/items/itemphoto_form.html
+msgid "Upload photo"
+msgstr ""
+
+#: templates/items/itemphoto_form.html
+msgid "Edit photo"
+msgstr ""
+
+#: templates/items/itemphoto_form.html
+msgid "Save"
 msgstr ""
 
 #: templates/layouts/error.html
@@ -570,11 +1786,6 @@ msgstr ""
 
 #: templates/notifications/_notification_card.html
 msgid "Mark as read"
-msgstr ""
-
-#: templates/notifications/_notification_card.html
-#: templates/settings/account.html templates/users/profile.html
-msgid "Delete"
 msgstr ""
 
 #: templates/notifications/inbox.html templates/notifications/popup.html
@@ -788,14 +1999,6 @@ msgid "Profile photo"
 msgstr ""
 
 #: templates/users/profile.html
-msgid "Edit"
-msgstr ""
-
-#: templates/users/profile.html
-msgid "Max size 10MB"
-msgstr ""
-
-#: templates/users/profile.html
 msgid "Personal information"
 msgstr ""
 
@@ -814,14 +2017,6 @@ msgstr ""
 #: templates/users/profile.html
 msgid ""
 "We advise everyone to have a profile picture so they can identify each other."
-msgstr ""
-
-#: templates/users/profile.html
-msgid "No, cancel"
-msgstr ""
-
-#: templates/users/profile.html
-msgid "Yes, delete"
 msgstr ""
 
 #: templates/users/public-profile.html
