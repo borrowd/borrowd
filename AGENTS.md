@@ -221,6 +221,9 @@ Don't:
 - `:label="_('Item name')"` — renders, but is never extracted for translators.
 - `<c-slot name="label">{% translate ... %}</c-slot>` to fill a `c-vars` prop — renders empty.
 
+### Updating the translation catalogue
+After adding, changing or removing text marked for translation, run `uv run manage.py updatemessages` and commit the changed `locale/django.pot` and `locale/en/LC_MESSAGES/django.po`. CI fails when they're out of date.
+
 ### Translating notification text
 Don't wrap `notify.send(description=...)` in `gettext` directly: it's resolved in the
 sender's language and saved, then reused for the recipient's email subject and for

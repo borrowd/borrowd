@@ -72,6 +72,14 @@ class PseudoLocaleRenderingTests(TestCase):
         )
         self.assertContains(response, pseudo_translate("No notifications yet."))
 
+    def test_base_layout_is_translated_and_labelled(self) -> None:
+        self.client.force_login(BorrowdUser.objects.create(username="layout"))
+        response = self.client.get(
+            reverse("notification-inbox"), HTTP_ACCEPT_LANGUAGE=PSEUDO_LOCALE
+        )
+        self.assertContains(response, f'<html lang="{PSEUDO_LOCALE}">')
+        self.assertContains(response, pseudo_translate("Add to Home Screen"))
+
 
 class ProductionLanguageTests(TestCase):
     def test_pseudo_locale_request_gets_clean_english(self) -> None:
