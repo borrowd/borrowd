@@ -1,6 +1,7 @@
 from typing import Any
 
 from django.db.models import Count, Q, QuerySet
+from django.utils.translation import gettext_lazy as _
 from django_filters import CharFilter, FilterSet
 
 from borrowd_users.request import get_authenticated_user
@@ -11,7 +12,7 @@ from .models import Membership, MembershipStatus
 # django-filter is untyped (see the django_filters note in mypy.ini), so
 # subclassing it trips strict mode's "subclass of Any" check.
 class GroupFilter(FilterSet):  # type: ignore[misc]
-    search = CharFilter(label="Search", method="filter_by_search")
+    search = CharFilter(label=_("Search"), method="filter_by_search")
 
     def filter_by_search(
         self, queryset: QuerySet[Membership], name: str, value: Any

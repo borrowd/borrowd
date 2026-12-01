@@ -1,47 +1,52 @@
 {% extends "groups/layout.html" %}
 
+{% load i18n %}
+
 {% block head_title %}
-    Group details{%
+    {% translate "Group details" %}{%
     endblock %}
     {% block groups_content %}
 
         {% if object.needs_moderator and not is_moderator %}
             <div class="mb-4 rounded-3xl bg-yellow-50 px-6 py-8 text-center shadow-sm">
                 <p class="text-warning font-bold text-lg leading-8">
-                    This group doesn’t currently
-                    <br />
-                    have a moderator.
+                    {% blocktranslate trimmed %}
+                        This group doesn’t currently
+                        <br />
+                        have a moderator.
+                    {% endblocktranslate %}
                 </p>
                 <p class="text-warning text-base mb-4">
-                    Would you like to step in?
+                    {% translate "Would you like to step in?" %}
                 </p>
 
                 <form method="post"
                       action="{% url 'borrowd_groups:become-moderator' object.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-primary">
-                        Become moderator
+                        {% translate "Become moderator" %}
                     </button>
                 </form>
             </div>
         {% endif %}
 
         <c-h1 class="text-2xl mb-4 font-medium text-center">
-            Group details
+            {% translate "Group details" %}
         </c-h1>
         <c-box class="mb-4 p-2.5 bg-primary-content!">
             {% if object.banner %}
                 <div class="mb-4">
                     <!-- this to counteract automatic c-box padding -->
                     <img src="{{ object.banner.url }}"
-                         alt="Group banner image"
+                         alt="{% translate 'Group banner image' %}"
                          class="w-full h-[120px] object-cover rounded-md md:h-[200px]" />
                 </div>
             {% endif %}
             <div class="flex flex-col h-full">
                 <div class="flex">
                     {% if object.logo %}
-                        <c-thumbnail src="{{ object.logo.url }}" alt="{{ object.name }} logo" />
+                        {% blocktranslate with name=object.name asvar logo_alt %}{{ name }} logo{% endblocktranslate %}
+                        <c-thumbnail src="{{ object.logo.url }}" alt="{{ logo_alt }}" />
                         <span class="pl-2 flex items-center">
                             <c-h1 class="text-base md:text-lg font-semibold line-clamp-2">
                                 {{ object.name }}
@@ -62,11 +67,11 @@
                         <c-button-nav url="{% url 'borrowd_groups:group-invite' object.pk %}"
                                       class="btn btn-primary w-full"
                                       type="button">
-                            Get invite link
+                            {% translate "Get invite link" %}
                         </c-button-nav>
                         <a href="{% url 'borrowd_groups:group-poster' object.pk %}"
                            class="btn btn-outline btn-primary w-full"
-                           target="_blank">Create sharing poster</a>
+                           target="_blank">{% translate "Create sharing poster" %}</a>
                     </div>
                 {% endif %}
             </div>
@@ -75,7 +80,7 @@
         {% if is_moderator and pending_members %}
             <c-box class="mt-4 bg-primary-content!">
                 <c-h2 class="border-b pb-4">
-                    Pending approval ({{ pending_members|length }})
+                    {% blocktranslate with n=pending_members|length %}Pending approval ({{ n }}){% endblocktranslate %}
                 </c-h2>
                 <div class="divide-y divide-gray-200">
                     {% for membership in pending_members %}
@@ -94,14 +99,14 @@
                                           action="{% url 'borrowd_groups:deny-member' membership.id %}">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-error btn-soft font-medium btn-sm">
-                                            Deny
+                                            {% translate "Deny" %}
                                         </button>
                                     </form>
                                     <form method="post"
                                           action="{% url 'borrowd_groups:approve-member' membership.id %}">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-success btn-soft font-medium btn-sm">
-                                            Approve
+                                            {% translate "Approve" %}
                                         </button>
                                     </form>
                                 </div>
@@ -122,25 +127,25 @@
                     <button type="button"
                             class="btn btn-soft text-primary w-full mt-4"
                             onclick="showModal('leave-group-moderator-confirm-modal')">
-                        Leave group
+                        {% translate "Leave group" %}
                     </button>
                 {% elif leave_group_has_active_borrows %}
                     <button type="button"
                             class="btn btn-soft text-primary w-full mt-4"
                             onclick="showModal('leave-group-borrower-modal')">
-                        Leave group
+                        {% translate "Leave group" %}
                     </button>
                 {% elif leave_group_has_active_lends %}
                     <button type="button"
                             class="btn btn-soft text-primary w-full mt-4"
                             onclick="showModal('leave-group-lender-modal')">
-                        Leave group
+                        {% translate "Leave group" %}
                     </button>
                 {% else %}
                     <button type="button"
                             class="btn btn-soft text-primary w-full mt-4"
                             onclick="showModal('leave-group-confirm-modal')">
-                        Leave group
+                        {% translate "Leave group" %}
                     </button>
                 {% endif %}
             {% endif %}
@@ -148,7 +153,7 @@
             {% if is_moderator %}
                 <a href="{% url 'borrowd_groups:group-edit' object.pk %}"
                    class="btn btn-soft text-primary w-full mt-4">
-                    Edit group
+                    {% translate "Edit group" %}
                 </a>
             {% endif %}
         </div>
@@ -161,52 +166,53 @@
         </form>
 
         <c-modal modal_id="leave-group-confirm-modal"
-                 modal_title="Are you sure you want to leave this group?"
-                 cancel_button_text="Cancel"
-                 confirm_button_text="Leave group"
+                 modal_title="{% translate 'Are you sure you want to leave this group?' %}"
+                 cancel_button_text="{% translate 'Cancel' %}"
+                 confirm_button_text="{% translate 'Leave group' %}"
                  confirm_submit_form_id="leave-group-form"
                  button_layout="end"
                  cancel_button_class="btn btn-ghost font-semibold"
                  confirm_button_class="btn btn-error btn-soft font-semibold transition-none hover:scale-100">
             <p class="text-base leading-8">
                 {% if leave_group_requires_approval_to_rejoin %}
-                    You will need moderator approval to re-join this group later.
+                    {% translate "You will need moderator approval to re-join this group later." %}
                 {% else %}
-                    To continue seeing items shared with this group you will need to re-join later.
+                    {% translate "To continue seeing items shared with this group you will need to re-join later." %}
                 {% endif %}
             </p>
         </c-modal>
 
         <c-modal modal_id="leave-group-borrower-modal"
-                 modal_title="You have an active borrowing activity with a member of this group."
-                 cancel_button_text="Got it"
+                 modal_title="{% translate 'You have an active borrowing activity with a member of this group.' %}"
+                 cancel_button_text="{% translate 'Got it' %}"
                  cancel_button_class="btn btn-ghost font-semibold">
             <p class="text-base leading-8">
-                Before you can leave, you must first confirm the return of any borrowed items.
+                {% translate "Before you can leave, you must first confirm the return of any borrowed items." %}
             </p>
         </c-modal>
 
         <c-modal modal_id="leave-group-lender-modal"
-                 modal_title="You have an active lending activity with a member of this group."
-                 cancel_button_text="Got it"
+                 modal_title="{% translate 'You have an active lending activity with a member of this group.' %}"
+                 cancel_button_text="{% translate 'Got it' %}"
                  cancel_button_class="btn btn-ghost font-semibold">
             <p class="text-base leading-8">
-                Before you can leave, you must first confirm the return of any borrowed items.
+                {% translate "Before you can leave, you must first confirm the return of any borrowed items." %}
             </p>
         </c-modal>
 
+        {% translate "You're the group moderator. Are you sure you want to leave?" as moderator_leave_title %}
         <c-modal modal_id="leave-group-moderator-confirm-modal"
-                 modal_title="You're the group moderator. Are you sure you want to leave?"
-                 cancel_button_text="Cancel"
-                 confirm_button_text="Leave group"
+                 modal_title="{{ moderator_leave_title }}"
+                 cancel_button_text="{% translate 'Cancel' %}"
+                 confirm_button_text="{% translate 'Leave group' %}"
                  confirm_submit_form_id="leave-group-form"
                  button_layout="end"
                  cancel_button_class="btn btn-ghost font-semibold"
                  confirm_button_class="btn btn-error btn-soft font-semibold transition-none hover:scale-100">
             <p class="text-base leading-8">
-                If you leave, we'll ask another member of the group to take over as moderator.
+                {% translate "If you leave, we'll ask another member of the group to take over as moderator." %}
                 {% if leave_group_requires_approval_to_rejoin %}
-                    Until someone accepts, new members won't be able to join the group.
+                    {% translate "Until someone accepts, new members won't be able to join the group." %}
                 {% endif %}
             </p>
         </c-modal>

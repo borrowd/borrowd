@@ -102,6 +102,13 @@ class PseudoLocaleRenderingTests(TestCase):
         )
         self.assertContains(response, pseudo_translate("Item deleted."))
 
+    def test_group_list_scope_labels_are_translated(self) -> None:
+        self.client.force_login(BorrowdUser.objects.create(username="member"))
+        response = self.client.get(
+            reverse("borrowd_groups:group-list"), HTTP_ACCEPT_LANGUAGE=PSEUDO_LOCALE
+        )
+        self.assertContains(response, pseudo_translate("You manage"))
+
 
 class ProductionLanguageTests(TestCase):
     def test_pseudo_locale_request_gets_clean_english(self) -> None:

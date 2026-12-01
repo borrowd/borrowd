@@ -1,7 +1,9 @@
 {% extends "groups/layout.html" %}
 
+{% load i18n %}
+
 {% block head_title %}
-    Groups
+    {% translate "Groups" %}
 {% endblock %}
 {% block groups_content_frame %}
     max-w-5xl self-start
@@ -9,14 +11,14 @@
 {% block groups_content %}
 
     <div class="flex flex-col space-y-4 ">
-        <c-page-header title="Groups" hide_back_button="true" />
+        <c-page-header title="{% translate 'Groups' %}" hide_back_button="true" />
 
         <!-- Control Row: scope control + primary action -->
         <div class="flex items-center gap-3">
             <c-scope-control :segments="scope_segments" />
             <c-button-nav class="btn btn-primary flex-shrink-0 ml-auto"
                           url="{% url 'borrowd_groups:group-create' %}">
-                Create group
+                {% translate "Create group" %}
             </c-button-nav>
         </div>
 
