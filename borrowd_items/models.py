@@ -24,6 +24,8 @@ from django.db.models import (
 )
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import pgettext_lazy
 from imagekit.models import ImageSpecField, ProcessedImageField
 from imagekit.processors import ResizeToFill, ResizeToFit
 
@@ -196,8 +198,8 @@ class ListingType(IntegerChoices):
     default) or as a giveaway a group member can request to keep.
     """
 
-    LEND = 10, "Lend"
-    GIVEAWAY = 20, "Give away"
+    LEND = 10, pgettext_lazy("listing type", "Lend")
+    GIVEAWAY = 20, pgettext_lazy("listing type", "Give away")
 
 
 class Item(Model):
@@ -288,7 +290,9 @@ class Item(Model):
         super().clean()
         # M2M validation only works for saved instances
         if self.pk and not self.categories.exists():
-            raise ValidationError({"categories": "At least one category is required."})
+            raise ValidationError(
+                {"categories": _("At least one category is required.")}
+            )
 
     def soft_delete(self, deleted_by: BorrowdUser) -> None:
         self.deleted_at = timezone.now()
@@ -357,7 +361,7 @@ class Item(Model):
             and current_tx.return_requested_at is not None
             and current_tx.updated_by_id == user.id
         ):
-            waiting_text = "Waiting on confirmation from lender..."
+            waiting_text = _("Waiting on confirmation from lender...")
 
         return ItemActionContext(
             actions=actions, status_text=status_text, waiting_text=waiting_text
@@ -379,10 +383,10 @@ class Item(Model):
 
         # Get display names (with privacy considerations)
         requester_name = (
-            requesting_user.profile.full_name() if requesting_user else "Someone"
+            requesting_user.profile.full_name() if requesting_user else _("Someone")
         )
         borrower_name = (
-            current_borrower.profile.full_name() if current_borrower else "Borrower"
+            current_borrower.profile.full_name() if current_borrower else _("Borrower")
         )
 
         if is_owner:
@@ -405,36 +409,56 @@ class Item(Model):
         tx_status = current_tx.status if current_tx else None
 
         if tx_status == TransactionStatus.DISPUTED:
-            return f"This item is being disputed. Use 'resolve dispute' once you've settled it with {borrower_name}."
+            return _(
+                "This item is being disputed. Use 'resolve dispute' once you've settled it with %(borrower)s."
+            ) % {"borrower": borrower_name}
         elif tx_status == TransactionStatus.GIVEAWAY_OFFERED:
-            return f"Giveaway offered to {borrower_name} - awaiting acceptance."
+            return _("Giveaway offered to %(borrower)s - awaiting acceptance.") % {
+                "borrower": borrower_name
+            }
         elif tx_status == TransactionStatus.RETURN_REQUESTED:
-            return f"You requested this item back from {borrower_name}. Confirm once you receive it."
+            return _(
+                "You requested this item back from %(borrower)s. Confirm once you receive it."
+            ) % {"borrower": borrower_name}
         elif tx_status == TransactionStatus.GIVEAWAY_REQUESTED:
-            return f"{requester_name} wants your giveaway!"
+            return _("%(requester)s wants your giveaway!") % {
+                "requester": requester_name
+            }
         elif ItemAction.ACCEPT_REQUEST in actions:
-            return f"{requester_name} has requested to borrow this item!"
+            return _("%(requester)s has requested to borrow this item!") % {
+                "requester": requester_name
+            }
         elif (
             ItemAction.MARK_COLLECTED in actions
             and ItemAction.CANCEL_REQUEST in actions
         ):
-            return f"You've accepted {borrower_name}'s borrow request, please mark the item as Collected when you've given it to them."
+            return _(
+                "You've accepted %(borrower)s's borrow request, please mark the item as Collected when you've given it to them."
+            ) % {"borrower": borrower_name}
         elif ItemAction.CONFIRM_COLLECTED in actions:
-            return (
-                f"{borrower_name} marked item as collected, confirm you have lent it."
-            )
+            return _(
+                "%(borrower)s marked item as collected, confirm you have lent it."
+            ) % {"borrower": borrower_name}
         elif ItemAction.MARK_RETURNED in actions:
-            return f"You are currently lending this item to {borrower_name}. Mark it as returned when you have received it back."
+            return _(
+                "You are currently lending this item to %(borrower)s. Mark it as returned when you have received it back."
+            ) % {"borrower": borrower_name}
         elif ItemAction.CONFIRM_RETURNED in actions:
-            return f"{borrower_name} marked item as returned, confirm you have received it back."
+            return _(
+                "%(borrower)s marked item as returned, confirm you have received it back."
+            ) % {"borrower": borrower_name}
         elif self.status == ItemStatus.RESERVED:
-            return f"You've marked this item as lent, waiting for {borrower_name} to confirm collected."
+            return _(
+                "You've marked this item as lent, waiting for %(borrower)s to confirm collected."
+            ) % {"borrower": borrower_name}
         elif self.status == ItemStatus.BORROWED:
-            return f"Waiting for {borrower_name} to confirm returned."
+            return _("Waiting for %(borrower)s to confirm returned.") % {
+                "borrower": borrower_name
+            }
         elif self.listing_type == ListingType.GIVEAWAY:
-            return "This is your item, listed as a giveaway."
+            return _("This is your item, listed as a giveaway.")
         else:
-            return "This is your item and it is available for borrowing."
+            return _("This is your item and it is available for borrowing.")
 
     # Permit borrower to see owner name in status text
     def _get_borrower_status_text(
@@ -447,29 +471,41 @@ class Item(Model):
         tx_status = current_tx.status if current_tx else None
 
         if tx_status == TransactionStatus.DISPUTED:
-            return "This item is being disputed. Please coordinate with the owner to make it right."
+            return _(
+                "This item is being disputed. Please coordinate with the owner to make it right."
+            )
         elif tx_status == TransactionStatus.GIVEAWAY_OFFERED:
-            return f"{owner_name} is offering you this item! Accept the gift to make it yours."
+            return _(
+                "%(owner)s is offering you this item! Accept the gift to make it yours."
+            ) % {"owner": owner_name}
         elif tx_status == TransactionStatus.RETURN_REQUESTED:
-            return f"{owner_name} has requested this item back. Please coordinate its return."
+            return _(
+                "%(owner)s has requested this item back. Please coordinate its return."
+            ) % {"owner": owner_name}
         elif ItemAction.CANCEL_REQUEST in actions:
-            return f"{owner_name} accepted request, mark Collected when you have received the item."
+            return _(
+                "%(owner)s accepted request, mark Collected when you have received the item."
+            ) % {"owner": owner_name}
         elif ItemAction.CONFIRM_COLLECTED in actions:
-            return (
-                f"{owner_name} marked item as collected, confirm you have received it."
-            )
+            return _(
+                "%(owner)s marked item as collected, confirm you have received it."
+            ) % {"owner": owner_name}
         elif ItemAction.MARK_RETURNED in actions:
-            return f"You are currently borrowing this item. Mark it as returned when you have returned it to {owner_name}."
+            return _(
+                "You are currently borrowing this item. Mark it as returned when you have returned it to %(owner)s."
+            ) % {"owner": owner_name}
         elif ItemAction.CONFIRM_RETURNED in actions:
-            return (
-                f"{owner_name} marked item as returned, confirm you have given it back."
-            )
+            return _(
+                "%(owner)s marked item as returned, confirm you have given it back."
+            ) % {"owner": owner_name}
         elif len(actions) == 0 and self.status == ItemStatus.RESERVED:
-            return "You're currently borrowing this item!"
+            return _("You're currently borrowing this item!")
         elif len(actions) == 0 and self.status == ItemStatus.BORROWED:
-            return f"Waiting {owner_name} confirmation of returned item."
+            return _("Waiting %(owner)s confirmation of returned item.") % {
+                "owner": owner_name
+            }
         else:
-            return "Not available for borrowing"
+            return _("Not available for borrowing")
 
     def _get_other_user_status_text(
         self,
@@ -481,12 +517,12 @@ class Item(Model):
         if len(actions) == 1 and ItemAction.CANCEL_REQUEST in actions:
             # Intentionally obscuring owner name here for privacy to reject
             if self.listing_type == ListingType.GIVEAWAY:
-                return "Gift requested, waiting on owner response..."
-            return "Requested to borrow, waiting on owner response..."
+                return _("Gift requested, waiting on owner response...")
+            return _("Requested to borrow, waiting on owner response...")
         elif ItemAction.REQUEST_ITEM in actions:
-            return "Available to request!"
+            return _("Available to request!")
         elif ItemAction.REQUEST_GIVEAWAY in actions:
-            return "Free to keep!"
+            return _("Free to keep!")
         elif (
             precomputed is not None
             and precomputed.has_active_subscription
@@ -498,14 +534,16 @@ class Item(Model):
                 is not None
             )
         ):
-            return "You've requested to be notified when this item is available again."
+            return _(
+                "You've requested to be notified when this item is available again."
+            )
         elif precomputed is not None and precomputed.requesting_user is not None:
-            return "Item is reserved"
+            return _("Item is reserved")
         elif precomputed is None and self.get_requesting_user() is not None:
             # There's a pending request from another user
-            return "Item is reserved"
+            return _("Item is reserved")
         else:
-            return "Not available for borrowing"
+            return _("Not available for borrowing")
 
     def get_actions_for(
         self,

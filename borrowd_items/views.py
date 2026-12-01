@@ -15,6 +15,8 @@ from django.shortcuts import get_object_or_404, redirect
 from django.template.defaultfilters import filesizeformat
 from django.urls import reverse, reverse_lazy
 from django.utils.datastructures import MultiValueDict
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, UpdateView
 from django_filters.views import FilterView
@@ -94,31 +96,39 @@ def _build_item_action_success_message(item_name: str, action: ItemAction) -> st
     """
     Return a user-facing success message for a completed item action.
     """
-    action_to_result = {
-        ItemAction.REQUEST_ITEM: "requested",
-        ItemAction.ACCEPT_REQUEST: "request accepted",
-        ItemAction.REJECT_REQUEST: "request declined",
-        ItemAction.MARK_COLLECTED: "marked as collected",
-        ItemAction.CONFIRM_COLLECTED: "collection confirmed",
-        ItemAction.MARK_RETURNED: "marked as returned",
-        ItemAction.CONFIRM_RETURNED: "return confirmed",
-        ItemAction.CANCEL_REQUEST: "request canceled",
-        ItemAction.NOTIFY_WHEN_AVAILABLE: "notification requested",
-        ItemAction.CANCEL_NOTIFICATION_REQUEST: "notification request canceled",
-        ItemAction.RESOLVE_TRANSACTION: "transaction closed out",
-        ItemAction.REQUEST_RETURN: "return requested",
-        ItemAction.FLAG_CANNOT_RETURN: "flagged as cannot be returned",
-        ItemAction.RAISE_DISPUTE: "dispute raised",
-        ItemAction.RESOLVE_DISPUTE_RETURNED: "dispute resolved, item returned",
-        ItemAction.RESOLVE_DISPUTE_NOT_RETURNED: "dispute resolved, item removed",
-        ItemAction.OFFER_GIVEAWAY: "offered as a giveaway",
-        ItemAction.ACCEPT_GIVEAWAY: "is now yours",
-        ItemAction.DECLINE_GIVEAWAY: "giveaway declined",
-        ItemAction.REQUEST_GIVEAWAY: "gift requested",
-        ItemAction.APPROVE_GIVEAWAY_REQUEST: "giveaway approved - ownership transferred",
-        ItemAction.DECLINE_GIVEAWAY_REQUEST: "gift request declined",
+    action_messages = {
+        ItemAction.REQUEST_ITEM: _("%(item)s requested."),
+        ItemAction.ACCEPT_REQUEST: _("%(item)s request accepted."),
+        ItemAction.REJECT_REQUEST: _("%(item)s request declined."),
+        ItemAction.MARK_COLLECTED: _("%(item)s marked as collected."),
+        ItemAction.CONFIRM_COLLECTED: _("%(item)s collection confirmed."),
+        ItemAction.MARK_RETURNED: _("%(item)s marked as returned."),
+        ItemAction.CONFIRM_RETURNED: _("%(item)s return confirmed."),
+        ItemAction.CANCEL_REQUEST: _("%(item)s request canceled."),
+        ItemAction.NOTIFY_WHEN_AVAILABLE: _("%(item)s notification requested."),
+        ItemAction.CANCEL_NOTIFICATION_REQUEST: _(
+            "%(item)s notification request canceled."
+        ),
+        ItemAction.RESOLVE_TRANSACTION: _("%(item)s transaction closed out."),
+        ItemAction.REQUEST_RETURN: _("%(item)s return requested."),
+        ItemAction.FLAG_CANNOT_RETURN: _("%(item)s flagged as cannot be returned."),
+        ItemAction.RAISE_DISPUTE: _("%(item)s dispute raised."),
+        ItemAction.RESOLVE_DISPUTE_RETURNED: _(
+            "%(item)s dispute resolved, item returned."
+        ),
+        ItemAction.RESOLVE_DISPUTE_NOT_RETURNED: _(
+            "%(item)s dispute resolved, item removed."
+        ),
+        ItemAction.OFFER_GIVEAWAY: _("%(item)s offered as a giveaway."),
+        ItemAction.ACCEPT_GIVEAWAY: _("%(item)s is now yours."),
+        ItemAction.DECLINE_GIVEAWAY: _("%(item)s giveaway declined."),
+        ItemAction.REQUEST_GIVEAWAY: _("%(item)s gift requested."),
+        ItemAction.APPROVE_GIVEAWAY_REQUEST: _(
+            "%(item)s giveaway approved - ownership transferred."
+        ),
+        ItemAction.DECLINE_GIVEAWAY_REQUEST: _("%(item)s gift request declined."),
     }
-    return f"{item_name} {action_to_result[action]}."
+    return action_messages[action] % {"item": item_name}
 
 
 def _add_message_safe(request: HttpRequest, level: int, message_text: str) -> None:
@@ -192,7 +202,7 @@ def borrow_item(request: HttpRequest, pk: int) -> HttpResponse:
         _add_message_safe(
             request,
             messages.ERROR,
-            f"Unknown action for '{item.name}'.",
+            _("Unknown action for '%(item)s'.") % {"item": item.name},
         )
         return redirect(redirect_url)
 
@@ -226,13 +236,14 @@ def borrow_item(request: HttpRequest, pk: int) -> HttpResponse:
         _add_message_safe(
             request,
             messages.WARNING,
-            "Sorry! Another user requested this item just before you.",
+            _("Sorry! Another user requested this item just before you."),
         )
     except (InvalidItemAction, PermissionDenied):
         _add_message_safe(
             request,
             messages.ERROR,
-            f"Unable to perform that action on '{item.name}' right now.",
+            _("Unable to perform that action on '%(item)s' right now.")
+            % {"item": item.name},
         )
     else:
         _add_message_safe(
@@ -273,7 +284,7 @@ class ItemCreateView(
 
     def get_context_data(self, **kwargs: str) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
-        context["page_title"] = "Add item"
+        context["page_title"] = _("Add item")
         context["fulfills_request"] = self._get_fulfills_request_param()
         context["ListingType"] = ListingType
         context["back_url"] = resolve_back_url(
@@ -326,7 +337,7 @@ class ItemCreateView(
             response = community_request.add_response(item)
         except CannotActOnOwnRequestException:
             _add_message_safe(
-                self.request, messages.ERROR, "You can't fulfill your own request."
+                self.request, messages.ERROR, _("You can't fulfill your own request.")
             )
             return
 
@@ -334,7 +345,7 @@ class ItemCreateView(
             _add_message_safe(
                 self.request,
                 messages.SUCCESS,
-                "Your item has been linked to the community request.",
+                _("Your item has been linked to the community request."),
             )
 
     def get_success_url(self) -> str:
@@ -360,14 +371,14 @@ class ItemDeleteView(
             _add_message_safe(
                 self.request,
                 messages.ERROR,
-                "Only available items can be deleted.",
+                _("Only available items can be deleted."),
             )
             return redirect("item-detail", pk=item.pk)
 
         user = get_authenticated_user(self.request)
 
         item.soft_delete(user)
-        _add_message_safe(self.request, messages.SUCCESS, "Item deleted.")
+        _add_message_safe(self.request, messages.SUCCESS, _("Item deleted."))
         return redirect(self.get_success_url())
 
 
@@ -465,7 +476,7 @@ class ItemDetailView(
                     "item_conversation_url": reverse(
                         "chat-thread-detail", args=[transaction_thread.pk]
                     ),
-                    "item_conversation_label": "View conversation",
+                    "item_conversation_label": _("View conversation"),
                 }
             )
             return messaging_context
@@ -500,7 +511,7 @@ class ItemDetailView(
                     "item_conversation_url": reverse(
                         "chat-thread-detail", args=[prerequest_thread.pk]
                     ),
-                    "item_conversation_label": "Message lender",
+                    "item_conversation_label": _("Message lender"),
                 }
             )
             return messaging_context
@@ -639,7 +650,7 @@ class ItemUpdateView(
 
     def get_context_data(self, **kwargs: str) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
-        context["page_title"] = "Edit item"
+        context["page_title"] = _("Edit item")
         context["photo_accept"] = ALLOWED_IMAGE_ACCEPT
         fallback_url = (
             reverse("item-detail", args=[self.object.pk])
@@ -657,7 +668,7 @@ class ItemUpdateView(
         form.instance.updated_by = get_authenticated_user(self.request)
         response = super().form_valid(form)
         self._process_uploaded_photos()
-        _add_message_safe(self.request, messages.SUCCESS, "Changes saved.")
+        _add_message_safe(self.request, messages.SUCCESS, _("Changes saved."))
         return response
 
     def _process_uploaded_photos(self) -> None:
@@ -690,15 +701,24 @@ class ItemUpdateView(
             _add_message_safe(
                 self.request,
                 messages.WARNING,
-                f"{skipped} photo(s) were skipped -- invalid format or over "
-                f"{filesizeformat(MAX_PHOTO_SIZE_BYTES)}.",
+                ngettext(
+                    "%(count)d photo was skipped -- invalid format or over %(size)s.",
+                    "%(count)d photos were skipped -- invalid format or over %(size)s.",
+                    skipped,
+                )
+                % {"count": skipped, "size": filesizeformat(MAX_PHOTO_SIZE_BYTES)},
             )
         over_limit = len(uploaded_files) - remaining_slots
         if over_limit > 0:
             _add_message_safe(
                 self.request,
                 messages.WARNING,
-                f"{over_limit} photo(s) were skipped -- photo limit (5) reached.",
+                ngettext(
+                    "%(count)d photo was skipped -- photo limit (5) reached.",
+                    "%(count)d photos were skipped -- photo limit (5) reached.",
+                    over_limit,
+                )
+                % {"count": over_limit},
             )
 
     def get_success_url(self) -> str:
@@ -765,7 +785,7 @@ class ItemPhotoDeleteView(
         return self.get_object().item
 
     def form_valid(self, form: ModelForm[ItemPhoto]) -> HttpResponse:
-        _add_message_safe(self.request, messages.SUCCESS, "Photo deleted.")
+        _add_message_safe(self.request, messages.SUCCESS, _("Photo deleted."))
         return super().form_valid(form)
 
     def get_success_url(self) -> str:

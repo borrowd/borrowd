@@ -1,6 +1,6 @@
 {% extends "items/layout.html" %}
 
-{% load heroicons %}
+{% load heroicons i18n %}
 
 {% comment %}
     This template is used for both creating and editing.
@@ -50,18 +50,18 @@
 
                         {% if field.name == "categories" %}
                             <legend class="fieldset-legend text-xs font-normal text-base-content/60">
-                                Categories
+                                {% translate "Categories" %}
                             </legend>
                             <c-form.category-picker :field="field"
                                                     modal_id="item-category-modal"
                                                     multiple
-                                                    confirm_button_text="Select categories" />
+                                                    confirm_button_text="{% translate 'Select categories' %}" />
                         {% elif field.name == "listing_type" %}
                             {# Lend | Give away radio cards. Selection state mirrors the
                                category/group-sharing pickers above: an Alpine x-data scope
                                reacting via :class, not a new CSS mechanism. #}
                             <legend class="fieldset-legend text-xs font-normal text-base-content/60">
-                                How do you want to share it?
+                                {% translate "How do you want to share it?" %}
                             </legend>
                             <div x-data="{ listingType: '{{ field.value|stringformat:"s" }}' }"
                                  class="flex flex-col sm:flex-row gap-3">
@@ -79,9 +79,9 @@
                                         </span>
                                         <span class="text-xs text-base-content/60 pl-7">
                                             {% if choice.0 == ListingType.LEND %}
-                                                You keep it. Borrowers return it when they're done.
+                                                {% translate "You keep it. Borrowers return it when they're done." %}
                                             {% else %}
-                                                Someone in your groups can request to keep it.
+                                                {% translate "Someone in your groups can request to keep it." %}
                                             {% endif %}
                                         </span>
                                     </label>
@@ -89,7 +89,7 @@
                             </div>
                         {% elif field.name == "share_with_all_groups" %}
                             <legend class="fieldset-legend text-xs font-normal text-base-content/60">
-                                Shared with
+                                {% translate "Shared with" %}
                             </legend>
                             <!--
                     Group sharing field
@@ -100,6 +100,9 @@
                        - share_with_all_groups=on when shareWithAll is true
                        - shared_with_groups=<id> for each selected group when shareWithAll is false
                 -->
+                            {% translate "All groups" as all_groups_label %}
+                            {% translate "Select groups" as select_groups_label %}
+                            {% translate "{names} + {count} more" as more_groups_label %}
                             <div x-data="{ shareWithAll: {{ field.value|yesno:'true,false' }}, selectedGroupIds: [
                                 {% for pk in form.shared_with_groups.value %}
                                     '{{ pk }}'
@@ -116,7 +119,7 @@
                                     {% endif %}
 
                                 {% endfor %}
-                                ], toggle(id) { this.shareWithAll = false; const idx = this.selectedGroupIds.indexOf(id); if (idx === -1) { this.selectedGroupIds.push(id); } else { this.selectedGroupIds.splice(idx, 1); } }, selectAll() { this.shareWithAll = true; this.selectedGroupIds = []; }, isSelected(id) { return this.selectedGroupIds.includes(id); }, initialShareWithAll: false, initialIds: [], openGroupModal() { this.initialShareWithAll = this.shareWithAll; this.initialIds = [...this.selectedGroupIds]; showModal('item-group-sharing-modal'); }, hasChangedSelection() { if (this.shareWithAll !== this.initialShareWithAll) return true; const a = [...this.selectedGroupIds].sort(); const b = [...this.initialIds].sort(); return JSON.stringify(a) !== JSON.stringify(b); }, cancelModal() { this.shareWithAll = this.initialShareWithAll; this.selectedGroupIds = [...this.initialIds]; closeModal('item-group-sharing-modal'); }, applyFilters() { closeModal('item-group-sharing-modal'); }, get sharingButtonLabel() { if (this.shareWithAll) return 'All groups'; if (this.selectedGroupIds.length === 0) return 'Select groups'; const names = this.selectedGroupIds.slice(0, 2).map(id => this.groups.find(g => g.id === id)?.name || ''); if (this.selectedGroupIds.length <= 2) return names.join(', '); return names.join(', ') + ' + ' + (this.selectedGroupIds.length - 2) + ' more'; } }">
+                                ], toggle(id) { this.shareWithAll = false; const idx = this.selectedGroupIds.indexOf(id); if (idx === -1) { this.selectedGroupIds.push(id); } else { this.selectedGroupIds.splice(idx, 1); } }, selectAll() { this.shareWithAll = true; this.selectedGroupIds = []; }, isSelected(id) { return this.selectedGroupIds.includes(id); }, initialShareWithAll: false, initialIds: [], openGroupModal() { this.initialShareWithAll = this.shareWithAll; this.initialIds = [...this.selectedGroupIds]; showModal('item-group-sharing-modal'); }, hasChangedSelection() { if (this.shareWithAll !== this.initialShareWithAll) return true; const a = [...this.selectedGroupIds].sort(); const b = [...this.initialIds].sort(); return JSON.stringify(a) !== JSON.stringify(b); }, cancelModal() { this.shareWithAll = this.initialShareWithAll; this.selectedGroupIds = [...this.initialIds]; closeModal('item-group-sharing-modal'); }, applyFilters() { closeModal('item-group-sharing-modal'); }, get sharingButtonLabel() { if (this.shareWithAll) return '{{ all_groups_label|escapejs }}'; if (this.selectedGroupIds.length === 0) return '{{ select_groups_label|escapejs }}'; const names = this.selectedGroupIds.slice(0, 2).map(id => this.groups.find(g => g.id === id)?.name || ''); if (this.selectedGroupIds.length <= 2) return names.join(', '); return '{{ more_groups_label|escapejs }}'.replace('{names}', names.join(', ')).replace('{count}', this.selectedGroupIds.length - 2); } }">
                                 <!-- Trigger button: opens the group sharing modal -->
                                 <button type="button"
                                         @click="openGroupModal()"
@@ -124,10 +127,10 @@
                                         class="input input-bordered w-full flex items-center gap-2 bg-primary-content h-auto min-h-10 py-2.5 px-3 cursor-pointer">
                                     <span class="flex flex-wrap gap-2.5 items-center flex-1 min-w-0 overflow-hidden">
                                         <span x-show="!shareWithAll && selectedGroupIds.length === 0"
-                                              class="text-sm text-base-content/50 leading-none">Select groups</span>
+                                              class="text-sm text-base-content/50 leading-none">{% translate "Select groups" %}</span>
                                         <template x-if="shareWithAll">
                                             <span class="inline-flex items-center justify-center h-[18px] px-[9px] py-px rounded-full border border-base-300 bg-base-100 text-base-content text-[10px] font-medium whitespace-nowrap shrink-0">
-                                                All groups
+                                                {% translate "All groups" %}
                                             </span>
                                         </template>
                                         <template x-if="!shareWithAll && selectedGroupIds.length >= 1">
@@ -156,7 +159,8 @@
                                     <input type="hidden" name="shared_with_groups" :value="id">
                                 </template>
 
-                                {% include "components/items/modals/group_sharing_modal.html" with modal_id="item-group-sharing-modal" confirm_button_text="Apply" %}
+                                {% translate "Apply" as apply_label %}
+                                {% include "components/items/modals/group_sharing_modal.html" with modal_id="item-group-sharing-modal" confirm_button_text=apply_label %}
 
                             </div>
                         {% elif field.name == "shared_with_groups" %}
@@ -165,10 +169,11 @@
                             <legend class="fieldset-legend text-xs font-normal text-base-content/60">
                                 {{ field.label }}
                             </legend>
+                            {% translate "No file chosen" as no_file_label %}
                             <label class="border border-base-content/20 rounded flex items-center w-full cursor-pointer bg-primary-content hover:bg-base-200/40 transition-colors h-10 overflow-hidden focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
                                 <span class="inline-flex items-center justify-center self-stretch bg-base-200 font-semibold text-sm px-4 shrink-0">Choose file</span>
                                 <span class="text-base-content/50 text-sm truncate px-4"
-                                      x-text="selectedFileName || 'No file chosen'"></span>
+                                      x-text="selectedFileName || '{{ no_file_label|escapejs }}'"></span>
                                 <input type="file"
                                        name="{{ field.html_name }}"
                                        id="{{ field.auto_id }}"
@@ -186,7 +191,7 @@
                         {% endif %}
                         {% if field.name == "image" %}
                             <div class="label pt-1">
-                                <span class="label-text-alt text-base-content/60">Max size 10MB</span>
+                                <span class="label-text-alt text-base-content/60">{% translate "Max size 10MB" %}</span>
                             </div>
                         {% endif %}
                     </fieldset>
@@ -198,7 +203,7 @@
                 <fieldset class="fieldset w-full gap-0"
                           x-data="{ pendingFiles: [], pendingPreviews: [], pendingIds: [], existingCount: {{ view.object.photos.count }}, get remainingSlots() { return 5 - this.existingCount - this.pendingFiles.length; }, async handleFileSelect(event) { const files = Array.from(event.target.files).slice(0, Math.max(0, this.remainingSlots)); event.target.value = ''; const entries = files.map(file => ({ id: crypto.randomUUID(), file })); entries.forEach(entry => { this.pendingIds.push(entry.id); this.pendingFiles.push(entry.file); this.pendingPreviews.push(URL.createObjectURL(entry.file)); }); this.syncSubmitInput(); for (const entry of entries) { const resized = await window.resizeImageFile(entry.file, 1600, 1600); const idx = this.pendingIds.indexOf(entry.id); if (idx === -1) continue; URL.revokeObjectURL(this.pendingPreviews[idx]); this.pendingFiles[idx] = resized; this.pendingPreviews[idx] = URL.createObjectURL(resized); } this.syncSubmitInput(); }, removePending(index) { URL.revokeObjectURL(this.pendingPreviews[index]); this.pendingIds.splice(index, 1); this.pendingFiles.splice(index, 1); this.pendingPreviews.splice(index, 1); this.syncSubmitInput(); }, syncSubmitInput() { const dt = new DataTransfer(); this.pendingFiles.forEach(f => dt.items.add(f)); document.getElementById('new-photos-submit-input').files = dt.files; } }">
                     <legend class="fieldset-legend text-xs text-base-content/60">
-                        Photos
+                        {% translate "Photos" %}
                     </legend>
 
                     <div class="border border-base-100 rounded-lg px-2.5 py-4 flex flex-col gap-4 items-center">
@@ -210,14 +215,14 @@
                                 <div class="border border-base-100 rounded flex flex-col items-center pb-2 overflow-hidden w-full max-w-[96px]">
                                     <div class="w-full aspect-square overflow-hidden rounded-t">
                                         <img src="{{ photo.image.url }}"
-                                             alt="{{ view.object.name }} photo {{ forloop.counter }}"
+                                             alt="{% blocktranslate with name=view.object.name number=forloop.counter %}{{ name }} photo {{ number }}{% endblocktranslate %}"
                                              class="w-full h-full object-cover" />
                                     </div>
                                     <button type="button"
                                             class="btn btn-xs gap-1 mt-2 text-[11px] font-semibold"
                                             onclick="showModal('item-photo-delete-modal-{{ photo.pk }}')">
                                         {% heroicon_mini "trash" class="size-3" %}
-                                        Delete
+                                        {% translate "Delete" %}
                                     </button>
                                 </div>
                             {% endfor %}
@@ -227,19 +232,19 @@
                                 <div class="border border-dashed border-base-content/30 rounded flex flex-col items-center pb-2 overflow-hidden w-full max-w-[96px] relative">
                                     <div class="relative w-full aspect-square overflow-hidden rounded-t">
                                         <img :src="preview"
-                                             alt="Pending upload"
+                                             alt="{% translate "Pending upload" %}"
                                              class="w-full h-full object-cover" />
                                         <span x-show="isSubmitting"
                                               x-cloak
                                               class="photo-upload-shimmer absolute inset-0 pointer-events-none"
                                               aria-hidden="true"></span>
                                     </div>
-                                    <span class="absolute top-1 right-1 bg-base-content/70 text-base-100 text-[9px] font-semibold px-1 py-px rounded leading-none">New</span>
+                                    <span class="absolute top-1 right-1 bg-base-content/70 text-base-100 text-[9px] font-semibold px-1 py-px rounded leading-none">{% translate "New" %}</span>
                                     <button type="button"
                                             class="btn btn-xs gap-1 mt-2 text-[11px] font-semibold"
                                             @click="removePending(index)">
                                         {% heroicon_mini "trash" class="size-3" %}
-                                        Remove
+                                        {% translate "Remove" %}
                                     </button>
                                 </div>
                             </template>
@@ -249,11 +254,11 @@
                         {% if view.object.photos.count < 5 %}
                             <fieldset class="fieldset w-full gap-0 px-2.5" x-show="remainingSlots > 0">
                                 <legend class="fieldset-legend text-xs font-semibold text-base-content/60">
-                                    Add Photo
+                                    {% translate "Add Photo" %}
                                 </legend>
                                 <label class="border border-base-content/20 rounded flex items-center w-full cursor-pointer bg-primary-content hover:bg-base-200/40 transition-colors h-10 overflow-hidden">
                                     <span class="inline-flex items-center justify-center self-stretch bg-base-200 font-semibold text-sm px-4 shrink-0">Choose file</span>
-                                    <span class="text-base-content/50 text-sm truncate px-4">No file chosen</span>
+                                    <span class="text-base-content/50 text-sm truncate px-4">{% translate "No file chosen" %}</span>
                                     {# Picker input — no name, so it is never submitted. Cleared after each selection. #}
                                     <input type="file"
                                            accept="{{ photo_accept }}"
@@ -268,17 +273,17 @@
                                        multiple
                                        class="hidden">
                                 <div class="label pt-1">
-                                    <span class="label-text-alt text-base-content/60">Max size 10MB per photo. Up to 5 photos total.</span>
+                                    <span class="label-text-alt text-base-content/60">{% translate "Max size 10MB per photo. Up to 5 photos total." %}</span>
                                 </div>
                             </fieldset>
                             <p class="text-sm text-base-content/60 italic w-full"
                                x-show="remainingSlots <= 0"
                                x-cloak>
-                                Photo limit (5) reached. Remove a pending photo or save first.
+                                {% translate "Photo limit (5) reached. Remove a pending photo or save first." %}
                             </p>
                         {% else %}
                             <p class="text-sm text-base-content/60 italic w-full">
-                                Photo limit (5) reached. Delete a photo to add another.
+                                {% translate "Photo limit (5) reached. Delete a photo to add another." %}
                             </p>
                         {% endif %}
                     </div>
@@ -286,14 +291,14 @@
             {% endif %}
 
             <div class="flex justify-end gap-4 pt-8">
-                <a href="{{ back_url }}" class="btn btn-ghost">Cancel</a>
+                <a href="{{ back_url }}" class="btn btn-ghost">{% translate "Cancel" %}</a>
                 {% if form.instance.pk %}
                     <button type="submit" class="btn btn-primary" x-bind:disabled="isSubmitting">
-                        Save changes
+                        {% translate "Save changes" %}
                     </button>
                 {% else %}
                     <button type="submit" class="btn btn-primary" x-bind:disabled="isSubmitting">
-                        Add item
+                        {% translate "Add item" %}
                     </button>
                 {% endif %}
             </div>
@@ -305,7 +310,7 @@
                         class="btn btn-sm btn-error btn-soft gap-1.5"
                         onclick="showModal('item-delete-modal')">
                     {% heroicon_mini "trash" class="size-3" %}
-                    Delete item
+                    {% translate "Delete item" %}
                 </button>
             </div>
         {% endif %}
@@ -327,7 +332,10 @@
                 </form>
             {% endfor %}
 
-            {% include "components/modal.html" with modal_id="item-delete-modal" modal_title="Confirm deletion" modal_content_template="items/_item_delete_content.html" cancel_button_text="Cancel" confirm_button_text="Yes, delete item" confirm_submit_form_id="item-delete-form" confirm_button_class="btn btn-md btn-error btn-soft rounded-sm" %}
+            {% translate "Confirm deletion" as delete_title %}
+            {% translate "Cancel" as cancel_label %}
+            {% translate "Yes, delete item" as delete_confirm_label %}
+            {% include "components/modal.html" with modal_id="item-delete-modal" modal_title=delete_title modal_content_template="items/_item_delete_content.html" cancel_button_text=cancel_label confirm_button_text=delete_confirm_label confirm_submit_form_id="item-delete-form" confirm_button_class="btn btn-md btn-error btn-soft rounded-sm" %}
 
             {% for photo in view.object.photos.all %}
                 {% include "items/itemphoto_confirm_delete.html" %}

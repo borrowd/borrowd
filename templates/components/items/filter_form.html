@@ -1,6 +1,11 @@
+{% load i18n %}
 {% load heroicons %}
 
 <!-- Item Filter Form Component -->
+{% translate "Filter by category" as filter_by_category %}
+{% translate "Filter by group" as filter_by_group %}
+{# Translators: Filter button label when several are selected, e.g. "Home & Kitch... + 3 more". #}
+{% translate "{name} + {count} more" as more_selected %}
 <form method="get" class="flex flex-col gap-4" x-data="{ /* * Alpine UI state: which category IDs are currently selected. * Pre-populated from Django form's current value on page load. * (Empty on create, has values on edit.) */ selectedIds: [
     {% for val in filter.form.categories.value %}
         '{{ val }}'
@@ -17,7 +22,7 @@
         {% endif %}
 
     {% endfor %}
-    ],  /* Toggle a category by id: add if not selected, remove if already selected. */ toggle(id) { const idx = this.selectedIds.indexOf(id); if (idx === -1) { this.selectedIds.push(id); } else { this.selectedIds.splice(idx, 1); } },  isSelected(id) { return this.selectedIds.includes(id); },  /* * Display text for the trigger button. * No selection: 'Select an item category' * One selected: full category name * Multiple: first name truncated (12 chars) + '... + N more' *   e.g.: 'Home & Kitch... + 3 more' */ get buttonText() { if (this.selectedIds.length === 0) return 'Filter by category'; const firstName = this.categories.find(c => c.id === this.selectedIds[0])?.name || ''; if (this.selectedIds.length === 1) return firstName; const truncated = firstName.length > 12 ? firstName.slice(0, 12) + '...' : firstName; return truncated + ' + ' + (this.selectedIds.length - 1) + ' more'; },  /* * Propagate Alpine's selectedIds state to the hidden select element. * This ensures Django's FilterSet receives the correct category values * when the form is submitted via GET. */ writeSelectedIdsToHiddenSelect() { const select = this.$refs.hiddenSelect; for (const opt of select.options) { opt.selected = this.selectedIds.includes(opt.value); } },  clearFilters() { this.selectedIds = []; this.writeSelectedIdsToHiddenSelect(); closeModal('category-filter-modal'); this.$el.closest('form').submit(); },  applyFilters() { this.writeSelectedIdsToHiddenSelect(); closeModal('category-filter-modal'); this.$el.closest('form').submit(); },  /* Same pattern as the category state above, kept separate (rather than generalized) so the two filters stay independent. */ selectedGroupIds: [
+    ],  /* Toggle a category by id: add if not selected, remove if already selected. */ toggle(id) { const idx = this.selectedIds.indexOf(id); if (idx === -1) { this.selectedIds.push(id); } else { this.selectedIds.splice(idx, 1); } },  isSelected(id) { return this.selectedIds.includes(id); },  /* * Display text for the trigger button. * No selection: 'Select an item category' * One selected: full category name * Multiple: first name truncated (12 chars) + '... + N more' *   e.g.: 'Home & Kitch... + 3 more' */ get buttonText() { if (this.selectedIds.length === 0) return '{{ filter_by_category|escapejs }}'; const firstName = this.categories.find(c => c.id === this.selectedIds[0])?.name || ''; if (this.selectedIds.length === 1) return firstName; const truncated = firstName.length > 12 ? firstName.slice(0, 12) + '...' : firstName; return '{{ more_selected|escapejs }}'.replace('{name}', truncated).replace('{count}', this.selectedIds.length - 1); },  /* * Propagate Alpine's selectedIds state to the hidden select element. * This ensures Django's FilterSet receives the correct category values * when the form is submitted via GET. */ writeSelectedIdsToHiddenSelect() { const select = this.$refs.hiddenSelect; for (const opt of select.options) { opt.selected = this.selectedIds.includes(opt.value); } },  clearFilters() { this.selectedIds = []; this.writeSelectedIdsToHiddenSelect(); closeModal('category-filter-modal'); this.$el.closest('form').submit(); },  applyFilters() { this.writeSelectedIdsToHiddenSelect(); closeModal('category-filter-modal'); this.$el.closest('form').submit(); },  /* Same pattern as the category state above, kept separate (rather than generalized) so the two filters stay independent. */ selectedGroupIds: [
     {% for val in filter.form.groups.value %}
         '{{ val }}'
         {% if not forloop.last %}
@@ -33,7 +38,7 @@
         {% endif %}
 
     {% endfor %}
-    ],  toggleGroup(id) { const idx = this.selectedGroupIds.indexOf(id); if (idx === -1) { this.selectedGroupIds.push(id); } else { this.selectedGroupIds.splice(idx, 1); } },  isGroupSelected(id) { return this.selectedGroupIds.includes(id); },  get groupButtonText() { if (this.selectedGroupIds.length === 0) return 'Filter by group'; const firstName = this.groups.find(g => g.id === this.selectedGroupIds[0])?.name || ''; if (this.selectedGroupIds.length === 1) return firstName; const truncated = firstName.length > 12 ? firstName.slice(0, 12) + '...' : firstName; return truncated + ' + ' + (this.selectedGroupIds.length - 1) + ' more'; },  writeSelectedGroupIdsToHiddenSelect() { const select = this.$refs.hiddenGroupSelect; for (const opt of select.options) { opt.selected = this.selectedGroupIds.includes(opt.value); } },  clearGroupFilters() { this.selectedGroupIds = []; this.writeSelectedGroupIdsToHiddenSelect(); closeModal('group-filter-modal'); this.$el.closest('form').submit(); },  applyGroupFilters() { this.writeSelectedGroupIdsToHiddenSelect(); closeModal('group-filter-modal'); this.$el.closest('form').submit(); } }">
+    ],  toggleGroup(id) { const idx = this.selectedGroupIds.indexOf(id); if (idx === -1) { this.selectedGroupIds.push(id); } else { this.selectedGroupIds.splice(idx, 1); } },  isGroupSelected(id) { return this.selectedGroupIds.includes(id); },  get groupButtonText() { if (this.selectedGroupIds.length === 0) return '{{ filter_by_group|escapejs }}'; const firstName = this.groups.find(g => g.id === this.selectedGroupIds[0])?.name || ''; if (this.selectedGroupIds.length === 1) return firstName; const truncated = firstName.length > 12 ? firstName.slice(0, 12) + '...' : firstName; return '{{ more_selected|escapejs }}'.replace('{name}', truncated).replace('{count}', this.selectedGroupIds.length - 1); },  writeSelectedGroupIdsToHiddenSelect() { const select = this.$refs.hiddenGroupSelect; for (const opt of select.options) { opt.selected = this.selectedGroupIds.includes(opt.value); } },  clearGroupFilters() { this.selectedGroupIds = []; this.writeSelectedGroupIdsToHiddenSelect(); closeModal('group-filter-modal'); this.$el.closest('form').submit(); },  applyGroupFilters() { this.writeSelectedGroupIdsToHiddenSelect(); closeModal('group-filter-modal'); this.$el.closest('form').submit(); } }">
     <!-- Search bar and button -->
     <div class="flex gap-4 items-start">
         <label class="input input-bordered w-full flex items-center gap-2">
@@ -43,9 +48,11 @@
                    id="{{ filter.form.search.id_for_label }}"
                    class="grow"
                    value="{{ filter.form.search.value|default:'' }}"
-                   placeholder="Search for an item">
+                   placeholder="{% translate "Search for an item" %}">
         </label>
-        <input type="submit" value="Search" class="btn btn-primary">
+        <input type="submit"
+               value="{% translate "Search" %}"
+               class="btn btn-primary">
     </div>
 
     <!-- Filter trigger badges, side by side -->
@@ -64,7 +71,7 @@
                     x-cloak
                     @click="selectedIds = []; writeSelectedIdsToHiddenSelect(); $el.closest('form').submit();"
                     class="btn btn-soft btn-primary btn-xs font-semibold">
-                Clear
+                {% translate "Clear" %}
             </button>
         </div>
 
@@ -83,7 +90,7 @@
                         x-cloak
                         @click="selectedGroupIds = []; writeSelectedGroupIdsToHiddenSelect(); $el.closest('form').submit();"
                         class="btn btn-soft btn-primary btn-xs font-semibold">
-                    Clear
+                    {% translate "Clear" %}
                 </button>
             </div>
         {% endif %}
@@ -109,7 +116,7 @@
         {% endfor %}
     </select>
 
-    {% include "components/items/modals/category_filter_modal.html" with modal_id="category-filter-modal" confirm_button_text="Update search" %}
+    {% include "components/items/modals/category_filter_modal.html" with modal_id="category-filter-modal" confirm_button_text=_("Update search") %}
 
     {% if user_has_groups %}
         <!--
@@ -132,7 +139,7 @@
             {% endfor %}
         </select>
 
-        {% include "components/items/modals/group_filter_modal.html" with modal_id="group-filter-modal" confirm_button_text="Update search" %}
+        {% include "components/items/modals/group_filter_modal.html" with modal_id="group-filter-modal" confirm_button_text=_("Update search") %}
 
     {% endif %}
 

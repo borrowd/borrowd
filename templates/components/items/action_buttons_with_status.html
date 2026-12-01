@@ -40,7 +40,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('request-item-modal{{ modal_suffix }}')"
                                 class="btn btn-primary btn-sm md:btn-md w-full">
-                            Request item
+                            {% translate "Request item" %}
                         </button>
                     </div>
                 {% elif action.name == 'ACCEPT_REQUEST' %}
@@ -48,7 +48,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('accept-request-modal{{ modal_suffix }}')"
                                 class="btn btn-soft btn-success btn-sm md:btn-md w-full">
-                            Accept
+                            {% translate "Accept" %}
                         </button>
                     </div>
                 {% elif action.name == 'MARK_COLLECTED' %}
@@ -56,7 +56,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('mark-collected-modal{{ modal_suffix }}')"
                                 class="btn btn-primary btn-sm md:btn-md w-full">
-                            Confirm picked up
+                            {% translate "Confirm picked up" %}
                         </button>
                     </div>
                 {% elif action.name == 'CONFIRM_COLLECTED' %}
@@ -64,7 +64,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('confirm-collected-modal{{ modal_suffix }}')"
                                 class="btn btn-primary btn-sm md:btn-md w-full">
-                            Confirm picked up
+                            {% translate "Confirm picked up" %}
                         </button>
                     </div>
                 {% elif action.name == 'MARK_RETURNED' %}
@@ -72,7 +72,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('mark-returned-modal{{ modal_suffix }}')"
                                 class="btn btn-soft btn-primary btn-sm md:btn-md w-full">
-                            Confirm returned
+                            {% translate "Confirm returned" %}
                         </button>
                     </div>
                 {% elif action.name == 'CONFIRM_RETURNED' %}
@@ -81,9 +81,9 @@ For variant='card', also accepts:
                                 onclick="showModal('confirm-returned-modal{{ modal_suffix }}')"
                                 class="{% if banner_type == 'return_requested' %}btn btn-soft btn-success{% else %}btn btn-soft btn-primary{% endif %} btn-sm md:btn-md w-full">
                             {% if banner_type == 'return_requested' %}
-                                Item was returned
+                                {% translate "Item was returned" %}
                             {% else %}
-                                Confirm returned
+                                {% translate "Confirm returned" %}
                             {% endif %}
                         </button>
                     </div>
@@ -92,7 +92,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('request-return-modal{{ modal_suffix }}')"
                                 class="btn btn-primary btn-sm md:btn-md w-full">
-                            Request return
+                            {% translate "Request return" %}
                         </button>
                     </div>
                 {% elif action.name == 'OFFER_GIVEAWAY' %}
@@ -100,7 +100,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('giveaway-offer-modal{{ modal_suffix }}')"
                                 class="btn btn-soft btn-primary btn-sm md:btn-md w-full">
-                            Give away
+                            {% translate "Give away" %}
                         </button>
                     </div>
                 {% elif action.name == 'ACCEPT_GIVEAWAY' %}
@@ -108,7 +108,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('accept-giveaway-modal{{ modal_suffix }}')"
                                 class="btn btn-soft btn-success btn-sm md:btn-md w-full">
-                            Accept gift
+                            {% translate "Accept gift" %}
                         </button>
                     </div>
                 {% elif action.name == 'DECLINE_GIVEAWAY' %}
@@ -116,7 +116,7 @@ For variant='card', also accepts:
                         {% csrf_token %}
                         <input type="hidden" name="action" value="DECLINE_GIVEAWAY">
                         <button type="submit" class="btn btn-soft btn-error btn-sm md:btn-md w-full">
-                            Decline
+                            {% translate "Decline" %}
                         </button>
                     </form>
                 {% elif action.name == 'REQUEST_GIVEAWAY' %}
@@ -124,7 +124,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('request-giveaway-modal{{ modal_suffix }}')"
                                 class="btn btn-primary btn-sm md:btn-md w-full">
-                            Request gift
+                            {% translate "Request gift" %}
                         </button>
                     </div>
                 {% elif action.name == 'APPROVE_GIVEAWAY_REQUEST' %}
@@ -132,7 +132,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('approve-giveaway-request-modal{{ modal_suffix }}')"
                                 class="btn btn-soft btn-success btn-sm md:btn-md w-full">
-                            Approve
+                            {% translate "Approve" %}
                         </button>
                     </div>
                 {% elif action.name == 'DECLINE_GIVEAWAY_REQUEST' %}
@@ -140,7 +140,7 @@ For variant='card', also accepts:
                         {% csrf_token %}
                         <input type="hidden" name="action" value="DECLINE_GIVEAWAY_REQUEST">
                         <button type="submit" class="btn btn-soft btn-error btn-sm md:btn-md w-full">
-                            Decline
+                            {% translate "Decline" %}
                         </button>
                     </form>
                 {% elif action.name == 'FLAG_CANNOT_RETURN' %}
@@ -148,7 +148,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('cannot-return-modal{{ modal_suffix }}')"
                                 class="btn btn-soft btn-error btn-sm md:btn-md w-full">
-                            Cannot return
+                            {% translate "Cannot return" %}
                         </button>
                     </div>
                 {% elif action.name == 'RAISE_DISPUTE' %}
@@ -156,7 +156,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('raise-dispute-modal{{ modal_suffix }}')"
                                 class="btn btn-soft btn-error btn-sm md:btn-md w-full">
-                            Item not returned
+                            {% translate "Item not returned" %}
                         </button>
                     </div>
                 {% elif action.name == 'RESOLVE_DISPUTE_RETURNED' %}
@@ -164,7 +164,7 @@ For variant='card', also accepts:
                         <button type="button"
                                 onclick="showModal('dispute-resolution-modal{{ modal_suffix }}')"
                                 class="btn btn-soft btn-primary btn-sm md:btn-md w-full">
-                            Resolve dispute
+                            {% translate "Resolve dispute" %}
                         </button>
                     </div>
                 {% elif action.name == 'RESOLVE_DISPUTE_NOT_RETURNED' %}
@@ -176,7 +176,7 @@ For variant='card', also accepts:
                         {% csrf_token %}
                         <input type="hidden" name="action" value="REJECT_REQUEST">
                         <button type="submit" class="btn btn-soft btn-error btn-sm md:btn-md w-full">
-                            Decline
+                            {% translate "Decline" %}
                         </button>
                     </form>
                 {% elif action.name == 'CANCEL_REQUEST' %}
@@ -185,7 +185,7 @@ For variant='card', also accepts:
                         <input type="hidden" name="action" value="CANCEL_REQUEST">
                         <button type="submit"
                                 class="btn btn-soft btn-primary btn-sm md:btn-md w-full">
-                            Cancel request
+                            {% translate "Cancel request" %}
                         </button>
                     </form>
                 {% elif action.name == 'NOTIFY_WHEN_AVAILABLE' %}
@@ -194,7 +194,7 @@ For variant='card', also accepts:
                         <input type="hidden" name="action" value="NOTIFY_WHEN_AVAILABLE">
                         <button type="submit"
                                 class="btn btn-soft btn-primary btn-sm md:btn-md w-full">
-                            Notify when available
+                            {% translate "Notify when available" %}
                         </button>
                     </form>
                 {% elif action.name == 'CANCEL_NOTIFICATION_REQUEST' %}
@@ -202,7 +202,7 @@ For variant='card', also accepts:
                         {% csrf_token %}
                         <input type="hidden" name="action" value="CANCEL_NOTIFICATION_REQUEST">
                         <button type="submit" class="btn btn-waitlisted btn-sm md:btn-md w-full">
-                            Cancel notification request
+                            {% translate "Cancel notification request" %}
                         </button>
                     </form>
                 {% elif action.name == 'RESOLVE_TRANSACTION' %}
@@ -210,7 +210,7 @@ For variant='card', also accepts:
                         {% csrf_token %}
                         <input type="hidden" name="action" value="RESOLVE_TRANSACTION">
                         <button type="submit" class="btn btn-error btn-sm md:btn-md w-full">
-                            Close out transaction
+                            {% translate "Close out transaction" %}
                         </button>
                     </form>
                 {% else %}
@@ -299,34 +299,34 @@ For variant='card', also accepts:
                             <button type="button"
                                     onclick="showModal('request-item-modal{{ modal_suffix }}')"
                                     class="btn btn-primary flex-1">
-                                Request item
+                                {% translate "Request item" %}
                             </button>
                         {% elif action.name == 'ACCEPT_REQUEST' %}
                             <button type="button"
                                     onclick="showModal('accept-request-modal{{ modal_suffix }}')"
                                     class="btn btn-success flex-1">
-                                Accept
+                                {% translate "Accept" %}
                             </button>
                         {% elif action.name == 'MARK_COLLECTED' %}
                             <button type="button"
                                     onclick="showModal('mark-collected-modal{{ modal_suffix }}')"
                                     class="btn btn-primary flex-1">
-                                Confirm picked up
+                                {% translate "Confirm picked up" %}
                             </button>
                         {% elif action.name == 'CONFIRM_COLLECTED' %}
                             <button type="button"
                                     onclick="showModal('confirm-collected-modal{{ modal_suffix }}')"
                                     class="btn btn-primary flex-1">
-                                Confirm picked up
+                                {% translate "Confirm picked up" %}
                             </button>
                         {% elif action.name == 'MARK_RETURNED' %}
                             <button type="button"
                                     onclick="showModal('mark-returned-modal{{ modal_suffix }}')"
                                     class="btn btn-soft btn-primary flex-1">
                                 {% if banner_type == 'return_requested' %}
-                                    I have returned this item
+                                    {% translate "I have returned this item" %}
                                 {% else %}
-                                    Confirm returned
+                                    {% translate "Confirm returned" %}
                                 {% endif %}
                             </button>
                         {% elif action.name == 'CONFIRM_RETURNED' %}
@@ -334,74 +334,74 @@ For variant='card', also accepts:
                                     onclick="showModal('confirm-returned-modal{{ modal_suffix }}')"
                                     class="{% if banner_type == 'return_requested' %}btn btn-soft btn-success{% else %}btn btn-soft btn-primary{% endif %} flex-1">
                                 {% if banner_type == 'return_requested' %}
-                                    Item was returned
+                                    {% translate "Item was returned" %}
                                 {% else %}
-                                    Confirm returned
+                                    {% translate "Confirm returned" %}
                                 {% endif %}
                             </button>
                         {% elif action.name == 'REQUEST_RETURN' %}
                             <button type="button"
                                     onclick="showModal('request-return-modal{{ modal_suffix }}')"
                                     class="btn btn-primary flex-1">
-                                Request return
+                                {% translate "Request return" %}
                             </button>
                         {% elif action.name == 'OFFER_GIVEAWAY' %}
                             <button type="button"
                                     onclick="showModal('giveaway-offer-modal{{ modal_suffix }}')"
                                     class="btn btn-link text-[#7C3AED] flex-1">
-                                Give away
+                                {% translate "Give away" %}
                             </button>
                         {% elif action.name == 'ACCEPT_GIVEAWAY' %}
                             <button type="button"
                                     onclick="showModal('accept-giveaway-modal{{ modal_suffix }}')"
                                     class="btn btn-success flex-1">
-                                Accept gift
+                                {% translate "Accept gift" %}
                             </button>
                         {% elif action.name == 'DECLINE_GIVEAWAY' %}
                             <form method="POST" action="{% url 'item-borrow' item.pk %}" class="flex-1">
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="DECLINE_GIVEAWAY">
                                 <button type="submit" class="btn btn-outline btn-error w-full">
-                                    Decline
+                                    {% translate "Decline" %}
                                 </button>
                             </form>
                         {% elif action.name == 'REQUEST_GIVEAWAY' %}
                             <button type="button"
                                     onclick="showModal('request-giveaway-modal{{ modal_suffix }}')"
                                     class="btn btn-primary flex-1">
-                                Request gift
+                                {% translate "Request gift" %}
                             </button>
                         {% elif action.name == 'APPROVE_GIVEAWAY_REQUEST' %}
                             <button type="button"
                                     onclick="showModal('approve-giveaway-request-modal{{ modal_suffix }}')"
                                     class="btn btn-success flex-1">
-                                Approve
+                                {% translate "Approve" %}
                             </button>
                         {% elif action.name == 'DECLINE_GIVEAWAY_REQUEST' %}
                             <form method="POST" action="{% url 'item-borrow' item.pk %}" class="flex-1">
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="DECLINE_GIVEAWAY_REQUEST">
                                 <button type="submit" class="btn btn-outline btn-error w-full">
-                                    Decline
+                                    {% translate "Decline" %}
                                 </button>
                             </form>
                         {% elif action.name == 'FLAG_CANNOT_RETURN' %}
                             <button type="button"
                                     onclick="showModal('cannot-return-modal{{ modal_suffix }}')"
                                     class="btn btn-outline btn-error flex-1">
-                                I cannot return the item
+                                {% translate "I cannot return the item" %}
                             </button>
                         {% elif action.name == 'RAISE_DISPUTE' %}
                             <button type="button"
                                     onclick="showModal('raise-dispute-modal{{ modal_suffix }}')"
                                     class="btn btn-outline btn-error flex-1">
-                                Item not returned
+                                {% translate "Item not returned" %}
                             </button>
                         {% elif action.name == 'RESOLVE_DISPUTE_RETURNED' %}
                             <button type="button"
                                     onclick="showModal('dispute-resolution-modal{{ modal_suffix }}')"
                                     class="btn btn-soft btn-primary flex-1">
-                                Resolve dispute
+                                {% translate "Resolve dispute" %}
                             </button>
                         {% elif action.name == 'RESOLVE_DISPUTE_NOT_RETURNED' %}
                             {# Offered inside the dispute resolution modal. #}
@@ -411,7 +411,7 @@ For variant='card', also accepts:
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="REJECT_REQUEST">
                                 <button type="submit" class="btn btn-soft btn-error w-full">
-                                    Decline
+                                    {% translate "Decline" %}
                                 </button>
                             </form>
                         {% elif action.name == 'CANCEL_REQUEST' %}
@@ -419,7 +419,7 @@ For variant='card', also accepts:
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="CANCEL_REQUEST">
                                 <button type="submit" class="btn btn-soft btn-primary w-full">
-                                    Cancel request
+                                    {% translate "Cancel request" %}
                                 </button>
                             </form>
                         {% elif action.name == 'CANCEL_NOTIFICATION_REQUEST' %}
@@ -427,7 +427,7 @@ For variant='card', also accepts:
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="CANCEL_NOTIFICATION_REQUEST">
                                 <button type="submit" class="btn btn-waitlisted btn-sm md:btn-md w-full">
-                                    Cancel notification request
+                                    {% translate "Cancel notification request" %}
                                 </button>
                             </form>
                         {% else %}

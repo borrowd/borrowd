@@ -1,3 +1,5 @@
+{% load i18n %}
+
 {% comment %}
 Item Card Header Sub-component
 
@@ -22,64 +24,61 @@ Parameters:
         <span class="{{ banner_text }} shrink-0">{{ banner_icon }}</span>
         <span class="text-sm font-medium {{ banner_text }} min-w-0 truncate">
             {% if banner_type == 'requested' %}
-                Requested {{ time_ago }} ago by
                 {% if person_url %}
-                    <a href="{{ person_url }}" class="underline hover:no-underline">{{ person_name }}</a>
+                    {% blocktranslate %}Requested {{ time_ago }} ago by <a href="{{ person_url }}" class="underline hover:no-underline">{{ person_name }}</a>{% endblocktranslate %}
                 {% else %}
-                    {{ person_name }}
+                    {% blocktranslate %}Requested {{ time_ago }} ago by {{ person_name }}{% endblocktranslate %}
                 {% endif %}
             {% elif banner_type == 'available' %}
-                Available
+                {% translate "Available" %}
             {% elif banner_type == 'reserved' %}
-                Reserved {{ time_ago }} ago by
                 {% if person_url %}
-                    <a href="{{ person_url }}" class="underline hover:no-underline">{{ person_name }}</a>
+                    {% blocktranslate %}Reserved {{ time_ago }} ago by <a href="{{ person_url }}" class="underline hover:no-underline">{{ person_name }}</a>{% endblocktranslate %}
                 {% else %}
-                    {{ person_name }}
+                    {% blocktranslate %}Reserved {{ time_ago }} ago by {{ person_name }}{% endblocktranslate %}
                 {% endif %}
             {% elif banner_type == 'borrowed' %}
                 {% if person_name %}
-                    Borrowed {{ time_ago }} ago by
                     {% if person_url %}
-                        <a href="{{ person_url }}" class="underline hover:no-underline">{{ person_name }}</a>
+                        {% blocktranslate %}Borrowed {{ time_ago }} ago by <a href="{{ person_url }}" class="underline hover:no-underline">{{ person_name }}</a>{% endblocktranslate %}
                     {% else %}
-                        {{ person_name }}
+                        {% blocktranslate %}Borrowed {{ time_ago }} ago by {{ person_name }}{% endblocktranslate %}
                     {% endif %}
                 {% else %}
-                    Borrowed
+                    {% translate "Borrowed" %}
                 {% endif %}
             {% elif banner_type == 'pending' %}
-                Pending
+                {% translate "Pending" %}
             {% elif banner_type == 'return_requested' %}
-                Return requested
                 {% if person_name %}
-                    by {{ person_name }}
+                    {% blocktranslate %}Return requested by {{ person_name }}{% endblocktranslate %}
+                {% else %}
+                    {% translate "Return requested" %}
                 {% endif %}
             {% elif banner_type == 'giveaway_offered' %}
                 {% if person_name %}
-                    {{ person_name }} is offering you this item!
+                    {% blocktranslate %}{{ person_name }} is offering you this item!{% endblocktranslate %}
                 {% else %}
-                    Giveaway offered - awaiting acceptance
+                    {% translate "Giveaway offered - awaiting acceptance" %}
                 {% endif %}
             {% elif banner_type == 'giveaway_listing' %}
-                Free to a good home
+                {% translate "Free to a good home" %}
             {% elif banner_type == 'giveaway_requested' %}
                 {% if person_name %}
                     {% if person_url %}
-                        <a href="{{ person_url }}" class="underline hover:no-underline">{{ person_name }}</a>
+                        {% blocktranslate %}<a href="{{ person_url }}" class="underline hover:no-underline">{{ person_name }}</a> wants your giveaway!{% endblocktranslate %}
                     {% else %}
-                        {{ person_name }}
+                        {% blocktranslate %}{{ person_name }} wants your giveaway!{% endblocktranslate %}
                     {% endif %}
-                    wants your giveaway!
                 {% else %}
-                    Gift requested - awaiting response
+                    {% translate "Gift requested - awaiting response" %}
                 {% endif %}
             {% elif banner_type == 'disputed' %}
-                This item is being disputed
+                {% translate "This item is being disputed" %}
             {% elif banner_type == 'waitlisted' %}
-                Waitlisted
+                {% translate "Waitlisted" %}
             {% elif banner_type == 'removed' %}
-                item removed from Borrow'd
+                {% translate "item removed from Borrow'd" %}
             {% else %}
                 {{ banner_type|title }}
             {% endif %}
