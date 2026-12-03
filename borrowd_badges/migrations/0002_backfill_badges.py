@@ -8,8 +8,15 @@ def backfill_badges(apps: StateApps, schema_editor: BaseDatabaseSchemaEditor) ->
     Award badges to users who already qualify for them.
 
     Uses the live service and models rather than apps.get_model() so the
-    award rules live in one place. On a fresh database there are no users
-    or groups, so this is a no-op there.
+    award rules live in one place.
+
+    Because the models are live, this breaks on a fresh database once a later
+    migration renames or removes a field the award checks filter on (Item.owner,
+    Transaction.party2/status/disputed_at, Membership.group/status,
+    BorrowdGroup.created_by/deleted_at) or changes UserBadge: the system user
+    from borrowd_users 0010 means the checks still run there. When that
+    happens, make this migration a no-op; by then it has run everywhere that
+    has users to backfill.
     """
     from borrowd_badges.services import backfill_badges as run_backfill
 
