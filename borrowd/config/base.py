@@ -221,8 +221,8 @@ IPWARE_META_PRECEDENCE_ORDER = (
 # Email
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-# The welcome email is signed by the founder and invites replies.
-WELCOME_EMAIL_REPLY_TO = "hello@borrowd.org"
+# Onboarding emails are signed by the founder and invite replies.
+ONBOARDING_EMAIL_REPLY_TO = "hello@borrowd.org"
 
 # Web Push (VAPID)
 # Generate keys once with: python -c "from py_vapid import Vapid; v=Vapid(); v.generate_keys(); print(v.private_key.decode()); print(v.public_key.decode())"

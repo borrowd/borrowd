@@ -136,3 +136,7 @@ crons:
     spec: '0 * * * *'
     commands:
       start: 'uv run manage.py send_welcome_emails'
+  send-no-group-emails:
+    spec: '30 * * * *'
+    commands:
+      start: 'uv run manage.py send_no_group_emails'

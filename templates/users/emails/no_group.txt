@@ -1,0 +1,25 @@
+{% autoescape off %}Hi {{ first_name|default:"there" }},
+
+Borrow’d is built around groups: small circles of people who know each other. Everything you lend and borrow stays within your groups, so you always know who has your things.
+
+A group doesn’t need to be big. Three people who trust each other can share a lot. Think about who you’d lend a ladder to:
+
+- Neighbors on your street or in your building
+- Family, nearby or not
+- Friends you already swap things with
+- Coworkers, a club, a team, a congregation
+
+To start a group, pick a name and invite the people you’d like to share with. You stay in control. If you make your group moderated, no one can join until you approve them.
+
+Start a group:
+{{ cta_url }}
+
+Once your group is set up, here’s a message you can send:
+
+“I’m trying out Borrow’d, a free nonprofit app for lending and borrowing everyday things with people we know. I started a group for us: [invite link]. Add a couple of things you’d be happy to lend, and see what’s there.”
+
+If you’re not sure who to invite, or something is getting in the way, reply and tell me. I read every reply.
+
+Ike
+Founder and Executive Director, Borrow’d
+{% endautoescape %}

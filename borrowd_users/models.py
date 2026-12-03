@@ -127,6 +127,15 @@ class Profile(models.Model):
             " NULL means not sent yet."
         ),
     )
+    no_group_email_sent_at = DateTimeField(
+        null=True,
+        blank=True,
+        default=None,
+        help_text=(
+            "When the one-time email nudging this user to start a group was"
+            " sent. NULL means not sent yet."
+        ),
+    )
     messages_seen_at = DateTimeField(
         null=True,
         blank=True,
