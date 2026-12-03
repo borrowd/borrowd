@@ -238,6 +238,16 @@ class AwardSocialButterflyTests(TestCase):
 
         self.assertFalse(_earned(self.creator, Badge.SOCIAL_BUTTERFLY))
 
+    def test_does_not_fetch_the_creators_user_row(self) -> None:
+        # The backfill migration loads groups this way; fetching the live
+        # user row there would fail once a later migration adds a column.
+        group = BorrowdGroup.objects.only("pk", "deleted_at", "created_by").get(
+            pk=self.group.pk
+        )
+
+        with self.assertNumQueries(1):  # the member count, nothing else
+            award_social_butterfly_if_needed(group)
+
     def test_joining_members_do_not_themselves_earn_the_badge(self) -> None:
         self._add_members(4)
 

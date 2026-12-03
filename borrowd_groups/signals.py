@@ -211,7 +211,7 @@ def refresh_permissions_on_membership_update(
 
 @receiver(post_save, sender=Membership)
 def award_social_butterfly_on_membership_update(
-    sender: Membership, instance: Membership, created: bool, **kwargs: str
+    sender: type[Membership], instance: Membership, created: bool, **kwargs: Any
 ) -> None:
     """A membership can become active through several distinct flows (a
     direct add, an invite link, or a moderator approving a pending

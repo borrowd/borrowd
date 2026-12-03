@@ -39,9 +39,11 @@ def get_badge_display_list(user: BorrowdUser) -> list[BadgeDisplay]:
     ]
 
 
-def _award_if_reached(user: BorrowdUser, badge: Badge, count: int) -> None:
+def _award_if_reached(user_id: int, badge: Badge, count: int) -> None:
+    # Takes an id rather than a user so callers holding only a foreign key
+    # (a group's creator) don't fetch the user row.
     if count >= BADGE_CRITERIA[badge].threshold:
-        UserBadge.objects.get_or_create(user=user, badge=badge)
+        UserBadge.objects.get_or_create(user_id=user_id, badge=badge)
 
 
 def award_sharing_is_caring_if_needed(user: BorrowdUser) -> None:
@@ -52,7 +54,7 @@ def award_sharing_is_caring_if_needed(user: BorrowdUser) -> None:
     `Item.objects.create()` elsewhere (fixtures, other flows).
     """
     count = Item.objects.filter(owner=user).count()
-    _award_if_reached(user, Badge.SHARING_IS_CARING, count)
+    _award_if_reached(user.pk, Badge.SHARING_IS_CARING, count)
 
 
 def award_local_activist_if_needed(user: BorrowdUser) -> None:
@@ -62,7 +64,7 @@ def award_local_activist_if_needed(user: BorrowdUser) -> None:
     count = BorrowdGroup.objects.filter(
         created_by=user, deleted_at__isnull=True
     ).count()
-    _award_if_reached(user, Badge.LOCAL_ACTIVIST, count)
+    _award_if_reached(user.pk, Badge.LOCAL_ACTIVIST, count)
 
 
 def award_social_butterfly_if_needed(group: BorrowdGroup) -> None:
@@ -78,7 +80,7 @@ def award_social_butterfly_if_needed(group: BorrowdGroup) -> None:
     count = Membership.objects.filter(
         group=group, status=MembershipStatus.ACTIVE
     ).count()
-    _award_if_reached(group.created_by, Badge.SOCIAL_BUTTERFLY, count)
+    _award_if_reached(group.created_by_id, Badge.SOCIAL_BUTTERFLY, count)
 
 
 def award_confidant_if_needed(borrower: BorrowdUser) -> None:
@@ -91,7 +93,7 @@ def award_confidant_if_needed(borrower: BorrowdUser) -> None:
         status=TransactionStatus.RETURNED,
         disputed_at__isnull=True,
     ).count()
-    _award_if_reached(borrower, Badge.CONFIDANT, count)
+    _award_if_reached(borrower.pk, Badge.CONFIDANT, count)
 
 
 def backfill_badges() -> None:
