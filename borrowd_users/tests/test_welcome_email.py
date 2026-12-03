@@ -16,7 +16,7 @@ from borrowd_users.welcome_email import send_due_welcome_emails
 @override_settings(
     BASE_URL="https://app.example.org",
     DEFAULT_FROM_EMAIL="noreply@example.org",
-    WELCOME_EMAIL_REPLY_TO="hello@example.org",
+    ONBOARDING_EMAIL_REPLY_TO="hello@example.org",
 )
 class WelcomeEmailTests(TestCase):
     def _create_user(
