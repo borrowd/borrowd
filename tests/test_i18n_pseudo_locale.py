@@ -109,6 +109,30 @@ class PseudoLocaleRenderingTests(TestCase):
         )
         self.assertContains(response, pseudo_translate("You manage"))
 
+    @override_settings(MESSAGING_ENABLED=True)
+    def test_conversation_list_is_translated(self) -> None:
+        self.client.force_login(BorrowdUser.objects.create(username="chatter"))
+        response = self.client.get(
+            reverse("chat-thread-list"), HTTP_ACCEPT_LANGUAGE=PSEUDO_LOCALE
+        )
+        self.assertContains(
+            response, pseudo_translate("You have no conversations yet.")
+        )
+        self.assertContains(
+            response,
+            pseudo_translate("%(count)d unread conversations") % {"count": 0},
+        )
+
+    def test_community_request_list_is_translated(self) -> None:
+        self.client.force_login(BorrowdUser.objects.create(username="requester"))
+        response = self.client.get(
+            reverse("community-request-list"), HTTP_ACCEPT_LANGUAGE=PSEUDO_LOCALE
+        )
+        self.assertContains(
+            response, pseudo_translate("There are no community requests right now.")
+        )
+        self.assertContains(response, pseudo_translate("Yours"))
+
 
 class ProductionLanguageTests(TestCase):
     def test_pseudo_locale_request_gets_clean_english(self) -> None:

@@ -1,5 +1,7 @@
 {% extends "layouts/default.html" %}
 
+{% load i18n %}
+
 {% block head_title %}
     {{ page_title }}
 {% endblock %}
@@ -40,8 +42,8 @@
                 </legend>
                 <c-form.category-picker :field="form.category"
                                         modal_id="community-request-category-modal"
-                                        modal_title="Select a category"
-                                        confirm_button_text="Select category" />
+                                        modal_title="{% translate 'Select a category' %}"
+                                        confirm_button_text="{% translate 'Select category' %}" />
 
                 {% if form.category.errors %}
                     <div class="label pt-1">
@@ -51,9 +53,9 @@
             </fieldset>
 
             <div class="flex items-center justify-end gap-4 pt-4">
-                <a href="{{ back_url }}" class="btn btn-ghost">Cancel</a>
+                <a href="{{ back_url }}" class="btn btn-ghost">{% translate "Cancel" %}</a>
                 <button type="submit" class="btn btn-primary" x-bind:disabled="isSubmitting">
-                    Post a request
+                    {% translate "Post a request" %}
                 </button>
             </div>
         </c-form.frame>

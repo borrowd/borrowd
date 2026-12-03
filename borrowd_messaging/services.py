@@ -4,6 +4,7 @@ from django.db import IntegrityError
 from django.db.models import QuerySet
 from django.db.transaction import atomic
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from borrowd_groups.models import BorrowdGroup, Membership, MembershipStatus
 from borrowd_items.models import Item, ItemStatus, Transaction
@@ -65,13 +66,13 @@ class MessagingService:
             group_id = int(raw_group_id)
         except ValueError as exc:
             raise InvalidConversationGroup(
-                "The selected group is not available for this conversation."
+                _("The selected group is not available for this conversation.")
             ) from exc
 
         selected_group = BorrowdGroup.objects.filter(pk=group_id).first()
         if selected_group is None:
             raise InvalidConversationGroup(
-                "The selected group is not available for this conversation."
+                _("The selected group is not available for this conversation.")
             )
         return selected_group
 
@@ -229,7 +230,7 @@ class MessagingService:
             resolved_group = eligible_groups.filter(pk=selected_group.pk).first()
             if resolved_group is None:
                 raise InvalidConversationGroup(
-                    "The selected group is not available for this conversation."
+                    _("The selected group is not available for this conversation.")
                 )
             return resolved_group
 
@@ -238,7 +239,7 @@ class MessagingService:
             return candidates[0]
         if len(candidates) > 1 and require_selection:
             raise ConversationGroupSelectionRequired(
-                "Choose a group for this conversation."
+                _("Choose a group for this conversation.")
             )
         return None
 
@@ -263,7 +264,7 @@ class MessagingService:
         if not borrower.has_perm(ItemOLP.VIEW, item):
             raise PermissionDenied("Cannot open a chat about an unviewable item.")
         if item.deleted_at is not None or item.status != ItemStatus.AVAILABLE:
-            raise PreRequestChatUnavailable("This item is not available.")
+            raise PreRequestChatUnavailable(_("This item is not available."))
 
     @classmethod
     def _get_or_create_prerequest_thread(
@@ -288,7 +289,7 @@ class MessagingService:
                     )
                 except Item.DoesNotExist as exc:
                     raise PreRequestChatUnavailable(
-                        "This item is not available."
+                        _("This item is not available.")
                     ) from exc
 
                 cls._validate_thread_participants(borrower, locked_item)
@@ -302,7 +303,7 @@ class MessagingService:
                     and not locked_item.owner.profile.allow_pre_request_chat
                 ):
                     raise PreRequestChatUnavailable(
-                        "This user has turned off messages about their items."
+                        _("This user has turned off messages about their items.")
                     )
 
                 conversation_group = cls.resolve_conversation_group(
@@ -392,10 +393,11 @@ class MessagingService:
 
             body = body.strip()
             if not body:
-                raise InvalidMessageBody("Message body cannot be empty.")
+                raise InvalidMessageBody(_("Message body cannot be empty."))
             if len(body) > MESSAGE_BODY_MAX_LENGTH:
                 raise InvalidMessageBody(
-                    f"Message body cannot exceed {MESSAGE_BODY_MAX_LENGTH} characters."
+                    _("Message body cannot exceed %(max_length)d characters.")
+                    % {"max_length": MESSAGE_BODY_MAX_LENGTH}
                 )
 
             message = Message.objects.create(thread=current, sender=sender, body=body)
