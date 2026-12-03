@@ -6,6 +6,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.generic import CreateView, TemplateView, View
 from guardian.mixins import LoginRequiredMixin
 
@@ -50,7 +51,7 @@ class CommunityRequestCreateView(
 
     def get_context_data(self, **kwargs: str) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
-        context["page_title"] = "Post a request"
+        context["page_title"] = _("Post a request")
         context["back_url"] = resolve_back_url(
             self.request,
             fallback_url=reverse("community-request-list"),
@@ -62,7 +63,7 @@ class CommunityRequestCreateView(
         response = super().form_valid(form)
         messages.success(
             self.request,
-            "Your request is posted. We'll let you know if someone responds.",
+            _("Your request is posted. We'll let you know if someone responds."),
         )
         return response
 
@@ -138,20 +139,20 @@ class CommunityRequestListView(
         context["active_scope"] = scope
         context["scope_segments"] = [
             {
-                "label": "All",
+                "label": _("All"),
                 "url": f"{reverse('community-request-list')}?scope=all",
                 "count": request_counts["all"],
                 "selected": scope == "all",
             },
             {
-                "label": "Yours",
+                "label": _("Yours"),
                 "url": f"{reverse('community-request-list')}?scope=yours",
                 "count": request_counts["yours"],
                 "selected": scope == "yours",
             },
         ]
         context["community_requests"] = requests_cards_context
-        context["page_title"] = "Community requests"
+        context["page_title"] = _("Community requests")
         context["back_url"] = resolve_back_url(
             self.request,
             fallback_url=reverse("item-list"),
@@ -171,7 +172,7 @@ class CommunityRequestCancelView(LoginRequiredMixin, View):
             CommunityRequest.objects.owned_by(user).open(), pk=pk
         )
         community_request.cancel()
-        messages.success(request, "Your request has been cancelled.")
+        messages.success(request, _("Your request has been cancelled."))
         return redirect(f"{reverse('community-request-list')}?scope=yours")
 
 
@@ -187,7 +188,7 @@ class CommunityRequestMarkFulfilledView(LoginRequiredMixin, View):
             CommunityRequest.objects.owned_by(user).open(), pk=pk
         )
         community_request.mark_fulfilled()
-        messages.success(request, "Your request has been marked as fulfilled.")
+        messages.success(request, _("Your request has been marked as fulfilled."))
         return redirect(f"{reverse('community-request-list')}?scope=yours")
 
 
@@ -206,8 +207,8 @@ class CommunityRequestDismissView(LoginRequiredMixin, View):
         try:
             community_request.dismiss_for(user)
         except CannotActOnOwnRequestException:
-            messages.error(request, "You can't hide your own request.")
+            messages.error(request, _("You can't hide your own request."))
         else:
-            messages.success(request, "Request hidden.")
+            messages.success(request, _("Request hidden."))
 
         return redirect("community-request-list")

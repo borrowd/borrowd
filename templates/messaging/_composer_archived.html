@@ -5,14 +5,16 @@ The reason comes from the same label as the pinned status badge, so the two
 never disagree.
 https://htmx.org/attributes/hx-swap-oob/ #}
 
+{% load i18n %}
+
 <div id="chat-composer"
      class="mt-4"
      {% if oob %}hx-swap-oob="true"{% endif %}>
     <p class="text-sm opacity-60">
         {% if chat_thread.archive_reason %}
-            This conversation is archived ({{ conversation_status_label }}). You can still read it.
+            {% blocktranslate with reason=conversation_status_label %}This conversation is archived ({{ reason }}). You can still read it.{% endblocktranslate %}
         {% else %}
-            This conversation is archived. You can still read it.
+            {% translate "This conversation is archived. You can still read it." %}
         {% endif %}
     </p>
 </div>

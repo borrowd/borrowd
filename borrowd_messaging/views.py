@@ -11,6 +11,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.generic import DetailView, TemplateView, View
@@ -25,6 +26,7 @@ from borrowd_permissions.models import ChatThreadOLP, ItemOLP
 from borrowd_users.models import BorrowdUser
 from borrowd_users.request import get_authenticated_user
 
+from .context_processors import unread_conversation_label
 from .conversation_summaries import (
     build_hub_cards,
     conversation_status,
@@ -226,9 +228,7 @@ class ChatThreadUnreadBadgeView(MessagingEnabledMixin, LoginRequiredMixin, View)
             "messaging/_unread_badge.html",
             {
                 "unread_conversation_count": count,
-                "unread_conversation_label": "conversation"
-                if count == 1
-                else "conversations",
+                "unread_conversation_label": unread_conversation_label(count),
             },
         )
         # The other menu badges and the navbar dot they all feed are
@@ -323,7 +323,9 @@ class ChatThreadSendView(
             # The thread was archived while this message was being typed.
             # services.py:MessagingService.close_prerequest_thread wording includes thread pk.
             return HttpResponse(
-                "This conversation is archived.", status=409, content_type="text/plain"
+                _("This conversation is archived."),
+                status=409,
+                content_type="text/plain",
             )
 
         chat_messages = (
@@ -428,11 +430,12 @@ class ChatThreadPreRequestCloseView(
             MessagingService.close_prerequest_thread(chat_thread, closed_by)
         except ThreadNotWritable:
             # Both parties hit close, or the transaction archived the thread first.
-            messages.info(request, "This conversation is already closed.")
+            messages.info(request, _("This conversation is already closed."))
         except PermissionDenied:
             # The item was requested between rendering the button and pressing it.
             messages.info(
-                request, "This conversation belongs to a request now, so it stays open."
+                request,
+                _("This conversation belongs to a request now, so it stays open."),
             )
         return redirect("chat-thread-detail", pk=chat_thread.pk)
 
@@ -539,17 +542,22 @@ class ChatThreadListView(
                 "selected": scope == name,
             }
             for name, label in (
-                ("all", "All"),
-                ("lending", "Lending"),
-                ("borrowing", "Borrowing"),
+                ("all", _("All")),
+                ("lending", _("Lending")),
+                ("borrowing", _("Borrowing")),
             )
         ]
         if filters_applied:
-            empty_state_message = "No conversations match your filters."
+            empty_state_message = _("No conversations match your filters.")
         else:
-            state = "archived" if archived else "active"
-            scope_suffix = "" if scope == "all" else f" {scope}"
-            empty_state_message = f"No {state}{scope_suffix} conversations."
+            empty_state_message = {
+                (False, "all"): _("No active conversations."),
+                (False, "lending"): _("No active lending conversations."),
+                (False, "borrowing"): _("No active borrowing conversations."),
+                (True, "all"): _("No archived conversations."),
+                (True, "lending"): _("No archived lending conversations."),
+                (True, "borrowing"): _("No archived borrowing conversations."),
+            }[(archived, scope)]
         context["empty_state_message"] = empty_state_message
         context["archived"] = archived
         context["unread_on"] = unread_on

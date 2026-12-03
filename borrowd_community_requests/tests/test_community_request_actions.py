@@ -375,7 +375,7 @@ class ResponseListOnRequestersOwnCardTests(CommunityRequestActionsTestBase):
 
         self.assertContains(response, 'data-testid="community-request-response-list"')
         self.assertContains(response, reverse("item-detail", args=[item.pk]))
-        self.assertContains(response, "View &amp; request to borrow")
+        self.assertContains(response, "View & request to borrow")
 
     def test_own_card_lists_every_response_when_multiple_lenders_respond(
         self,

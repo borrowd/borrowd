@@ -1,4 +1,4 @@
-{% load heroicons %}
+{% load heroicons i18n %}
 
 {% if item_conversation_url %}
     <div class="p-3">
@@ -17,13 +17,13 @@
                     class="btn btn-outline btn-primary btn-sm md:btn-md w-full"
                     onclick="showModal('conversation-group-modal')">
                 {% heroicon_outline "chat-bubble-left-right" class="size-5" %}
-                Message lender
+                {% translate "Message lender" %}
             </button>
 
             <c-modal modal_id="conversation-group-modal"
-                     modal_title="Choose a group"
-                     cancel_button_text="Cancel"
-                     confirm_button_text="Start conversation"
+                     modal_title="{% translate 'Choose a group' %}"
+                     cancel_button_text="{% translate 'Cancel' %}"
+                     confirm_button_text="{% translate 'Start conversation' %}"
                      confirm_submit_form_id="open-conversation-form"
                      button_layout="equal">
                 <form id="open-conversation-form"
@@ -31,14 +31,14 @@
                       action="{% url 'chat-thread-pre-request-open' item.pk %}">
                     {% csrf_token %}
                     <label for="conversation-group" class="label mb-2 whitespace-normal">
-                        Which group should this conversation be filed under?
+                        {% translate "Which group should this conversation be filed under?" %}
                     </label>
                     <select id="conversation-group"
                             name="conversation_group"
                             class="select select-bordered w-full"
                             required>
                         <option value="" selected disabled>
-                            Choose a group
+                            {% translate "Choose a group" %}
                         </option>
                         {% for group in conversation_group_choices %}
                             <option value="{{ group.pk }}">
@@ -56,7 +56,7 @@
                         type="submit"
                         class="btn btn-outline btn-primary btn-sm md:btn-md w-full">
                     {% heroicon_outline "chat-bubble-left-right" class="size-5" %}
-                    Message lender
+                    {% translate "Message lender" %}
                 </button>
             </form>
         {% endif %}
