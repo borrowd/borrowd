@@ -1,3 +1,5 @@
+{% load i18n %}
+
 <p>
-    Are you sure you want to cancel your request for <strong>{{ community_request.item_name }}</strong>? This can't be undone.
+    {% blocktranslate with item_name=community_request.item_name %}Are you sure you want to cancel your request for <strong>{{ item_name }}</strong>? This can't be undone.{% endblocktranslate %}
 </p>

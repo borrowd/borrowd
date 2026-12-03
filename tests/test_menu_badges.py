@@ -397,7 +397,9 @@ class BadgeQueryCountTests(MenuBadgeTestCase):
         # The viewer's profile, then the count.
         with self.assertNumQueries(2):
             self.assertEqual(context["unread_conversation_count"], 1)
-            self.assertEqual(str(context["unread_conversation_label"]), "conversation")
+            self.assertEqual(
+                str(context["unread_conversation_label"]), "1 unread conversation"
+            )
 
     def test_badge_refresh(self) -> None:
         # Session, user, profile, then one count each for messages, community

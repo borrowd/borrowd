@@ -1,13 +1,13 @@
 {% extends "layouts/default.html" %}
 
-{% load heroicons %}
+{% load heroicons i18n %}
 
 {% block head_title %}
-    Messages
+    {% translate "Messages" %}
 {% endblock %}
 {% block content %}
     <div class="w-full max-w-5xl self-start px-4">
-        <c-page-header title="Messages" hide_back_button="true" />
+        <c-page-header title="{% translate 'Messages' %}" hide_back_button="true" />
 
         {% if has_conversations %}
             <!-- Control Row: scope control -->
@@ -31,23 +31,25 @@
                            id="{{ conversation_filter.form.search.id_for_label }}"
                            class="grow"
                            value="{{ conversation_filter.form.search.value|default:'' }}"
-                           placeholder="Search by item or person">
+                           placeholder="{% translate 'Search by item or person' %}">
                 </label>
-                <input type="submit" value="Search" class="btn btn-primary">
+                <input type="submit"
+                       value="{% translate 'Search' %}"
+                       class="btn btn-primary">
             </form>
 
             <!-- Toggle chips -->
             <div class="flex items-center gap-2 flex-wrap mb-4">
                 <a href="{{ unread_toggle_url }}"
                    class="btn btn-sm {% if unread_on %}btn-soft text-primary{% else %}bg-white text-base-content/60 border border-base-300{% endif %}">
-                    Unread
+                    {% translate "Unread" %}
                 </a>
                 <a href="{{ archived_toggle_url }}"
                    class="btn btn-sm {% if archived %}btn-soft text-primary{% else %}bg-white text-base-content/60 border border-base-300{% endif %}">
-                    Archived
+                    {% translate "Archived" %}
                 </a>
                 {% if filters_applied %}
-                    <a href="{{ clear_filters_url }}" class="btn btn-ghost btn-sm">Clear filters</a>
+                    <a href="{{ clear_filters_url }}" class="btn btn-ghost btn-sm">{% translate "Clear filters" %}</a>
                 {% endif %}
             </div>
 
@@ -68,7 +70,7 @@
             {% endif %}
         {% else %}
             <p class="mt-4 text-sm opacity-70">
-                You have no conversations yet.
+                {% translate "You have no conversations yet." %}
             </p>
         {% endif %}
     </div>

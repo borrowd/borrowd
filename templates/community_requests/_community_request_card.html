@@ -9,7 +9,9 @@ Parameters:
 - community_request: A CommunityRequest instance
 - user: The current user (used to hide requester-only actions on their own request)
 {% endcomment %}
-{% load time_filters %}
+{% load i18n time_filters %}
+
+{% translate "No description Available" as no_description %}
 
 <div class="bg-white rounded-2xl shadow-md overflow-hidden w-full flex flex-col">
     {% if card_context %}
@@ -26,7 +28,7 @@ Parameters:
             </h3>
 
             <p class="text-sm sm:text-base text-gray-900 line-clamp-5 md:line-clamp-11 mt-2 wrap-break-word">
-                {{ community_request.description|default:"No description Available" }}
+                {{ community_request.description|default:no_description }}
             </p>
         </div>
 
@@ -35,7 +37,7 @@ Parameters:
                 {% if response_count %}
                     <span class="badge badge-info badge-sm w-fit"
                           data-testid="community-request-response-count">
-                        {{ response_count }} {{ response_count|pluralize:"person,people" }} {{ response_count|pluralize:"has,have" }} responded
+                        {% blocktranslate count counter=response_count %}{{ counter }} person has responded{% plural %}{{ counter }} people have responded{% endblocktranslate %}
                     </span>
                 {% endif %}
             {% endwith %}
@@ -56,7 +58,7 @@ Parameters:
                                 </span>
                                 <a href="{% url 'item-detail' response.item.pk %}"
                                    class="link link-primary text-xs whitespace-nowrap">
-                                    View &amp; request to borrow
+                                    {% translate "View & request to borrow" %}
                                 </a>
                             </div>
                         {% endfor %}
@@ -72,24 +74,24 @@ Parameters:
                       class="flex-1">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-soft btn-error btn-sm md:btn-md w-full">
-                        Dismiss request
+                        {% translate "Dismiss request" %}
                     </button>
                 </form>
 
                 <c-button-nav url="{% url 'item-create' %}?name={{ community_request.item_name|urlencode }}&category={{ community_request.category_id }}&fulfills_request={{ community_request.pk }}"
                               class="flex-1 btn btn-soft btn-success btn-sm md:btn-md w-full">
-                    I have the item
+                    {% translate "I have the item" %}
                 </c-button-nav>
             {% else %}
                 <button type="button"
                         class="flex-1 btn btn-soft btn-success btn-sm md:btn-md w-full"
                         onclick="showModal('community-request-mark-fulfilled-modal-{{ community_request.pk }}')">
-                    Mark as fulfilled
+                    {% translate "Mark as fulfilled" %}
                 </button>
                 <button type="button"
                         class="flex-1 btn btn-soft btn-error btn-sm md:btn-md w-full"
                         onclick="showModal('community-request-cancel-modal-{{ community_request.pk }}')">
-                    Cancel
+                    {% translate "Cancel" %}
                 </button>
             {% endif %}
         </div>
@@ -109,9 +111,9 @@ Parameters:
         </form>
 
         {% with pk_str=community_request.pk|stringformat:"s" %}
-            {% include "components/modal.html" with modal_id="community-request-mark-fulfilled-modal-"|add:pk_str modal_title="Mark as fulfilled" modal_content_template="community_requests/_mark_fulfilled_modal_content.html" cancel_button_text="No, keep it open" confirm_button_text="Yes, mark as fulfilled" confirm_submit_form_id="community-request-mark-fulfilled-form-"|add:pk_str confirm_button_class="btn btn-md btn-success btn-soft rounded-sm" %}
+            {% include "components/modal.html" with modal_id="community-request-mark-fulfilled-modal-"|add:pk_str modal_title=_("Mark as fulfilled") modal_content_template="community_requests/_mark_fulfilled_modal_content.html" cancel_button_text=_("No, keep it open") confirm_button_text=_("Yes, mark as fulfilled") confirm_submit_form_id="community-request-mark-fulfilled-form-"|add:pk_str confirm_button_class="btn btn-md btn-success btn-soft rounded-sm" %}
 
-            {% include "components/modal.html" with modal_id="community-request-cancel-modal-"|add:pk_str modal_title="Cancel request" modal_content_template="community_requests/_cancel_request_modal_content.html" cancel_button_text="No, keep it" confirm_button_text="Yes, cancel request" confirm_submit_form_id="community-request-cancel-form-"|add:pk_str confirm_button_class="btn btn-md btn-error btn-soft rounded-sm" %}
+            {% include "components/modal.html" with modal_id="community-request-cancel-modal-"|add:pk_str modal_title=_("Cancel request") modal_content_template="community_requests/_cancel_request_modal_content.html" cancel_button_text=_("No, keep it") confirm_button_text=_("Yes, cancel request") confirm_submit_form_id="community-request-cancel-form-"|add:pk_str confirm_button_class="btn btn-md btn-error btn-soft rounded-sm" %}
 
         {% endwith %}
     </div>

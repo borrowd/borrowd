@@ -1,23 +1,23 @@
 {% extends "layouts/default.html" %}
 
-{% load static %}
+{% load static i18n %}
 
 {% block head_title %}
-    Community requests
+    {% translate "Community requests" %}
 {% endblock %}
 
 {% block content %}
     <div class="w-full max-w-5xl self-start px-4">
 
         <!-- Page Header -->
-        <c-page-header title="Community requests" hide_back_button="true" />
+        <c-page-header title="{% translate 'Community requests' %}" hide_back_button="true" />
 
         <!-- Control Row: scope control + primary action -->
         <div class="flex items-center gap-3 mb-6">
             <c-scope-control :segments="scope_segments" />
             <a href="{% url 'community-request-create' %}"
                class="btn btn-primary flex-shrink-0 ml-auto">
-                Post a request
+                {% translate "Post a request" %}
             </a>
         </div>
 
@@ -29,13 +29,13 @@
 
                 <div class="flex flex-col items-center justify-center py-12 px-4">
                     <img src="{% static 'community_requests/group_without_line.png' %}"
-                         alt="A picture of a watering can with flowers"
+                         alt="{% translate 'A picture of a watering can with flowers' %}"
                          class="w-64 h-40 mb-6">
 
                     <p class="text-gray-800 text-xl text-center font-semibold mb-6">
-                        There are no community requests right now.
+                        {% translate "There are no community requests right now." %}
                     </p>
-                    <a href="{% url 'community-request-create' %}" class="btn btn-primary">Post a request</a>
+                    <a href="{% url 'community-request-create' %}" class="btn btn-primary">{% translate "Post a request" %}</a>
                 </div>
 
             {% else %}

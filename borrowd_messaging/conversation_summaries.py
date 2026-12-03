@@ -5,6 +5,8 @@ from typing import Literal, cast
 
 from django.db.models import DateTimeField, OuterRef, QuerySet, Subquery
 from django.db.models.functions import Coalesce
+from django.utils.translation import gettext_lazy as _
+from django_stubs_ext import StrPromise
 
 from borrowd_items.card_helpers import item_thumbnail_url
 from borrowd_items.models import Item, TransactionStatus
@@ -16,15 +18,15 @@ from .read_state import threads_with_unread_state
 
 ConversationStatusKind = Literal["active", "archived", "disputed", "prerequest"]
 
-_ARCHIVE_STATUS_LABELS: dict[str, str] = {
-    ArchiveReason.RETURNED: "Returned",
-    ArchiveReason.REJECTED: "Declined",
-    ArchiveReason.CANCELLED: "Cancelled",
-    ArchiveReason.RESOLVED: "Resolved",
-    ArchiveReason.OWNERSHIP_TRANSFERRED: "Ownership transferred",
-    ArchiveReason.ITEM_UNAVAILABLE: "Unavailable",
-    ArchiveReason.ITEM_DELETED: "Item deleted",
-    ArchiveReason.CLOSED: "Closed",
+_ARCHIVE_STATUS_LABELS: dict[str, StrPromise] = {
+    ArchiveReason.RETURNED: _("Returned"),
+    ArchiveReason.REJECTED: _("Declined"),
+    ArchiveReason.CANCELLED: _("Cancelled"),
+    ArchiveReason.RESOLVED: _("Resolved"),
+    ArchiveReason.OWNERSHIP_TRANSFERRED: _("Ownership transferred"),
+    ArchiveReason.ITEM_UNAVAILABLE: _("Unavailable"),
+    ArchiveReason.ITEM_DELETED: _("Item deleted"),
+    ArchiveReason.CLOSED: _("Closed"),
 }
 
 
@@ -201,15 +203,11 @@ def conversation_status(
     """Where this conversation stands, as a label and a kind for styling."""
     if thread.is_archived:
         reason = thread.archive_reason
-        return (
-            _ARCHIVE_STATUS_LABELS.get(reason, "Archived")
-            if reason is not None
-            else "Archived",
-            "archived",
-        )
+        label = _ARCHIVE_STATUS_LABELS.get(reason) if reason is not None else None
+        return str(label or _("Archived")), "archived"
     if thread.transaction_id is None:
-        return "Pre-request", "prerequest"
+        return str(_("Pre-request")), "prerequest"
     transaction = thread.transaction
     if transaction is not None and transaction.status == TransactionStatus.DISPUTED:
-        return "Disputed", "disputed"
-    return "Active", "active"
+        return str(_("Disputed")), "disputed"
+    return str(_("Active")), "active"

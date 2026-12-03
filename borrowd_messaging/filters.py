@@ -4,6 +4,7 @@ from typing import Any, ClassVar
 
 from django.db.models import Case, F, Q, QuerySet, When
 from django.forms import CheckboxInput
+from django.utils.translation import gettext_lazy as _
 from django_filters import BooleanFilter, CharFilter, FilterSet
 from django_stubs_ext import WithAnnotations
 
@@ -39,9 +40,9 @@ _PERSON_SEARCH_MAX_TERMS = 4
 class ConversationFilter(FilterSet):  # type: ignore[misc]
     """Narrow a viewer's conversations. The caller scopes them first."""
 
-    search = CharFilter(label="Search", method="filter_by_search")
+    search = CharFilter(label=_("Search"), method="filter_by_search")
     unread = BooleanFilter(
-        label="Unread only", method="filter_by_unread", widget=_UnreadCheckboxInput
+        label=_("Unread only"), method="filter_by_unread", widget=_UnreadCheckboxInput
     )
 
     def filter_by_search(

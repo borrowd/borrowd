@@ -1,4 +1,4 @@
-{% load static %}
+{% load static i18n %}
 
 {% comment %}
 Parameters:
@@ -15,12 +15,15 @@ Parameters:
 - is_last: Required when hub_row is True -- skips the row's bottom divider.
 {% endcomment %}
 
+{% translate "Item image" as item_image_alt %}
+{% translate "Item unavailable" as item_unavailable %}
+
 <a href="{% url 'chat-thread-detail' summary.thread_id %}"
    class="flex items-center gap-3 p-3 transition hover:bg-base-200/50 {% if hub_row %}bg-white{% if not is_last %} border-b border-base-300{% endif %}{% else %}rounded-xl border border-base-300 bg-base-100 hover:border-base-content/30{% endif %}">
     {% if show_item %}
         {% static 'items/categories/logo-tools.png' as fallback_image %}
         <img src="{{ item_thumbnail_url|default:fallback_image }}"
-             alt="{{ item_name|default:'Item image' }}"
+             alt="{{ item_name|default:item_image_alt }}"
              loading="lazy"
              class="h-12 w-12 shrink-0 rounded-lg object-cover {% if item_removed %}opacity-60 grayscale{% endif %}" />
     {% endif %}
@@ -36,7 +39,7 @@ Parameters:
                 {% if summary.has_unread_messages %}
                     <span class="mr-1 inline-block size-2 rounded-full bg-primary align-middle"
                           aria-hidden="true"></span>
-                    <span class="sr-only">Unread.</span>
+                    <span class="sr-only">{% translate "Unread." %}</span>
                 {% endif %}
                 {{ summary.other_participant.profile.full_name }}
             </span>
@@ -45,7 +48,7 @@ Parameters:
         </span>
 
         {% if show_item %}
-            <span class="mt-0.5 block truncate text-sm {% if item_removed %}text-base-content/60{% endif %}">{% firstof item_name "Item unavailable" %}</span>
+            <span class="mt-0.5 block truncate text-sm {% if item_removed %}text-base-content/60{% endif %}">{% firstof item_name item_unavailable %}</span>
         {% endif %}
 
         <span class="mt-0.5 block text-xs text-base-content/60">
@@ -53,7 +56,8 @@ Parameters:
             {% if summary.ended_at %}
                 {{ summary.ended_at|date:"M j, Y" }}
             {% else %}
-                Present
+                {# Translators: End of a date range that is still ongoing, e.g. "Mar 3, 2026 – Present". #}
+                {% translate "Present" %}
             {% endif %}
         </span>
 
@@ -61,7 +65,7 @@ Parameters:
             {% if summary.last_message_preview %}
                 {{ summary.last_message_preview }}
             {% else %}
-                No messages yet.
+                {% translate "No messages yet." %}
             {% endif %}
         </span>
     </span>
