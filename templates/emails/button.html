@@ -1,0 +1,24 @@
+{# A call-to-action button for HTML emails, built as a table so it renders in Outlook. Expects `url` and `label`. #}
+<table role="presentation"
+       cellpadding="0"
+       cellspacing="0"
+       border="0"
+       align="center"
+       style="margin: 24px auto 0">
+    <tr>
+        <td align="center"
+            bgcolor="#2c51a1"
+            style="border-radius: 8px;
+                   background-color: #2c51a1">
+            <a href="{{ url }}"
+               style="display: inline-block;
+                      padding: 14px 28px;
+                      font-family: Arial, Helvetica, sans-serif;
+                      font-size: 16px;
+                      font-weight: bold;
+                      color: #ffffff;
+                      text-decoration: none;
+                      border-radius: 8px">{{ label }}</a>
+        </td>
+    </tr>
+</table>

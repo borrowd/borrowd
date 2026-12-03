@@ -118,6 +118,15 @@ class Profile(models.Model):
             " invite friends to their group after adding a profile photo."
         ),
     )
+    welcome_email_sent_at = DateTimeField(
+        null=True,
+        blank=True,
+        default=None,
+        help_text=(
+            "When the one-time welcome email was sent to this user."
+            " NULL means not sent yet."
+        ),
+    )
     messages_seen_at = DateTimeField(
         null=True,
         blank=True,

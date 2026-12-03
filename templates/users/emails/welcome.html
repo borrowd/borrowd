@@ -1,0 +1,62 @@
+{% extends "emails/layout.html" %}
+
+{% block title %}
+    Welcome to Borrow’d
+{% endblock %}
+
+{% block preheader %}
+    Three small steps to your first borrow.
+{% endblock %}
+
+{% block content %}
+    <h1 style="margin: 0 0 24px;
+               font-size: 28px;
+               line-height: 1.3;
+               text-align: center;
+               color: #18181b">
+        Welcome to Borrow’d
+    </h1>
+    <p style="margin: 0 0 16px;">
+        Hi {{ first_name|default:"there" }},
+    </p>
+    <p style="margin: 0 0 16px;">
+        Welcome to Borrow’d. You just joined a lot of people who believe we don’t need to own everything to have everything we need.
+    </p>
+    <p style="margin: 0 0 16px;">
+        Here’s how it works:
+    </p>
+    <ol style="margin: 0 0 16px; padding-left: 24px;">
+        <li style="margin-bottom: 8px;">
+            <strong>Find your people.</strong> Borrow’d groups are made up of people you know or live near: neighbors, friends, coworkers, your building, your club. You only share with people in your groups.
+        </li>
+        <li style="margin-bottom: 8px;">
+            <strong>Add a few things you’re happy to lend.</strong> A ladder, a tent, a stand mixer, a drill. Start with three.
+        </li>
+        <li style="margin-bottom: 8px;">
+            <strong>Borrow what you need.</strong> See what your group has shared, send a request, and set up a handoff in messages.
+        </li>
+    </ol>
+    <p style="margin: 0 0 16px;">
+        {% if group %}
+            You’re already in <strong>{{ group.name }}</strong>, so step one is done. The best thing you can do now is add a few things of your own. Every item makes the group more useful for everyone in it.
+        {% else %}
+            Not in a group yet? Start one and invite a few people you trust. Small groups of people who know each other are where sharing works best.
+        {% endif %}
+    </p>
+    <p style="margin: 0 0 16px;">
+        Every borrow means one less thing bought, made and shipped. It also means knowing the people around you a little better.
+    </p>
+    <p style="margin: 0 0 16px;">
+        A bit about us: Borrow’d is a nonprofit. No fees, no ads, no data harvesting, and our code is open source.
+    </p>
+    <p style="margin: 0 0 16px;">
+        This email comes from me, and I read every reply. If anything is confusing, or you have an idea, just hit reply.
+    </p>
+    <p style="margin: 0;">
+        Ike
+        <br>
+        Founder and Executive Director, Borrow’d
+    </p>
+    {% include "emails/button.html" with url=cta_url label=cta_label %}
+
+{% endblock %}
