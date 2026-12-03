@@ -10,7 +10,7 @@ Here’s how it works:
 
 3. Borrow what you need. See what your group has shared, send a request, and set up a handoff in messages.
 
-{% if group %}You’re already in {{ group.name }}, so step one is done. The best thing you can do now is add a few things of your own. Every item makes the group more useful for everyone in it.{% else %}Not in a group yet? Start one and invite a few people you trust. Small groups of people who know each other are where sharing works best.{% endif %}
+{% if group %}You’re already in {{ group.name }}, so step one is done. The best thing you can do now is add a few things of your own. Every item you add makes the group that much more useful.{% else %}Not in a group yet? Start one and invite a few people you trust. Small groups of people who know each other are where sharing works best.{% endif %}
 
 Every borrow means one less thing bought, made and shipped. It also means knowing the people around you a little better.
 
