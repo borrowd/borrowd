@@ -70,8 +70,11 @@ def award_social_butterfly_if_needed(group: BorrowdGroup) -> None:
     active members. A membership can become active through several distinct
     flows (a direct add, an invite link, or a moderator approving a pending
     request), so this is called from a Membership post_save signal (see
-    borrowd_groups/signals.py) rather than from any one view.
+    borrowd_groups/signals.py) rather than from any one view. A soft-deleted
+    group never awards it.
     """
+    if group.deleted_at is not None:
+        return
     count = Membership.objects.filter(
         group=group, status=MembershipStatus.ACTIVE
     ).count()
@@ -89,3 +92,22 @@ def award_confidant_if_needed(borrower: BorrowdUser) -> None:
         disputed_at__isnull=True,
     ).count()
     _award_if_reached(borrower, Badge.CONFIDANT, count)
+
+
+def backfill_badges() -> None:
+    """Awards every badge its current holders qualify for. Awards normally
+    happen when the qualifying action does, so this catches up users who
+    qualified before badges existed. Safe to rerun: awards are idempotent.
+
+    Runs from a data migration, so it loads only the columns the checks need:
+    selecting a live model's full row on a fresh database would fail once a
+    later migration adds a column the schema doesn't have yet.
+    """
+    for user in BorrowdUser.objects.filter(deleted_at__isnull=True).only("pk"):
+        award_sharing_is_caring_if_needed(user)
+        award_local_activist_if_needed(user)
+        award_confidant_if_needed(user)
+    for group in BorrowdGroup.objects.filter(deleted_at__isnull=True).only(
+        "pk", "deleted_at", "created_by"
+    ):
+        award_social_butterfly_if_needed(group)

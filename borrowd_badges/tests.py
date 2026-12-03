@@ -18,6 +18,7 @@ from .services import (
     award_local_activist_if_needed,
     award_sharing_is_caring_if_needed,
     award_social_butterfly_if_needed,
+    backfill_badges,
     get_badge_display_list,
 )
 
@@ -75,7 +76,7 @@ class GetBadgeDisplayListTests(TestCase):
         [display, *_] = get_badge_display_list(self.user)
 
         self.assertFalse(display.earned)
-        self.assertEqual(display.unlock_hint, "Add 5 items to share with your groups.")
+        self.assertEqual(display.unlock_hint, "Add 5 items to your inventory.")
         self.assertTrue(
             display.icon_url.endswith("badges/sharing-is-caring-locked.png")
         )
@@ -227,6 +228,16 @@ class AwardSocialButterflyTests(TestCase):
 
         self.assertTrue(_earned(self.creator, Badge.SOCIAL_BUTTERFLY))
 
+    def test_a_soft_deleted_group_does_not_award_the_badge(self) -> None:
+        self.group.deleted_at = timezone.now()
+        self.group.deleted_by = self.creator
+        self.group.save()
+        self._add_members(4)
+
+        award_social_butterfly_if_needed(self.group)
+
+        self.assertFalse(_earned(self.creator, Badge.SOCIAL_BUTTERFLY))
+
     def test_joining_members_do_not_themselves_earn_the_badge(self) -> None:
         self._add_members(4)
 
@@ -362,3 +373,52 @@ class ReturnSignalAwardsConfidantTests(TestCase):
         self._borrow_and_return(items[2])
 
         self.assertTrue(_earned(self.borrower, Badge.CONFIDANT))
+
+
+class BackfillBadgesTests(TestCase):
+    """Users who qualified before badges existed get them from the backfill,
+    with no qualifying action needed afterwards.
+    """
+
+    def setUp(self) -> None:
+        self.user = BorrowdUser.objects.create_user(
+            username="veteran", email="veteran@example.com", password="password"
+        )
+
+    def test_awards_badges_already_qualified_for(self) -> None:
+        for i in range(5):
+            _create_item(self.user, name=f"Item {i}")
+        UserBadge.objects.all().delete()
+
+        backfill_badges()
+
+        self.assertTrue(_earned(self.user, Badge.SHARING_IS_CARING))
+        self.assertFalse(_earned(self.user, Badge.LOCAL_ACTIVIST))
+
+    def test_awards_social_butterfly_to_existing_group_creators(self) -> None:
+        group = BorrowdGroup.objects.create_group(
+            name="Old Group",
+            created_by=self.user,
+            updated_by=self.user,
+            membership_requires_approval=False,
+        )
+        for i in range(4):
+            group.add_user(
+                BorrowdUser.objects.create_user(
+                    username=f"old{i}", email=f"old{i}@example.com"
+                )
+            )
+        UserBadge.objects.all().delete()
+
+        backfill_badges()
+
+        self.assertTrue(_earned(self.user, Badge.SOCIAL_BUTTERFLY))
+
+    def test_rerunning_does_not_duplicate_awards(self) -> None:
+        for i in range(5):
+            _create_item(self.user, name=f"Item {i}")
+
+        backfill_badges()
+        backfill_badges()
+
+        self.assertEqual(UserBadge.objects.filter(user=self.user).count(), 1)

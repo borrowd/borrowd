@@ -37,7 +37,7 @@ class BadgeCriteria:
 
 BADGE_CRITERIA: dict[Badge, BadgeCriteria] = {
     Badge.SHARING_IS_CARING: BadgeCriteria(
-        threshold=5, unlock_hint=_("Add 5 items to share with your groups.")
+        threshold=5, unlock_hint=_("Add 5 items to your inventory.")
     ),
     Badge.SOCIAL_BUTTERFLY: BadgeCriteria(
         threshold=5, unlock_hint=_("Start a group that grows to 5 members.")
