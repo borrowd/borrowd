@@ -1,0 +1,42 @@
+{% load i18n %}
+
+<c-vars badge position="middle" />
+
+{% comment %}
+One badge on a profile, with a tooltip saying how to unlock it. The
+tooltip opens on hover and on tap, since touch screens have no hover. It is
+also the button's accessible description, so screen readers announce it
+whether or not it is open. `position` is "first", "middle" or "last" in the
+row: the end badges anchor their tooltip to the row's edge instead of
+centering it, so it doesn't run off a narrow screen.
+{% endcomment %}
+<div class="relative flex justify-center"
+     x-data="{ open: false }"
+     @mouseenter="open = true"
+     @mouseleave="open = false"
+     @click.outside="open = false"
+     @keydown.escape="open = false">
+    <button type="button"
+            class="flex flex-col items-center gap-1 w-16 rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            aria-describedby="badge-tip-{{ badge.slug }}"
+            @click="open = true">
+        <img src="{{ badge.icon_url }}" alt="" class="w-14 h-14 object-contain" />
+        <span class="text-[0.625rem] text-base-content/70 text-center leading-tight">{{ badge.name }}</span>
+    </button>
+    <div id="badge-tip-{{ badge.slug }}"
+         role="tooltip"
+         x-show="open"
+         x-cloak
+         class="absolute bottom-full mb-2 z-20 w-48 rounded-md bg-neutral text-neutral-content text-xs p-2 shadow-lg {% if position == 'first' %}left-0{% elif position == 'last' %}right-0{% else %}left-1/2 -translate-x-1/2{% endif %}">
+        <p class="font-semibold">
+            {% if badge.earned %}
+                {% blocktranslate with name=badge.name %}{{ name }}: unlocked{% endblocktranslate %}
+            {% else %}
+                {% blocktranslate with name=badge.name %}{{ name }}: locked{% endblocktranslate %}
+            {% endif %}
+        </p>
+        <p>
+            {{ badge.unlock_hint }}
+        </p>
+    </div>
+</div>
