@@ -5,7 +5,7 @@ from datetime import timedelta
 from threading import Barrier
 from typing import Any
 from unittest import skipUnless
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from django.conf import settings
 from django.core import mail
@@ -17,6 +17,8 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
+from firebase_admin import exceptions as firebase_exceptions
+from firebase_admin import messaging
 from notifications.models import Notification
 from pywebpush import WebPushException
 
@@ -40,6 +42,7 @@ from borrowd_notifications.channels import (
     EmailNotificationStrategy,
     NotificationPayload,
     PUSHNotificationStrategy,
+    _FirebaseState,
 )
 from borrowd_notifications.services import NotificationService
 from borrowd_users.models import BorrowdUser, Profile
@@ -49,6 +52,8 @@ from .models import (
     ChannelType,
     ConversationNudge,
     ConversationNudgeStatus,
+    DevicePlatform,
+    DeviceToken,
     NotificationData,
     NotificationMetadata,
     NotificationPreference,
@@ -5117,3 +5122,309 @@ class MessageEmailTemplatesExtendLayoutTests(TestCase):
                     f"{template_path.name} does not extend the shared layout, "
                     "so it will render as an unstyled fragment.",
                 )
+
+
+class DeviceRegistrationViewTests(TestCase):
+    """The native app registers and unregisters its FCM token through these endpoints."""
+
+    def setUp(self) -> None:
+        self.user = BorrowdUser.objects.create_user(
+            username="user", email="user@example.com", password="password"
+        )
+        self.client.force_login(self.user)
+
+    def _post(self, url_name: str, data: Any) -> HttpResponseBase:
+        return self.client.post(
+            reverse(url_name), data=json.dumps(data), content_type="application/json"
+        )
+
+    def _register(self, **overrides: Any) -> HttpResponseBase:
+        data = {"token": "token-1", "platform": "ios", "app_version": "1.0.0"}
+        data.update(overrides)
+        return self._post("push-device-register", data)
+
+    def test_register_stores_the_token(self) -> None:
+        response = self._register()
+
+        self.assertEqual(response.status_code, 201)
+        device = DeviceToken.objects.get(user=self.user)
+        self.assertEqual(device.token, "token-1")
+        self.assertEqual(device.platform, DevicePlatform.IOS)
+        self.assertEqual(device.app_version, "1.0.0")
+
+    def test_registering_again_updates_the_row_instead_of_duplicating_it(self) -> None:
+        self._register()
+        self._register(app_version="1.1.0")
+
+        device = DeviceToken.objects.get(user=self.user)
+        self.assertEqual(device.app_version, "1.1.0")
+
+    def test_app_version_is_optional(self) -> None:
+        response = self._post(
+            "push-device-register", {"token": "token-1", "platform": "android"}
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(DeviceToken.objects.get(user=self.user).app_version, "")
+
+    def test_rejects_invalid_input(self) -> None:
+        cases = {
+            "unknown platform": {"token": "token-1", "platform": "windows"},
+            "missing token": {"platform": "ios"},
+            "empty token": {"token": "", "platform": "ios"},
+            "non-string token": {"token": 123, "platform": "ios"},
+            "oversized token": {"token": "x" * 1025, "platform": "ios"},
+            "oversized app_version": {
+                "token": "token-1",
+                "platform": "ios",
+                "app_version": "1" * 51,
+            },
+            "not an object": ["token-1"],
+        }
+        for name, data in cases.items():
+            with self.subTest(name):
+                response = self._post("push-device-register", data)
+                self.assertEqual(response.status_code, 400)
+        self.assertFalse(DeviceToken.objects.exists())
+
+    def test_registering_a_token_removes_it_from_the_previous_user(self) -> None:
+        """A token is one app install; whoever registers it last owns it, so the
+        previous user's notifications stop reaching that device."""
+        previous_user = BorrowdUser.objects.create_user(
+            username="previous", email="previous@example.com", password="password"
+        )
+        DeviceToken.objects.create(
+            user=previous_user, token="token-1", platform=DevicePlatform.IOS
+        )
+
+        self._register()
+
+        self.assertFalse(DeviceToken.objects.filter(user=previous_user).exists())
+        self.assertTrue(DeviceToken.objects.filter(user=self.user).exists())
+
+    def test_unregister_removes_only_the_users_own_token(self) -> None:
+        other_user = BorrowdUser.objects.create_user(
+            username="other", email="other@example.com", password="password"
+        )
+        DeviceToken.objects.create(
+            user=self.user, token="token-1", platform=DevicePlatform.IOS
+        )
+        DeviceToken.objects.create(
+            user=other_user, token="token-2", platform=DevicePlatform.ANDROID
+        )
+
+        mine = self._post("push-device-unregister", {"token": "token-1"})
+        theirs = self._post("push-device-unregister", {"token": "token-2"})
+
+        self.assertEqual(mine.status_code, 204)
+        self.assertEqual(theirs.status_code, 204)
+        self.assertFalse(DeviceToken.objects.filter(user=self.user).exists())
+        self.assertTrue(DeviceToken.objects.filter(user=other_user).exists())
+
+    def test_endpoints_require_login_and_post(self) -> None:
+        for url_name in ("push-device-register", "push-device-unregister"):
+            with self.subTest(url_name):
+                self.assertEqual(self.client.get(reverse(url_name)).status_code, 405)
+        self.client.logout()
+        response = self._register()
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(DeviceToken.objects.exists())
+
+
+def _fcm_result(exception: Exception | None = None) -> messaging.SendResponse:
+    resp = None if exception else {"name": "projects/test/messages/1"}
+    return messaging.SendResponse(resp, exception)
+
+
+@override_settings(
+    VAPID_PRIVATE_KEY="test-private-key",
+    VAPID_PUBLIC_KEY="test-public-key",
+    FIREBASE_CREDENTIALS_JSON='{"type": "service_account"}',
+)
+class NativePushDeliveryTests(TestCase):
+    """PUSHNotificationStrategy delivers to native app installs through FCM,
+    alongside web push, with each mechanism skipped on its own when unconfigured."""
+
+    def setUp(self) -> None:
+        self.user = BorrowdUser.objects.create_user(
+            username="user", email="user@example.com", password="password"
+        )
+        self.device = DeviceToken.objects.create(
+            user=self.user, token="device-token", platform=DevicePlatform.ANDROID
+        )
+        patcher = patch.object(_FirebaseState, "app", MagicMock())
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _payload(self) -> NotificationPayload:
+        notification = Notification(
+            recipient=self.user,
+            verb=NotificationType.ITEM_REQUEST_ACCEPTED.value,
+            description="Your request was accepted",
+        )
+        return NotificationPayload(
+            notification=notification,
+            notification_type=NotificationType.ITEM_REQUEST_ACCEPTED,
+            template_name=str(NotificationType.ITEM_REQUEST_ACCEPTED),
+            data=NotificationData.create(
+                {"item_url": "https://example.com/items/1/"}, {ChannelType.PUSH}
+            ),
+        )
+
+    def _add_web_subscription(self) -> None:
+        PushSubscription.objects.create(
+            user=self.user,
+            endpoint="https://fcm.googleapis.com/fcm/send/browser",
+            p256dh="test-p256dh",
+            auth="test-auth",
+        )
+
+    def _send(
+        self, fcm_results: list[messaging.SendResponse] | None = None
+    ) -> tuple[NotificationPayload, Any, Any]:
+        payload = self._payload()
+        results = fcm_results if fcm_results is not None else [_fcm_result()]
+        with (
+            patch("borrowd_notifications.channels.webpush") as mock_webpush,
+            patch(
+                "borrowd_notifications.channels.messaging.send_each",
+                return_value=messaging.BatchResponse(results),
+            ) as mock_send_each,
+        ):
+            PUSHNotificationStrategy().send(payload)
+        return payload, mock_webpush, mock_send_each
+
+    def test_sends_to_the_device_with_the_deep_link(self) -> None:
+        payload, _, mock_send_each = self._send()
+
+        [message] = mock_send_each.call_args.args[0]
+        self.assertEqual(message.token, "device-token")
+        self.assertEqual(message.data["url"], "https://example.com/items/1/")
+        self.assertEqual(message.notification.title, "Borrow'd")
+        self.assertEqual(
+            payload.data.channels[ChannelType.PUSH].status, NotificationState.SUCCESS
+        )
+
+    def test_sends_to_both_browsers_and_devices(self) -> None:
+        self._add_web_subscription()
+
+        payload, mock_webpush, mock_send_each = self._send()
+
+        mock_webpush.assert_called_once()
+        mock_send_each.assert_called_once()
+        self.assertEqual(
+            payload.data.channels[ChannelType.PUSH].status, NotificationState.SUCCESS
+        )
+
+    def test_stale_tokens_are_deleted(self) -> None:
+        mismatched = DeviceToken.objects.create(
+            user=self.user, token="other-project-token", platform=DevicePlatform.IOS
+        )
+
+        with self.assertRaises(RuntimeError):
+            self._send(
+                [
+                    _fcm_result(messaging.UnregisteredError("app uninstalled")),
+                    _fcm_result(messaging.SenderIdMismatchError("wrong project")),
+                ]
+            )
+
+        self.assertFalse(DeviceToken.objects.filter(pk=self.device.pk).exists())
+        self.assertFalse(DeviceToken.objects.filter(pk=mismatched.pk).exists())
+
+    def test_tokens_fcm_rejects_as_invalid_are_deleted(self) -> None:
+        """A malformed token can never succeed, so keeping it would fail every
+        notification to this user forever."""
+        with self.assertRaises(RuntimeError):
+            self._send(
+                [_fcm_result(firebase_exceptions.InvalidArgumentError("bad token"))]
+            )
+
+        self.assertFalse(DeviceToken.objects.filter(pk=self.device.pk).exists())
+
+    @override_settings(FIREBASE_CREDENTIALS_JSON="not valid json")
+    def test_unusable_firebase_key_is_reported_once(self) -> None:
+        """A broken key is logged once and then skipped, rather than raising
+        (and creating a Sentry event) for every notification."""
+        with (
+            patch.object(_FirebaseState, "app", None),
+            patch.object(_FirebaseState, "setup_failed", False),
+            patch("borrowd_notifications.channels.logger") as mock_logger,
+        ):
+            first, _, mock_send_each = self._send()
+            second, _, _ = self._send()
+
+        mock_logger.exception.assert_called_once()
+        mock_send_each.assert_not_called()
+        for payload in (first, second):
+            result = payload.data.channels[ChannelType.PUSH]
+            self.assertEqual(result.status, NotificationState.ERROR)
+            self.assertEqual(result.error, "Firebase credentials invalid")
+
+    def test_other_fcm_errors_keep_the_token(self) -> None:
+        """A transient failure says nothing about the token, so it stays."""
+        with self.assertRaises(RuntimeError):
+            self._send([_fcm_result(firebase_exceptions.UnavailableError("down"))])
+
+        self.assertTrue(DeviceToken.objects.filter(pk=self.device.pk).exists())
+
+    def test_one_failing_target_still_succeeds_the_channel(self) -> None:
+        self._add_web_subscription()
+
+        payload, _, _ = self._send(
+            [_fcm_result(firebase_exceptions.UnavailableError("down"))]
+        )
+
+        result = payload.data.channels[ChannelType.PUSH]
+        self.assertEqual(result.status, NotificationState.SUCCESS)
+        self.assertEqual(len(result.partial_errors or []), 1)
+
+    def test_all_targets_failing_marks_the_channel_error(self) -> None:
+        payload = self._payload()
+        with (
+            patch(
+                "borrowd_notifications.channels.messaging.send_each",
+                side_effect=RuntimeError("FCM unreachable"),
+            ),
+            self.assertRaises(RuntimeError),
+        ):
+            PUSHNotificationStrategy().send(payload)
+
+        self.assertEqual(
+            payload.data.channels[ChannelType.PUSH].status, NotificationState.ERROR
+        )
+
+    @override_settings(FIREBASE_CREDENTIALS_JSON="")
+    def test_missing_firebase_credentials_still_sends_web_push(self) -> None:
+        self._add_web_subscription()
+
+        payload, mock_webpush, mock_send_each = self._send()
+
+        mock_webpush.assert_called_once()
+        mock_send_each.assert_not_called()
+        result = payload.data.channels[ChannelType.PUSH]
+        self.assertEqual(result.status, NotificationState.SUCCESS)
+        self.assertEqual(result.partial_errors, ["Firebase credentials not configured"])
+
+    @override_settings(FIREBASE_CREDENTIALS_JSON="")
+    def test_missing_firebase_credentials_with_only_devices_is_an_error(self) -> None:
+        """Recorded once per notification without calling FCM or raising, so an
+        unconfigured deployment doesn't send a Sentry event per notification."""
+        payload, _, mock_send_each = self._send()
+
+        mock_send_each.assert_not_called()
+        self.assertEqual(
+            payload.data.channels[ChannelType.PUSH].status, NotificationState.ERROR
+        )
+
+    @override_settings(VAPID_PRIVATE_KEY="", VAPID_PUBLIC_KEY="")
+    def test_missing_vapid_keys_still_sends_native_push(self) -> None:
+        self._add_web_subscription()
+
+        payload, mock_webpush, mock_send_each = self._send()
+
+        mock_webpush.assert_not_called()
+        mock_send_each.assert_called_once()
+        self.assertEqual(
+            payload.data.channels[ChannelType.PUSH].status, NotificationState.SUCCESS
+        )

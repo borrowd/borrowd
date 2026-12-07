@@ -228,6 +228,11 @@ VAPID_PRIVATE_KEY: str = env("VAPID_PRIVATE_KEY", default="")
 VAPID_PUBLIC_KEY: str = env("VAPID_PUBLIC_KEY", default="")
 VAPID_ADMIN_EMAIL: str = env("VAPID_ADMIN_EMAIL", default="")
 
+# Native push (Firebase Cloud Messaging) for the iOS/Android app in mobile/.
+# The full service-account JSON from Firebase console > Project settings >
+# Service accounts, as a single-line string. Empty skips native delivery.
+FIREBASE_CREDENTIALS_JSON: str = env("FIREBASE_CREDENTIALS_JSON", default="")
+
 # Native app (Capacitor shell in mobile/)
 # iOS bundle ID and Android applicationId; must match mobile/capacitor.config.ts.
 NATIVE_APP_ID = "org.borrowd.app"

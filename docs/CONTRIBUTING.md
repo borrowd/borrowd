@@ -177,6 +177,17 @@ uv run python -c "from py_vapid import Vapid; v=Vapid(); v.generate_keys(); prin
 `VAPID_ADMIN_EMAIL` is sent to push vendors as a contact address (via the
 `mailto:` VAPID claim) and isn't otherwise validated.
 
+* `FIREBASE_CREDENTIALS_JSON`
+
+_Required: No_
+_Default: "" (native app push notifications are skipped)_
+
+Firebase service-account key used to send push notifications to the iOS and
+Android apps through Firebase Cloud Messaging, alongside Web Push on the same
+`PUSH` channel. Download it from the Firebase console (Project settings >
+Service accounts > Generate new private key) and set the whole JSON file as a
+single-line string. It's a secret: keep it out of git.
+
 ### 5. Running the app
 
 Now all your tooling is installed, you're ready to fire up the
