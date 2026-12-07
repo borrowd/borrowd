@@ -45,7 +45,8 @@ class AuthFlow:
         with self.page.expect_navigation():
             self.beta_enter_button.click()
 
-        expect(self.sign_in_link).to_be_visible()
+        # Anonymous visitors land on the login page, which has no "Log In" link.
+        expect(self.email_input).to_be_visible()
 
     def open_email_password_login(self):
         # Without a beta wall the landing page is the login form itself, so

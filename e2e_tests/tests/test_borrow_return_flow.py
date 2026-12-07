@@ -81,6 +81,14 @@ def test_borrow_and_return_item(borrower_page: Page, lender_page: Page, base_url
         lender_lent_item.confirm_collection_modal_lender_click_confirm()
         lender_lent_item.expect_item_is_collected()
 
+    with allure.step("Lender's lent item offers Give away from the overflow menu"):
+        lender_lent_item.expect_give_away_only_in_overflow_menu()
+        lender_lent_item.open_overflow_menu()
+        lender_lent_item.expect_overflow_menu_inside_card()
+        lender_lent_item.close_overflow_menu_with_escape()
+        lender_lent_item.open_overflow_menu()
+        lender_lent_item.open_give_away_modal_and_cancel()
+
     with allure.step("Lender confirms return"):
         lender_lent_item.open_inventory(base_url)
         # The lender's "Confirm returned" button is the CONFIRM_RETURNED action,

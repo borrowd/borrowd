@@ -11,6 +11,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Decides whether the heavy test jobs are needed. Jobs skipped through `if:`
+  # report as passing to required status checks, unlike a workflow skipped by
+  # `paths-ignore`, which would leave them pending forever. Pushes to main and
+  # manual runs always run everything.
+  changes:
+    name: Detect code changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code || steps.always.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          # `every` makes the `!` rules exclude files; under the default
+          # `some`, `'**'` would match every file regardless.
+          predicate-quantifier: every
+          filters: |
+            code:
+              - '**'
+              - '!docs/**'
+              - '!**/*.md'
+              - '!.claude/**'
+              - '!mobile/**'
+
+      - name: Treat non-PR runs as code changes
+        if: github.event_name != 'pull_request'
+        id: always
+        run: echo "code=true" >> "$GITHUB_OUTPUT"
+
   pre-commit:
     name: Lint, format, type-check, template-lint
     runs-on: ubuntu-latest
@@ -41,6 +73,8 @@ jobs:
   test:
     name: Django tests (Postgres 17)
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
 
     services:
       postgres:
@@ -89,13 +123,10 @@ jobs:
       - run: uv run manage.py collectstatic --noinput
       - run: uv run manage.py compilemessages --ignore=.venv --ignore=node_modules
 
-      # Mirrors .platform.app.yaml -> hooks.deploy
-      - run: uv run manage.py migrate
-
-      # Mirrors .platform.app.yaml -> hooks.post_deploy
-      - run: uv run manage.py loaddata items/item_categories
-
-      - run: uv run manage.py test
+      # The test runner migrates its own database, so the suite also exercises
+      # every migration against Postgres. Workers run in parallel, each on its
+      # own clone of that database.
+      - run: uv run manage.py test --parallel
 
   deploy-staging:
     name: Deploy to Upsun staging
@@ -142,6 +173,8 @@ jobs:
   e2e:
     name: E2E regression tests (Playwright/Python)
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     timeout-minutes: 30
     # Not yet a required check: failures are reported but don't fail the run.
     continue-on-error: true

@@ -15,6 +15,7 @@ class ProfilePage:
         self.email_input = page.locator("#id_email")
         self.bio_input = page.locator("#id_bio")
         self.update_button = page.get_by_role("button", name="Update profile")
+        self.badges_heading = page.get_by_text("My badges", exact=True)
 
     def expect_opened(self):
         expect(self.page).to_have_url(re.compile(r"/profile/?$"))
@@ -49,3 +50,22 @@ class ProfilePage:
 
     def expect_bio_value(self, bio: str):
         expect(self.bio_input).to_have_value(bio)
+
+    def badge_button(self, name: str):
+        return self.page.get_by_role("button", name=name, exact=True)
+
+    def badge_tooltip(self, slug: str):
+        return self.page.locator(f"#badge-tip-{slug}")
+
+    def tap_badge(self, name: str):
+        """Badge tooltips are Alpine-driven; wait for Alpine before tapping
+        so the click isn't lost (see open_personal_info)."""
+        self.page.wait_for_function(
+            "() => !!document.querySelector('[x-data]')?._x_dataStack"
+        )
+        self.badge_button(name).click()
+
+    def expect_badge_tooltip(self, slug: str, text: str):
+        tooltip = self.badge_tooltip(slug)
+        expect(tooltip).to_be_visible()
+        expect(tooltip).to_contain_text(text)

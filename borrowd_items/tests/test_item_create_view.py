@@ -5,6 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from notifications.models import Notification
 
+from borrowd_badges.models import Badge, UserBadge
 from borrowd_community_requests.models import CommunityRequest, CommunityRequestStatus
 from borrowd_groups.models import BorrowdGroup
 from borrowd_items.models import Item, ItemCategory, ListingType
@@ -357,3 +358,28 @@ class ItemCreateViewTemplateTests(ItemCreateViewTestBase):
 
         self.assertContains(response, '@submit="submitForm($event)"')
         self.assertContains(response, 'x-bind:disabled="isSubmitting"')
+
+
+class ItemCreateViewSharingIsCaringBadgeTests(ItemCreateViewTestBase):
+    """Confirms ItemCreateView.form_valid actually wires up
+    award_sharing_is_caring_if_needed -- the unit-level behavior of that
+    award itself is covered in borrowd_badges.tests.
+    """
+
+    def _earned(self, user: BorrowdUser) -> bool:
+        return UserBadge.objects.filter(
+            user=user, badge=Badge.SHARING_IS_CARING
+        ).exists()
+
+    def test_fifth_item_awards_the_badge(self) -> None:
+        self.client.force_login(self.lender)
+        for i in range(4):
+            self.client.post(
+                reverse("item-create"), self._valid_post_data(name=f"Item {i}")
+            )
+
+        self.assertFalse(self._earned(self.lender))
+
+        self.client.post(reverse("item-create"), self._valid_post_data(name="Item 4"))
+
+        self.assertTrue(self._earned(self.lender))
