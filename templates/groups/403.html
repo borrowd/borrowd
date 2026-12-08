@@ -1,16 +1,18 @@
 {% extends "groups/layout.html" %}
 
+{% load i18n %}
+
 {% block head_title %}
-    Group access denied
+    {% translate "Group access denied" %}
 {% endblock %}
 
 {% block groups_content %}
     <c-box>
         <p>
-            You cannot currently access this group.
+            {% translate "You cannot currently access this group." %}
         </p>
         <p>
-            Try asking a member of the group for an invitation!
+            {% translate "Try asking a member of the group for an invitation!" %}
         </p>
     </c-box>
 {% endblock %}

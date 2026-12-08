@@ -18,6 +18,7 @@ from django.http import (
 )
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.generic import CreateView, DetailView, UpdateView, View
 from django_filters.views import FilterView
 from guardian.mixins import LoginRequiredMixin
@@ -74,7 +75,7 @@ def get_members_data(group: BorrowdGroup) -> list[dict[str, Any]]:
                 "membership_id": membership.pk,
                 "full_name": membership.user.profile.full_name(),
                 "profile_image": membership.user.profile.image,
-                "role": membership.is_moderator and "Moderator" or "Member",
+                "role": _("Moderator") if membership.is_moderator else _("Member"),
             }
         )
     return members_data
@@ -264,7 +265,7 @@ class GroupCreateView(
 
     def form_invalid(self, form: GroupCreateForm) -> HttpResponse:
         name_errors: list[str] = [str(error) for error in form.errors.get("name", [])]
-        if DUPLICATE_GROUP_NAME_ERROR in name_errors:
+        if str(DUPLICATE_GROUP_NAME_ERROR) in name_errors:
             messages.error(self.request, DUPLICATE_GROUP_NAME_ERROR)
 
         return super().form_invalid(form)
@@ -375,7 +376,7 @@ class ResetInviteLinkView(
         group.reset_invite_code(by=get_authenticated_user(request))
         messages.success(
             request,
-            "Invite link reset. Old links and printed posters no longer work.",
+            _("Invite link reset. Old links and printed posters no longer work."),
         )
         return redirect("borrowd_groups:group-invite", pk=group.pk)
 
@@ -477,15 +478,25 @@ class GroupJoinView(LoginRequiredMixin, View):
         ).first()
         if existing_membership:
             if existing_membership.status == MembershipStatus.PENDING:
-                messages.warning(request, "Your request is still pending.")
+                messages.warning(request, _("Your request is still pending."))
                 return redirect("borrowd_groups:group-list")
             if existing_membership.status == MembershipStatus.ACTIVE:
-                messages.info(request, "You are already a member of this group.")
+                messages.info(request, _("You are already a member of this group."))
                 return redirect("borrowd_groups:group-detail", pk=group.pk)
 
+            blocked_messages = {
+                MembershipStatus.SUSPENDED: _(
+                    "You cannot join this group while membership is suspended."
+                ),
+                MembershipStatus.BANNED: _(
+                    "You cannot join this group while membership is banned."
+                ),
+                MembershipStatus.ENDED: _(
+                    "You cannot join this group while membership is ended."
+                ),
+            }
             messages.error(
-                request,
-                f"You cannot join this group while membership is {existing_membership.status.lower()}.",
+                request, blocked_messages[MembershipStatus(existing_membership.status)]
             )
             return redirect("borrowd_groups:group-list")
 
@@ -520,10 +531,14 @@ class GroupJoinView(LoginRequiredMixin, View):
         membership = group.add_user(user)
         NotificationService.send_add_item_nudge_if_needed(user, group)
         if membership.status == MembershipStatus.PENDING:
-            messages.info(request, "Your request is pending approval by a moderator.")
+            messages.info(
+                request, _("Your request is pending approval by a moderator.")
+            )
             return redirect("borrowd_groups:group-list")
         else:
-            messages.success(request, f"Thanks for joining {group.name}!")
+            messages.success(
+                request, _("Thanks for joining %(group)s!") % {"group": group.name}
+            )
 
         # Send new members to item search to browse what's shared with them
         return redirect("item-list")
@@ -613,13 +628,13 @@ class GroupListView(LoginRequiredMixin, FilterView):  # type: ignore[misc]
         base_url = reverse("borrowd_groups:group-list")
         context["scope_segments"] = [
             {
-                "label": "All",
+                "label": _("All"),
                 "url": f"{base_url}?scope=all",
                 "count": len(memberships),
                 "selected": scope == "all",
             },
             {
-                "label": "You manage",
+                "label": _("You manage"),
                 "url": f"{base_url}?scope=manage",
                 "count": sum(1 for m in memberships if m.is_moderator),
                 "selected": scope == "manage",
@@ -663,7 +678,7 @@ class GroupUpdateView(
 
     def form_invalid(self, form: GroupUpdateForm) -> HttpResponse:
         name_errors: list[str] = [str(error) for error in form.errors.get("name", [])]
-        if DUPLICATE_GROUP_NAME_ERROR in name_errors:
+        if str(DUPLICATE_GROUP_NAME_ERROR) in name_errors:
             messages.error(self.request, DUPLICATE_GROUP_NAME_ERROR)
 
         return super().form_invalid(form)
@@ -687,7 +702,7 @@ class RemoveMemberView(LoginRequiredMixin, View):
         try:
             group = BorrowdGroup.objects.get(pk=pk)
         except BorrowdGroup.DoesNotExist:
-            messages.error(request, "Group not found.")
+            messages.error(request, _("Group not found."))
             return redirect("borrowd_groups:group-list")
 
         actor = get_authenticated_user(request)
@@ -698,19 +713,19 @@ class RemoveMemberView(LoginRequiredMixin, View):
         ).exists()
 
         if not is_moderator:
-            messages.error(request, "You do not have permission to remove members.")
+            messages.error(request, _("You do not have permission to remove members."))
             return redirect("borrowd_groups:group-detail", pk=pk)
 
         # Get the membership to remove
         try:
             membership = Membership.objects.get(user_id=user_id, group=group)
         except Membership.DoesNotExist:
-            messages.error(request, "Member not found in this group.")
+            messages.error(request, _("Member not found in this group."))
             return redirect("borrowd_groups:group-detail", pk=pk)
 
         # Prevent removing yourself
         if membership.user == request.user:
-            messages.error(request, "You cannot remove yourself from the group.")
+            messages.error(request, _("You cannot remove yourself from the group."))
             return redirect("borrowd_groups:group-detail", pk=pk)
 
         # Remove the member using the model method, which also removes the
@@ -722,10 +737,16 @@ class RemoveMemberView(LoginRequiredMixin, View):
         except ModeratorRequiredException:
             messages.error(
                 request,
-                f"Cannot remove {member_name}: they are the last moderator of this group.",
+                _(
+                    "Cannot remove %(member)s: they are the last moderator of this group."
+                )
+                % {"member": member_name},
             )
             return redirect("borrowd_groups:group-detail", pk=pk)
-        messages.success(request, f"{member_name} has been removed from the group.")
+        messages.success(
+            request,
+            _("%(member)s has been removed from the group.") % {"member": member_name},
+        )
 
         return redirect("borrowd_groups:group-detail", pk=pk)
 
@@ -751,7 +772,7 @@ class ApproveMemberView(LoginRequiredMixin, View):
         membership.status = MembershipStatus.ACTIVE
         membership.save(update_fields=["status"])
 
-        messages.success(request, "Request approved.")
+        messages.success(request, _("Request approved."))
         return redirect("borrowd_groups:group-detail", pk=membership.group.pk)
 
 
@@ -774,7 +795,7 @@ class DenyMemberView(LoginRequiredMixin, View):
             raise PermissionDenied
 
         membership.delete()
-        messages.info(request, "Request denied.")
+        messages.info(request, _("Request denied."))
         return redirect("borrowd_groups:group-detail", pk=membership.group.pk)
 
 
@@ -799,11 +820,13 @@ class CancelMembershipRequestView(LoginRequiredMixin, View):
         ).first()
 
         if membership is None:
-            messages.error(request, "You don't have a pending request for this group.")
+            messages.error(
+                request, _("You don't have a pending request for this group.")
+            )
             return redirect("borrowd_groups:group-list")
 
         membership.delete()
-        messages.success(request, "Your request has been cancelled.")
+        messages.success(request, _("Your request has been cancelled."))
         return redirect("borrowd_groups:group-list")
 
 
@@ -826,7 +849,7 @@ class LeaveGroupView(LoginRequiredMixin, View):
         ).first()
 
         if membership is None:
-            messages.error(request, "You are not a member of this group.")
+            messages.error(request, _("You are not a member of this group."))
             return redirect("borrowd_groups:group-detail", pk=pk)
 
         # Members with blocking borrowed-item transactions must stay in
@@ -834,7 +857,9 @@ class LeaveGroupView(LoginRequiredMixin, View):
         if user_has_active_transactions_in_group(user, group):
             messages.error(
                 request,
-                "You must first confirm the return of any borrowed items before leaving this group.",
+                _(
+                    "You must first confirm the return of any borrowed items before leaving this group."
+                ),
             )
             return redirect("borrowd_groups:group-detail", pk=pk)
 
@@ -853,7 +878,7 @@ class LeaveGroupView(LoginRequiredMixin, View):
         if not remaining_active_members:
             group.delete()
 
-        messages.success(request, f"You left {group.name}.")
+        messages.success(request, _("You left %(group)s.") % {"group": group.name})
         return redirect("borrowd_groups:group-list")
 
 
@@ -886,7 +911,7 @@ class BecomeModeratorView(LoginRequiredMixin, View):
             ).exists()
 
             if already_has_moderator or not group.needs_moderator:
-                messages.info(request, "This group already has a moderator.")
+                messages.info(request, _("This group already has a moderator."))
                 return redirect("borrowd_groups:group-detail", pk=group.pk)
 
             # Assign moderator
@@ -902,5 +927,5 @@ class BecomeModeratorView(LoginRequiredMixin, View):
                 target_object_id=group.pk,
             ).update(unread=False)
 
-        messages.success(request, "You’re now a moderator")
+        messages.success(request, _("You’re now a moderator"))
         return redirect("borrowd_groups:group-detail", pk=group.pk)
