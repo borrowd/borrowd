@@ -1,13 +1,15 @@
 {% extends "layouts/error.html" %}
 
+{% load i18n %}
+
 {% block head_title %}
-    404 Not Found
+    {% translate "404 Not Found" %}
 {% endblock %}
 
 {% block error_content %}
     <c-box>
         <p>
-            Hmmm...there doesn't appear to be anything here!
+            {% translate "Hmmm...there doesn't appear to be anything here!" %}
         </p>
     </c-box>
 {% endblock %}

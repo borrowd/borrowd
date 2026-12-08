@@ -1,8 +1,10 @@
 {% load static %}
 {% load django_vite %}
+{% load i18n %}
 
 <!DOCTYPE html>
-<html lang="en">
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
     <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color"
@@ -50,7 +52,8 @@
         {% vite_hmr_client %}
         {% vite_asset 'static/js/main.js' %}
         {% if debug %}
-            <style id="fouc-guard">body{visibility:hidden}</style><script>document.addEventListener('DOMContentLoaded',function(){var s=document.getElementById('fouc-guard');if(s)s.remove()})</script>
+            <style id="fouc-guard">body{visibility:hidden}</style>
+            <script>document.addEventListener('DOMContentLoaded',function(){var s=document.getElementById('fouc-guard');if(s)s.remove()})</script>
         {% endif %}
     </head>
     <body x-data class="flex flex-col justify-center min-h-screen bg-base-200">
@@ -65,24 +68,24 @@
         <section id="install-prompt"
                  class="alert alert-info rounded-none shadow-sm"
                  role="region"
-                 aria-label="Install Borrow'd"
+                 aria-label="{% translate "Install Borrow'd" %}"
                  data-install-prompt
                  hidden>
             <div class="container mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p>
-                    Install Borrow'd on your device for quick access.
+                    {% translate "Install Borrow'd on your device for quick access." %}
                 </p>
                 <div class="flex items-center gap-2">
                     <button type="button"
                             class="btn btn-primary btn-sm"
                             data-install-prompt-action>
-                        Add to Home Screen
+                        {% translate "Add to Home Screen" %}
                     </button>
                     <button type="button"
                             class="btn btn-ghost btn-sm"
-                            aria-label="Dismiss install prompt"
+                            aria-label="{% translate "Dismiss install prompt" %}"
                             data-install-prompt-dismiss>
-                        Dismiss
+                        {% translate "Dismiss" %}
                     </button>
                 </div>
             </div>

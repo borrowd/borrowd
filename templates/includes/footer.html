@@ -6,14 +6,14 @@
         <!-- Borrowd logo -->
         <img class="w-36"
              src="{% static 'borrowd-logo.svg' %}"
-             alt="Borrow'd's logo, complete with friendly bumble bee" />
+             alt="{% translate "Borrow'd's logo, complete with friendly bumble bee" %}" />
         <!-- Privacy Policy -->
         <a href="https://borrowd.org/privacy-policy/"
            target="_blank"
            rel="noopener noreferrer"
            class="hover:text-borrowd-indigo-600">
             <p>
-                Privacy Policy
+                {% translate "Privacy Policy" %}
             </p>
         </a>
         <!-- Terms of Use -->
@@ -22,7 +22,7 @@
            rel="noopener noreferrer"
            class="hover:text-borrowd-indigo-600">
             <p>
-                Terms of Use
+                {% translate "Terms of Use" %}
             </p>
         </a>
         <a href="https://github.com/borrowd"
@@ -42,6 +42,6 @@
         </div>
     </div>
     <div class="mt-8 text-center text-sm text-gray-500">
-        All rights reserved © Borrow'd 2026
+        {% translate "All rights reserved © Borrow'd 2026" %}
     </div>
 </footer>

@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load heroicons %}
 
 <!-- Reusable Modal Component
@@ -97,7 +98,7 @@
     <button type="button"
             class="modal-backdrop"
             onclick="this.closest('dialog').close()">
-        close
+        {% translate "close" %}
     </button>
 </dialog>
 
