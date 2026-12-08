@@ -2,6 +2,7 @@ from typing import Any
 
 from django.db.models import Q, QuerySet
 from django.http import HttpRequest
+from django.utils.translation import gettext_lazy as _
 from django_filters import CharFilter, FilterSet, ModelMultipleChoiceFilter
 from guardian.shortcuts import get_objects_for_user
 
@@ -27,18 +28,18 @@ def _groups_queryset(request: HttpRequest | None) -> QuerySet[BorrowdGroup]:
 # django-filter is untyped (see the django_filters note in mypy.ini), so
 # subclassing it trips strict mode's "subclass of Any" check.
 class ItemFilter(FilterSet):  # type: ignore[misc]
-    search = CharFilter(label="Search", method="filter_by_search")
+    search = CharFilter(label=_("Search"), method="filter_by_search")
     categories = ModelMultipleChoiceFilter(
         field_name="categories",
         queryset=ItemCategory.objects.all(),
         method="filter_by_categories",
-        label="Categories",
+        label=_("Categories"),
     )
     groups = ModelMultipleChoiceFilter(
         field_name="shared_with_groups",
         queryset=_groups_queryset,
         method="filter_by_groups",
-        label="Groups",
+        label=_("Groups"),
     )
 
     def filter_by_search(

@@ -3,6 +3,7 @@ from typing import Any
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import FileExtensionValidator
+from django.utils.translation import gettext_lazy as _
 
 from borrowd.validators import (
     ALLOWED_IMAGE_ACCEPT,
@@ -42,14 +43,14 @@ class ItemForm(forms.ModelForm[Item]):
             "shared_with_groups",
         ]
         labels = {
-            "name": "Item name",
+            "name": _("Item name"),
         }
 
         widgets = {
             "name": forms.TextInput(
                 attrs={
                     "class": "input input-bordered w-full bg-primary-content",
-                    "placeholder": "Drill, stepladder, etc...",
+                    "placeholder": _("Drill, stepladder, etc..."),
                     "maxlength": "40",
                 }
             ),
@@ -57,7 +58,7 @@ class ItemForm(forms.ModelForm[Item]):
                 attrs={
                     "rows": 4,
                     "class": "textarea textarea-bordered w-full resize-y bg-primary-content",
-                    "placeholder": "Enter a detailed description of your item...",
+                    "placeholder": _("Enter a detailed description of your item..."),
                     "maxlength": "250",
                 }
             ),
@@ -78,7 +79,7 @@ class ItemCreateWithPhotoForm(ItemForm):
 
     image = forms.ImageField(
         required=False,
-        label="Photo (optional)",
+        label=_("Photo (optional)"),
         validators=[
             FileExtensionValidator(allowed_extensions=ALLOWED_IMAGE_EXTENSIONS)
         ],

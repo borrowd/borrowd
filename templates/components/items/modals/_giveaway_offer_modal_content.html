@@ -1,8 +1,9 @@
+{% load i18n %}
+
+{% translate "the borrower" as borrower_fallback %}
 <p>
-    You are about to permanently transfer ownership of
-    <strong>{{ item.name }}</strong> to
-    <strong>{{ item.get_current_borrower.first_name|capfirst|default:"the borrower" }}</strong>.
+    {% blocktranslate with item_name=item.name recipient_name=item.get_current_borrower.first_name|capfirst|default:borrower_fallback %}You are about to permanently transfer ownership of <strong>{{ item_name }}</strong> to <strong>{{ recipient_name }}</strong>.{% endblocktranslate %}
 </p>
 <p class="mt-2 text-sm text-error">
-    This cannot be undone.
+    {% translate "This cannot be undone." %}
 </p>

@@ -1,3 +1,5 @@
+{% load i18n %}
+
 <p>
-    Are you sure? This will permanently remove <strong>{{ view.object.name }}</strong> and all its photos.
+    {% blocktranslate with name=view.object.name %}Are you sure? This will permanently remove <strong>{{ name }}</strong> and all its photos.{% endblocktranslate %}
 </p>

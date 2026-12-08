@@ -9,7 +9,9 @@ from django.conf import settings
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 
+from borrowd_items.models import Item
 from borrowd_users.models import BorrowdUser
 
 PSEUDO_LOCALE = "xx"
@@ -79,6 +81,26 @@ class PseudoLocaleRenderingTests(TestCase):
         )
         self.assertContains(response, f'<html lang="{PSEUDO_LOCALE}">')
         self.assertContains(response, pseudo_translate("Add to Home Screen"))
+
+    def test_item_status_and_messages_are_translated(self) -> None:
+        owner = BorrowdUser.objects.create(username="owner")
+        item = Item.objects.create(
+            name="Ladder", owner=owner, created_by=owner, updated_by=owner
+        )
+        with translation.override(PSEUDO_LOCALE):
+            status_text = item.get_action_context_for(owner).status_text
+        self.assertEqual(
+            status_text,
+            pseudo_translate("This is your item and it is available for borrowing."),
+        )
+
+        self.client.force_login(owner)
+        response = self.client.post(
+            reverse("item-delete", args=[item.pk]),
+            HTTP_ACCEPT_LANGUAGE=PSEUDO_LOCALE,
+            follow=True,
+        )
+        self.assertContains(response, pseudo_translate("Item deleted."))
 
 
 class ProductionLanguageTests(TestCase):
