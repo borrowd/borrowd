@@ -54,8 +54,72 @@ msgstr ""
 msgid "Return 3 borrowed items with no disputes."
 msgstr ""
 
+#: borrowd_community_requests/forms.py borrowd_items/forms.py
+msgid "Item name"
+msgstr ""
+
+#: borrowd_community_requests/forms.py
+msgid "Description"
+msgstr ""
+
+#: borrowd_community_requests/forms.py
+msgid "Drill, stepladder, etc."
+msgstr ""
+
+#: borrowd_community_requests/forms.py
+msgid "Enter a detailed description of your requested item"
+msgstr ""
+
+#: borrowd_community_requests/forms.py
+msgid "You already have an open request for this item in that category."
+msgstr ""
+
+#: borrowd_community_requests/views.py
+#: templates/community_requests/communityrequest_form.html
+#: templates/community_requests/communityrequest_list.html
+#: templates/items/item_list.html
+msgid "Post a request"
+msgstr ""
+
+#: borrowd_community_requests/views.py
+msgid "Your request is posted. We'll let you know if someone responds."
+msgstr ""
+
+#: borrowd_community_requests/views.py borrowd_groups/views.py
+#: borrowd_messaging/views.py
+msgid "All"
+msgstr ""
+
+#: borrowd_community_requests/views.py
+#: templates/components/items/item_card.html templates/items/item_detail.html
+msgid "Yours"
+msgstr ""
+
+#: borrowd_community_requests/views.py
+#: templates/community_requests/communityrequest_list.html
+#: templates/includes/header.html templates/onboarding/step3.html
+msgid "Community requests"
+msgstr ""
+
+#: borrowd_community_requests/views.py borrowd_groups/views.py
+msgid "Your request has been cancelled."
+msgstr ""
+
+#: borrowd_community_requests/views.py
+msgid "Your request has been marked as fulfilled."
+msgstr ""
+
+#: borrowd_community_requests/views.py
+msgid "You can't hide your own request."
+msgstr ""
+
+#: borrowd_community_requests/views.py
+msgid "Request hidden."
+msgstr ""
+
 #: borrowd_groups/filters.py borrowd_items/filters.py
-#: templates/components/items/filter_form.html
+#: borrowd_messaging/filters.py templates/components/items/filter_form.html
+#: templates/messaging/chatthread_list.html
 msgid "Search"
 msgstr ""
 
@@ -89,7 +153,7 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-#: borrowd_groups/models.py
+#: borrowd_groups/models.py borrowd_messaging/conversation_summaries.py
 msgid "Active"
 msgstr ""
 
@@ -147,10 +211,6 @@ msgid "Thanks for joining %(group)s!"
 msgstr ""
 
 #: borrowd_groups/views.py
-msgid "All"
-msgstr ""
-
-#: borrowd_groups/views.py
 msgid "You manage"
 msgstr ""
 
@@ -193,10 +253,6 @@ msgid "You don't have a pending request for this group."
 msgstr ""
 
 #: borrowd_groups/views.py
-msgid "Your request has been cancelled."
-msgstr ""
-
-#: borrowd_groups/views.py
 msgid "You are not a member of this group."
 msgstr ""
 
@@ -226,10 +282,6 @@ msgstr ""
 #: borrowd_items/filters.py templates/groups/group_list.html
 #: templates/includes/header.html templates/onboarding/step1.html
 msgid "Groups"
-msgstr ""
-
-#: borrowd_items/forms.py
-msgid "Item name"
 msgstr ""
 
 #: borrowd_items/forms.py
@@ -683,7 +735,7 @@ msgstr ""
 msgid "View conversation"
 msgstr ""
 
-#: borrowd_items/views.py
+#: borrowd_items/views.py templates/messaging/_item_entry.html
 msgid "Message lender"
 msgstr ""
 
@@ -712,6 +764,135 @@ msgstr[1] ""
 
 #: borrowd_items/views.py
 msgid "Photo deleted."
+msgstr ""
+
+#: borrowd_messaging/context_processors.py
+#, python-format
+msgid "%(count)d unread conversation"
+msgid_plural "%(count)d unread conversations"
+msgstr[0] ""
+msgstr[1] ""
+
+#: borrowd_messaging/conversation_summaries.py
+msgid "Returned"
+msgstr ""
+
+#: borrowd_messaging/conversation_summaries.py
+msgid "Declined"
+msgstr ""
+
+#: borrowd_messaging/conversation_summaries.py
+msgid "Cancelled"
+msgstr ""
+
+#: borrowd_messaging/conversation_summaries.py
+msgid "Resolved"
+msgstr ""
+
+#: borrowd_messaging/conversation_summaries.py
+msgid "Ownership transferred"
+msgstr ""
+
+#: borrowd_messaging/conversation_summaries.py
+msgid "Unavailable"
+msgstr ""
+
+#: borrowd_messaging/conversation_summaries.py
+msgid "Item deleted"
+msgstr ""
+
+#: borrowd_messaging/conversation_summaries.py
+msgid "Closed"
+msgstr ""
+
+#: borrowd_messaging/conversation_summaries.py
+#: templates/messaging/chatthread_list.html
+msgid "Archived"
+msgstr ""
+
+#: borrowd_messaging/conversation_summaries.py
+msgid "Pre-request"
+msgstr ""
+
+#: borrowd_messaging/conversation_summaries.py
+msgid "Disputed"
+msgstr ""
+
+#: borrowd_messaging/filters.py
+msgid "Unread only"
+msgstr ""
+
+#: borrowd_messaging/services.py
+msgid "The selected group is not available for this conversation."
+msgstr ""
+
+#: borrowd_messaging/services.py
+msgid "Choose a group for this conversation."
+msgstr ""
+
+#: borrowd_messaging/services.py
+msgid "This item is not available."
+msgstr ""
+
+#: borrowd_messaging/services.py
+msgid "This user has turned off messages about their items."
+msgstr ""
+
+#: borrowd_messaging/services.py
+msgid "Message body cannot be empty."
+msgstr ""
+
+#: borrowd_messaging/services.py
+#, python-format
+msgid "Message body cannot exceed %(max_length)d characters."
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "This conversation is archived."
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "This conversation is already closed."
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "This conversation belongs to a request now, so it stays open."
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "Lending"
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "Borrowing"
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "No conversations match your filters."
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "No active conversations."
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "No active lending conversations."
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "No active borrowing conversations."
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "No archived conversations."
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "No archived lending conversations."
+msgstr ""
+
+#: borrowd_messaging/views.py
+msgid "No archived borrowing conversations."
 msgstr ""
 
 #: templates/403.html
@@ -774,6 +955,8 @@ msgstr ""
 #: templates/account/password_change.html
 #: templates/account/password_reset_from_key.html
 #: templates/account/request_login_code.html
+#: templates/community_requests/_community_request_card.html
+#: templates/community_requests/communityrequest_form.html
 #: templates/components/items/modals/accept_giveaway_modal.html
 #: templates/components/items/modals/approve_giveaway_request_modal.html
 #: templates/components/items/modals/cannot_return_modal.html
@@ -787,6 +970,7 @@ msgstr ""
 #: templates/groups/group_detail.html templates/groups/group_form.html
 #: templates/groups/group_invite.html templates/groups/group_list_card.html
 #: templates/items/item_form.html templates/items/itemphoto_form.html
+#: templates/messaging/_composer.html templates/messaging/_item_entry.html
 #: templates/settings/account.html
 msgid "Cancel"
 msgstr ""
@@ -1080,8 +1264,83 @@ msgstr ""
 msgid "There was an error processing your beta code."
 msgstr ""
 
+#: templates/community_requests/_cancel_request_modal_content.html
+#, python-format
+msgid ""
+"Are you sure you want to cancel your request for <strong>%(item_name)s</"
+"strong>? This can't be undone."
+msgstr ""
+
+#: templates/community_requests/_community_request_card.html
+msgid "No description Available"
+msgstr ""
+
+#: templates/community_requests/_community_request_card.html
+#, python-format
+msgid "%(counter)s person has responded"
+msgid_plural "%(counter)s people have responded"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/community_requests/_community_request_card.html
+msgid "View & request to borrow"
+msgstr ""
+
+#: templates/community_requests/_community_request_card.html
+msgid "Dismiss request"
+msgstr ""
+
+#: templates/community_requests/_community_request_card.html
+msgid "I have the item"
+msgstr ""
+
+#: templates/community_requests/_community_request_card.html
+msgid "Mark as fulfilled"
+msgstr ""
+
+#: templates/community_requests/_community_request_card.html
+msgid "No, keep it open"
+msgstr ""
+
+#: templates/community_requests/_community_request_card.html
+msgid "Yes, mark as fulfilled"
+msgstr ""
+
+#: templates/community_requests/_community_request_card.html
+#: templates/components/items/action_buttons_with_status.html
+msgid "Cancel request"
+msgstr ""
+
+#: templates/community_requests/_community_request_card.html
+msgid "No, keep it"
+msgstr ""
+
+#: templates/community_requests/_community_request_card.html
+msgid "Yes, cancel request"
+msgstr ""
+
+#: templates/community_requests/_mark_fulfilled_modal_content.html
+#, python-format
+msgid ""
+"Are you sure you want to mark your request for <strong>%(item_name)s</"
+"strong> as fulfilled? This can't be undone."
+msgstr ""
+
+#: templates/community_requests/communityrequest_form.html
 #: templates/components/form/category_picker.html
 msgid "Select a category"
+msgstr ""
+
+#: templates/community_requests/communityrequest_form.html
+msgid "Select category"
+msgstr ""
+
+#: templates/community_requests/communityrequest_list.html
+msgid "A picture of a watering can with flowers"
+msgstr ""
+
+#: templates/community_requests/communityrequest_list.html
+msgid "There are no community requests right now."
 msgstr ""
 
 #: templates/components/form/category_picker.html
@@ -1115,6 +1374,7 @@ msgid "No members in this group yet."
 msgstr ""
 
 #: templates/components/items/action_buttons_with_status.html
+#: templates/messaging/_item_preview.html
 msgid "Request item"
 msgstr ""
 
@@ -1157,6 +1417,7 @@ msgid "Decline"
 msgstr ""
 
 #: templates/components/items/action_buttons_with_status.html
+#: templates/messaging/_item_preview.html
 msgid "Request gift"
 msgstr ""
 
@@ -1176,10 +1437,6 @@ msgstr ""
 
 #: templates/components/items/action_buttons_with_status.html
 msgid "Resolve dispute"
-msgstr ""
-
-#: templates/components/items/action_buttons_with_status.html
-msgid "Cancel request"
 msgstr ""
 
 #: templates/components/items/action_buttons_with_status.html
@@ -1228,15 +1485,13 @@ msgstr ""
 
 #: templates/components/items/item_card.html
 #: templates/components/items/search_card.html
+#: templates/messaging/_item_preview.html
+#: templates/messaging/_thread_summary_card.html
 msgid "Item image"
 msgstr ""
 
 #: templates/components/items/item_card.html
 msgid "Owner left Borrow'd"
-msgstr ""
-
-#: templates/components/items/item_card.html templates/items/item_detail.html
-msgid "Yours"
 msgstr ""
 
 #: templates/components/items/item_card_header.html
@@ -1502,6 +1757,7 @@ msgid "Choose the group for this request"
 msgstr ""
 
 #: templates/components/items/modals/_request_conversation_group_field.html
+#: templates/messaging/_item_entry.html
 msgid "Choose a group"
 msgstr ""
 
@@ -2014,15 +2270,11 @@ msgstr ""
 msgid "Item search"
 msgstr ""
 
-#: templates/includes/header.html templates/onboarding/step3.html
-msgid "Community requests"
-msgstr ""
-
 #: templates/includes/header.html
 msgid "My inventory"
 msgstr ""
 
-#: templates/includes/header.html
+#: templates/includes/header.html templates/messaging/chatthread_list.html
 msgid "Messages"
 msgstr ""
 
@@ -2102,6 +2354,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: templates/items/item_detail.html
+#: templates/messaging/item_conversation_history.html
 msgid "Conversations"
 msgstr ""
 
@@ -2110,6 +2363,7 @@ msgid "View all conversations"
 msgstr ""
 
 #: templates/items/item_detail.html
+#: templates/messaging/item_conversation_history.html
 msgid "No conversations yet."
 msgstr ""
 
@@ -2184,10 +2438,6 @@ msgid ""
 msgstr ""
 
 #: templates/items/item_list.html
-msgid "Post a request"
-msgstr ""
-
-#: templates/items/item_list.html
 #, python-format
 msgid "We couldn't find any %(search_term)s."
 msgstr ""
@@ -2244,6 +2494,96 @@ msgstr ""
 
 #: templates/layouts/settings.html
 msgid "Account"
+msgstr ""
+
+#: templates/messaging/_composer.html
+msgid "Message"
+msgstr ""
+
+#: templates/messaging/_composer.html
+msgid "Write a message"
+msgstr ""
+
+#: templates/messaging/_composer.html
+msgid "Send"
+msgstr ""
+
+#: templates/messaging/_composer.html
+msgid "Close conversation"
+msgstr ""
+
+#: templates/messaging/_composer.html
+msgid "Close conversation?"
+msgstr ""
+
+#: templates/messaging/_composer.html
+msgid ""
+"Closing is permanent. Neither person can send more messages, but both can "
+"still read the conversation."
+msgstr ""
+
+#: templates/messaging/_composer_archived.html
+#, python-format
+msgid "This conversation is archived (%(reason)s). You can still read it."
+msgstr ""
+
+#: templates/messaging/_composer_archived.html
+msgid "This conversation is archived. You can still read it."
+msgstr ""
+
+#: templates/messaging/_item_entry.html
+msgid "Start conversation"
+msgstr ""
+
+#: templates/messaging/_item_entry.html
+msgid "Which group should this conversation be filed under?"
+msgstr ""
+
+#: templates/messaging/_item_preview.html
+#: templates/messaging/_thread_summary_card.html
+msgid "Item unavailable"
+msgstr ""
+
+#: templates/messaging/_thread_summary_card.html
+msgid "Unread."
+msgstr ""
+
+#. Translators: End of a date range that is still ongoing, e.g. "Mar 3, 2026 – Present".
+#: templates/messaging/_thread_summary_card.html
+msgid "Present"
+msgstr ""
+
+#: templates/messaging/_thread_summary_card.html
+msgid "No messages yet."
+msgstr ""
+
+#: templates/messaging/chatthread_detail.html
+msgid "Conversation"
+msgstr ""
+
+#: templates/messaging/chatthread_detail.html
+#, python-format
+msgid "Conversation with %(name)s"
+msgstr ""
+
+#: templates/messaging/chatthread_list.html
+msgid "Search by item or person"
+msgstr ""
+
+#: templates/messaging/chatthread_list.html
+msgid "Unread"
+msgstr ""
+
+#: templates/messaging/chatthread_list.html
+msgid "Clear filters"
+msgstr ""
+
+#: templates/messaging/chatthread_list.html
+msgid "You have no conversations yet."
+msgstr ""
+
+#: templates/messaging/item_conversation_history.html
+msgid "Item conversations"
 msgstr ""
 
 #: templates/notifications/_notification_card.html

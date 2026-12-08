@@ -6,20 +6,23 @@ Item 404s, and a participant who left the Item's group keeps the conversation bu
 loses the Item. A removed Item still shows its name and photo, muted.
 {% endcomment %}
 
-{% load static %}
+{% load static i18n %}
+
+{% translate "Item image" as item_image_alt %}
+{% translate "Item unavailable" as item_unavailable %}
 
 <div class="flex flex-wrap items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-2">
     {% static 'items/categories/logo-tools.png' as fallback_image %}
     {% if item_url %}
         <a href="{{ item_url }}" class="block shrink-0">
             <img src="{{ item_thumbnail_url|default:fallback_image }}"
-                 alt="{{ item_name|default:'Item image' }}"
+                 alt="{{ item_name|default:item_image_alt }}"
                  loading="lazy"
                  class="h-12 w-12 rounded-lg object-cover {% if item_removed %}opacity-60 grayscale{% endif %}" />
         </a>
     {% else %}
         <img src="{{ item_thumbnail_url|default:fallback_image }}"
-             alt="{{ item_name|default:'Item image' }}"
+             alt="{{ item_name|default:item_image_alt }}"
              loading="lazy"
              class="h-12 w-12 shrink-0 rounded-lg object-cover {% if item_removed %}opacity-60 grayscale{% endif %}" />
     {% endif %}
@@ -28,7 +31,7 @@ loses the Item. A removed Item still shows its name and photo, muted.
         <a href="{{ item_url }}"
            class="min-w-0 grow truncate font-medium hover:underline">{{ item_name }}</a>
     {% else %}
-        <span class="min-w-0 grow truncate font-medium {% if item_removed %}text-base-content/60{% endif %}">{% firstof item_name "Item unavailable" %}</span>
+        <span class="min-w-0 grow truncate font-medium {% if item_removed %}text-base-content/60{% endif %}">{% firstof item_name item_unavailable %}</span>
     {% endif %}
 
     {% include "messaging/_conversation_status.html" %}
@@ -48,7 +51,7 @@ loses the Item. A removed Item still shows its name and photo, muted.
                         type="button"
                         class="btn btn-soft btn-primary"
                         onclick="showModal('request-item-from-chat-modal')">
-                    Request item
+                    {% translate "Request item" %}
                 </button>
                 {% include "components/items/modals/request_item_modal.html" with item=chat_thread.item modal_id="request-item-from-chat-modal" %}
 
@@ -57,7 +60,7 @@ loses the Item. A removed Item still shows its name and photo, muted.
                         type="button"
                         class="btn btn-soft btn-primary"
                         onclick="showModal('request-giveaway-from-chat-modal')">
-                    Request gift
+                    {% translate "Request gift" %}
                 </button>
                 {% include "components/items/modals/request_giveaway_modal.html" with item=chat_thread.item modal_id="request-giveaway-from-chat-modal" %}
 

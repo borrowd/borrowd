@@ -1,9 +1,9 @@
 {% extends "items/layout.html" %}
 
-{% load heroicons %}
+{% load heroicons i18n %}
 
 {% block head_title %}
-    Item conversations
+    {% translate "Item conversations" %}
 {% endblock %}
 
 {% block items_content %}
@@ -14,7 +14,7 @@
                 {% heroicon_outline "arrow-left" class="size-6" stroke_width=1.5 %}
             </c-button-nav>
             <c-h1 class="w-full text-center text-[24px] font-normal">
-                Conversations
+                {% translate "Conversations" %}
             </c-h1>
         </div>
 
@@ -34,7 +34,7 @@
 
         {% else %}
             <p class="py-12 text-center text-sm text-base-content/70">
-                No conversations yet.
+                {% translate "No conversations yet." %}
             </p>
         {% endif %}
     </div>

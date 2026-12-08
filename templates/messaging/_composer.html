@@ -2,6 +2,8 @@
 The fixed `chat-composer` id lets an archived poll response replace this block.
 See messaging/_poll.html and messaging/_composer_archived.html. #}
 
+{% load i18n %}
+
 <div id="chat-composer" class="mt-4">
     {# Send the last rendered message id as `after` like ?after=123.
     ChatThreadSendView returns every message after that id through the newly stored message.
@@ -23,15 +25,15 @@ See messaging/_poll.html and messaging/_composer_archived.html. #}
         {% csrf_token %}
         <c-form.textarea name="body"
                          id="chat-composer-body"
-                         label="Message"
+                         label="{% translate 'Message' %}"
                          hide_label="true"
                          rows="2"
                          max_length="{{ message_body_max_length }}"
                          required="true"
-                         placeholder="Write a message">
+                         placeholder="{% translate 'Write a message' %}">
             <c-slot name="send_action">
                 <button type="submit" class="btn btn-primary">
-                    Send
+                    {% translate "Send" %}
                 </button>
             </c-slot>
             {#  Either party may close a pre-request chat manually. Takes the
@@ -43,7 +45,7 @@ See messaging/_poll.html and messaging/_composer_archived.html. #}
                         <button type="button"
                                 class="btn btn-ghost"
                                 onclick="showModal('close-conversation-modal')">
-                            Close conversation
+                            {% translate "Close conversation" %}
                         </button>
                     </div>
                 </c-slot>
@@ -67,13 +69,13 @@ See messaging/_poll.html and messaging/_composer_archived.html. #}
         </form>
 
         <c-modal modal_id="close-conversation-modal"
-                 modal_title="Close conversation?"
-                 cancel_button_text="Cancel"
-                 confirm_button_text="Close conversation"
+                 modal_title="{% translate 'Close conversation?' %}"
+                 cancel_button_text="{% translate 'Cancel' %}"
+                 confirm_button_text="{% translate 'Close conversation' %}"
                  confirm_submit_form_id="close-conversation-form"
                  confirm_button_class="btn btn-error btn-soft font-semibold">
             <p>
-                Closing is permanent. Neither person can send more messages, but both can still read the conversation.
+                {% translate "Closing is permanent. Neither person can send more messages, but both can still read the conversation." %}
             </p>
         </c-modal>
     {% endif %}
