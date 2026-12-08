@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 01:49+0000\n"
+"POT-Creation-Date: 2026-12-08 00:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,6 +19,38 @@ msgstr ""
 
 #: borrowd/config/base.py
 msgid "English"
+msgstr ""
+
+#: borrowd_badges/models.py
+msgid "Sharing is Caring"
+msgstr ""
+
+#: borrowd_badges/models.py
+msgid "Social Butterfly"
+msgstr ""
+
+#: borrowd_badges/models.py
+msgid "Local Activist"
+msgstr ""
+
+#: borrowd_badges/models.py
+msgid "Confidant"
+msgstr ""
+
+#: borrowd_badges/models.py
+msgid "Add 5 items to your inventory."
+msgstr ""
+
+#: borrowd_badges/models.py
+msgid "Start a group that grows to 5 members."
+msgstr ""
+
+#: borrowd_badges/models.py
+msgid "Start 2 groups."
+msgstr ""
+
+#: borrowd_badges/models.py
+msgid "Return 3 borrowed items with no disputes."
 msgstr ""
 
 #: templates/403.html
@@ -375,6 +407,11 @@ msgstr ""
 msgid "Select a category"
 msgstr ""
 
+#: templates/components/form/category_picker.html
+#, python-brace-format
+msgid "+ {count} more"
+msgstr ""
+
 #: templates/components/form/field.html
 msgid "Hide password"
 msgstr ""
@@ -393,6 +430,16 @@ msgstr ""
 
 #: templates/components/modal.html
 msgid "close"
+msgstr ""
+
+#: templates/components/users/badge.html
+#, python-format
+msgid "%(name)s: unlocked"
+msgstr ""
+
+#: templates/components/users/badge.html
+#, python-format
+msgid "%(name)s: locked"
 msgstr ""
 
 #: templates/groups/group_poster.html
@@ -804,6 +851,10 @@ msgid "Update profile"
 msgstr ""
 
 #: templates/users/profile.html
+msgid "My badges"
+msgstr ""
+
+#: templates/users/profile.html
 msgid "Stats"
 msgstr ""
 
@@ -822,6 +873,10 @@ msgstr ""
 
 #: templates/users/profile.html
 msgid "Yes, delete"
+msgstr ""
+
+#: templates/users/public-profile.html
+msgid "Badges"
 msgstr ""
 
 #: templates/users/public-profile.html

@@ -53,22 +53,28 @@ class Command(BaseCommand):
         paths = catalogue_paths()
         before = {path: path.read_text(encoding="utf-8") for path in paths}
 
-        call_command(
-            "makemessages",
-            locale=["en"],
-            keep_pot=True,
-            add_location="file",
-            ignore_patterns=IGNORE_PATTERNS,
-            verbosity=0,
-        )
-
-        changed = []
-        for path in paths:
-            after = path.read_text(encoding="utf-8")
-            if without_creation_date(after) != without_creation_date(before[path]):
-                changed.append(path)
-            if check or path not in changed:
-                path.write_text(before[path], encoding="utf-8")
+        changed: list[Path] = []
+        try:
+            call_command(
+                "makemessages",
+                locale=["en"],
+                keep_pot=True,
+                add_location="file",
+                ignore_patterns=IGNORE_PATTERNS,
+                verbosity=0,
+            )
+            changed = [
+                path
+                for path in paths
+                if without_creation_date(path.read_text(encoding="utf-8"))
+                != without_creation_date(before[path])
+            ]
+        finally:
+            # Also runs if makemessages fails, so a failed run never leaves
+            # the catalogues half rewritten.
+            for path in paths:
+                if check or path not in changed:
+                    path.write_text(before[path], encoding="utf-8")
 
         names = ", ".join(str(path.relative_to(settings.BASE_DIR)) for path in changed)
         if check and changed:
