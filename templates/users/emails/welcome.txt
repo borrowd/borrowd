@@ -1,0 +1,26 @@
+{% autoescape off %}Hi {{ first_name|default:"there" }},
+
+Welcome to Borrow’d. You just joined a lot of people who believe we don’t need to own everything to have everything we need.
+
+Here’s how it works:
+
+1. Find your people. Borrow’d groups are made up of people you know or live near: neighbors, friends, coworkers, your building, your club. You only share with people in your groups.
+
+2. Add a few things you’re happy to lend. A ladder, a tent, a stand mixer, a drill. Start with three.
+
+3. Borrow what you need. See what your group has shared, send a request, and set up a handoff in messages.
+
+{% if group %}You’re already in {{ group.name }}, so step one is done. The best thing you can do now is add a few things of your own. Every item you add makes the group that much more useful.{% else %}Not in a group yet? Start one and invite a few people you trust. Small groups of people who know each other are where sharing works best.{% endif %}
+
+Every borrow means one less thing bought, made and shipped. It also means knowing the people around you a little better.
+
+A bit about us: Borrow’d is a nonprofit. No fees, no ads, no data harvesting, and our code is open source.
+
+This email comes from me, and I read every reply. If anything is confusing, or you have an idea, just hit reply.
+
+Ike
+Founder and Executive Director, Borrow’d
+
+{{ cta_label }}:
+{{ cta_url }}
+{% endautoescape %}

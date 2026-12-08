@@ -132,3 +132,7 @@ crons:
     spec: '*/15 * * * *'
     commands:
       start: 'uv run manage.py send_summary_digests'
+  send-welcome-emails:
+    spec: '0 * * * *'
+    commands:
+      start: 'uv run manage.py send_welcome_emails'
