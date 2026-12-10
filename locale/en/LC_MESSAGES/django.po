@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 00:33+0000\n"
+"POT-Creation-Date: 2026-12-10 03:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1166,6 +1166,7 @@ msgstr ""
 
 #: templates/account/password_reset_from_key.html
 #: templates/onboarding/step2.html templates/onboarding/step3.html
+#: templates/onboarding/step4.html
 msgid "Back"
 msgstr ""
 
@@ -1614,6 +1615,7 @@ msgid ""
 msgstr ""
 
 #: templates/components/items/item_grid.html templates/items/item_list.html
+#: templates/onboarding/step4.html
 msgid "Add an item"
 msgstr ""
 
@@ -2142,7 +2144,7 @@ msgstr ""
 msgid "Needs a moderator"
 msgstr ""
 
-#: templates/groups/group_list_card.html
+#: templates/groups/group_list_card.html templates/onboarding/step4.html
 msgid "Create a group"
 msgstr ""
 
@@ -2733,6 +2735,20 @@ msgstr ""
 
 #: templates/onboarding/step3.html
 msgid "Get started"
+msgstr ""
+
+#: templates/onboarding/step4.html
+msgid "Ready to start sharing?"
+msgstr ""
+
+#: templates/onboarding/step4.html
+msgid ""
+"Pick a first step: add something you're happy to lend, or create a group and "
+"invite the people you want to share with."
+msgstr ""
+
+#: templates/onboarding/step4.html
+msgid "Skip for now"
 msgstr ""
 
 #: templates/settings/account.html

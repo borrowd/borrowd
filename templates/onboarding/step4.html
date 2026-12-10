@@ -1,0 +1,41 @@
+{% extends "layouts/default.html" %}
+
+{% load static i18n %}
+
+{% block content %}
+    <section class="flex flex-col items-center justify-center min-h-[344px] gap-6 md:gap-8 px-[40px] py-[12px]">
+        <!-- Progress bar -->
+        <progress class="progress progress-primary w-[224px] md:w-[340px] h-2.5 md:h-[16px]"
+                  value="100"
+                  max="100"></progress>
+
+        <a href="{% url 'onboarding_step3' %}"
+           class="self-start text-sm text-primary font-medium hover:underline flex items-center gap-1">
+            &larr; {% translate "Back" %}
+        </a>
+
+        <h2 class="text-center text-[24px] font-normal tracking-tight leading-[120%] font-roboto-slab">
+            {% translate "Ready to start sharing?" %}
+        </h2>
+
+        <p class="font-roboto text-[16px] font-normal leading-[140%] max-w-[42ch]">
+            {% translate "Pick a first step: add something you're happy to lend, or create a group and invite the people you want to share with." %}
+        </p>
+
+        <div class="flex flex-col md:flex-row items-center gap-4 mt-4">
+            <a href="{% url 'item-create' %}"
+               class="bg-primary text-white py-2 px-6 md:px-10 rounded-lg font-medium shadow-md hover:shadow-lg hover:bg-[#25448A] active:scale-[0.98] transition">
+                {% translate "Add an item" %}
+            </a>
+            <a href="{% url 'borrowd_groups:group-create' %}"
+               class="bg-primary text-white py-2 px-6 md:px-10 rounded-lg font-medium shadow-md hover:shadow-lg hover:bg-[#25448A] active:scale-[0.98] transition">
+                {% translate "Create a group" %}
+            </a>
+        </div>
+
+        <a href="{% url 'onboarding_complete' %}"
+           class="text-sm text-primary font-medium hover:underline">
+            {% translate "Skip for now" %}
+        </a>
+    </section>
+{% endblock %}

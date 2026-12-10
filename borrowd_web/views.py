@@ -2,12 +2,14 @@ import json
 from copy import deepcopy
 from functools import lru_cache
 from typing import Any
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
+from django.urls import Resolver404, resolve
 from django.utils.cache import patch_cache_control
 
 from borrowd_web.pwa import (
@@ -154,6 +156,25 @@ def onboarding_step2(request: HttpRequest) -> HttpResponse:
 @login_required
 def onboarding_step3(request: HttpRequest) -> HttpResponse:
     return render(request, "onboarding/step3.html")
+
+
+def _is_group_join_redirect(next_url: str | None) -> bool:
+    """Whether ``next_url`` is a group invite (link or QR code) join page."""
+    if not next_url:
+        return False
+    try:
+        match = resolve(urlsplit(next_url).path)
+    except Resolver404:
+        return False
+    return match.view_name == "borrowd_groups:group-join"
+
+
+@login_required
+def onboarding_step4(request: HttpRequest) -> HttpResponse:
+    # Invited users carry on to the group's join page, as they always have.
+    if _is_group_join_redirect(request.session.get("post_onboarding_redirect")):
+        return redirect("onboarding_complete")
+    return render(request, "onboarding/step4.html")
 
 
 # View to handle "complete onboarding"
