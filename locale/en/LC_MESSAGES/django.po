@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 00:33+0000\n"
+"POT-Creation-Date: 2026-12-10 03:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2699,36 +2699,17 @@ msgid ""
 "- friends, neighbors, family, coworkers, sports teams."
 msgstr ""
 
-#: templates/onboarding/step1.html
-msgid ""
-"If you don't already have a group invitation, you should create your own "
-"group and invite the people you want to start sharing with."
-msgstr ""
-
 #: templates/onboarding/step2.html
 msgid ""
 "When you add items to Borrow'd, you decide which groups you want to share "
-"them with. Your groups are also sharing with you - together, you have a "
-"shared inventory of things!"
-msgstr ""
-
-#: templates/onboarding/step2.html
-msgid ""
-"To borrow an item, request it from the item search page. Use the messaging "
-"feature to ask questions, establish timelines, and organize item pick up."
+"them with. Together, you have a shared inventory of things!"
 msgstr ""
 
 #: templates/onboarding/step3.html
 msgid ""
 "If you can't find the item you need to borrow, you can make a community "
-"request! This alerts the members of your groups that you're looking for "
+"request! This alerts members of your groups that you're looking for "
 "something they may have."
-msgstr ""
-
-#: templates/onboarding/step3.html
-msgid ""
-"Visit the Community requests page to see if you have items the people in "
-"your communities need."
 msgstr ""
 
 #: templates/onboarding/step3.html
