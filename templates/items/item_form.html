@@ -232,7 +232,7 @@
                                 <div class="border border-dashed border-base-content/30 rounded flex flex-col items-center pb-2 overflow-hidden w-full max-w-[96px] relative">
                                     <div class="relative w-full aspect-square overflow-hidden rounded-t">
                                         <img :src="preview"
-                                             alt="{% translate "Pending upload" %}"
+                                             alt="{{ _("Pending upload")|force_escape }}"
                                              class="w-full h-full object-cover" />
                                         <span x-show="isSubmitting"
                                               x-cloak

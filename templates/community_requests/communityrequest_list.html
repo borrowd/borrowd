@@ -29,7 +29,7 @@
 
                 <div class="flex flex-col items-center justify-center py-12 px-4">
                     <img src="{% static 'community_requests/group_without_line.png' %}"
-                         alt="{% translate 'A picture of a watering can with flowers' %}"
+                         alt="{{ _('A picture of a watering can with flowers')|force_escape }}"
                          class="w-64 h-40 mb-6">
 
                     <p class="text-gray-800 text-xl text-center font-semibold mb-6">

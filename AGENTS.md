@@ -244,6 +244,15 @@ Don't:
 - `:label="_('Item name')"` — renders, but is never extracted for translators.
 - `<c-slot name="label">{% translate ... %}</c-slot>` to fill a `c-vars` prop — renders empty.
 
+### Translating plain HTML attributes
+`{% translate %}` doesn't escape its output, so a `"` in a translation closes the attribute and breaks the markup. For plain HTML attributes (`alt`, `aria-label`, `placeholder`, `value`) use the escaped form, which `makemessages` still extracts:
+
+```django
+<img alt="{{ _("Borrow'd's logo")|force_escape }}" />
+```
+
+Cotton component attributes keep the `{% translate %}` form above.
+
 ### Updating the translation catalogue
 After adding, changing or removing text marked for translation, run `uv run manage.py updatemessages` and commit the changed `locale/django.pot` and `locale/en/LC_MESSAGES/django.po`. CI fails when they're out of date.
 

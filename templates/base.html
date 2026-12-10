@@ -68,7 +68,7 @@
         <section id="install-prompt"
                  class="alert alert-info rounded-none shadow-sm"
                  role="region"
-                 aria-label="{% translate "Install Borrow'd" %}"
+                 aria-label="{{ _("Install Borrow'd")|force_escape }}"
                  data-install-prompt
                  hidden>
             <div class="container mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -83,7 +83,7 @@
                     </button>
                     <button type="button"
                             class="btn btn-ghost btn-sm"
-                            aria-label="{% translate "Dismiss install prompt" %}"
+                            aria-label="{{ _("Dismiss install prompt")|force_escape }}"
                             data-install-prompt-dismiss>
                         {% translate "Dismiss" %}
                     </button>

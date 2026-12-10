@@ -30,7 +30,7 @@
                         <div class="avatar relative">
                             <div class="w-16 rounded-full ring-2 ring-base-100">
                                 <img src="{% if profile.image %}{{ profile.image.url }}{% else %}https://ui-avatars.com/api/?name={{ profile.full_name|urlencode }}&background=random{% endif %}"
-                                     alt="{% trans 'Profile photo' %}"
+                                     alt="{{ _('Profile photo')|force_escape }}"
                                      id="avatar-preview"
                                      onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
                                 <span style="display: none"

@@ -40,7 +40,7 @@ own legend adds space above it that the other sides don't have. #}
 
     <form method="post"
           class="flex flex-col gap-4"
-          aria-label="{% trans 'Log in' %}">
+          aria-label="{{ _('Log in')|force_escape }}">
         {% csrf_token %}
         {{ redirect_field }}
         {% for field in form.hidden_fields %}

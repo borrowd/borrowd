@@ -232,7 +232,7 @@ For variant='card', also accepts:
                     <button type="button"
                             @click="open = !open"
                             :aria-expanded="open"
-                            aria-label="{% translate 'More actions' %}"
+                            aria-label="{{ _('More actions')|force_escape }}"
                             class="btn btn-ghost btn-sm md:btn-md btn-square">
                         {% heroicon_mini "ellipsis-vertical" class="size-5" %}
                     </button>

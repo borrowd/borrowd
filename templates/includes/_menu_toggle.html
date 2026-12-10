@@ -8,7 +8,7 @@
 <label id="nav-menu-toggle"
        for="main-drawer"
        class="btn btn-ghost btn-circle relative"
-       aria-label="{% if unread_conversation_count or community_request_count or group_action_count %}{% trans 'Menu, unread items' %}{% else %}{% trans 'Menu' %}{% endif %}"
+       aria-label="{% if unread_conversation_count or community_request_count or group_action_count %}{{ _('Menu, unread items')|force_escape }}{% else %}{{ _('Menu')|force_escape }}{% endif %}"
        {% if swap_out_of_band %}hx-swap-oob="true"{% endif %}>
     {% heroicon_outline "bars-3-bottom-left" class="h-5 w-5" stroke_width=2 %}
     {% if unread_conversation_count or community_request_count or group_action_count %}

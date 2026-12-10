@@ -31,10 +31,10 @@
                            id="{{ conversation_filter.form.search.id_for_label }}"
                            class="grow"
                            value="{{ conversation_filter.form.search.value|default:'' }}"
-                           placeholder="{% translate 'Search by item or person' %}">
+                           placeholder="{{ _('Search by item or person')|force_escape }}">
                 </label>
                 <input type="submit"
-                       value="{% translate 'Search' %}"
+                       value="{{ _('Search')|force_escape }}"
                        class="btn btn-primary">
             </form>
 

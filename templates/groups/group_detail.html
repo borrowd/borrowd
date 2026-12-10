@@ -38,7 +38,7 @@
                 <div class="mb-4">
                     <!-- this to counteract automatic c-box padding -->
                     <img src="{{ object.banner.url }}"
-                         alt="{% translate 'Group banner image' %}"
+                         alt="{{ _('Group banner image')|force_escape }}"
                          class="w-full h-[120px] object-cover rounded-md md:h-[200px]" />
                 </div>
             {% endif %}

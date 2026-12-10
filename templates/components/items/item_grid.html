@@ -13,7 +13,7 @@
 
                 {% if user_has_items and not user_has_groups %}
                     <img src="{% static 'items/no_groups.PNG' %}"
-                         alt="{% translate "No groups yet" %}"
+                         alt="{{ _("No groups yet")|force_escape }}"
                          class="max-w-40 h-auto" />
                     <p class="text-base text-base-content text-center leading-normal">
                         {% translate "No items to borrow yet. Create a group and invite people you trust to start borrowing and lending." %}
@@ -24,14 +24,14 @@
                     </c-button-nav>
                 {% elif user_has_items %}
                     <img src="{% static 'items/no-items-in-groups.png' %}"
-                         alt="{% translate "No group items yet" %}"
+                         alt="{{ _("No group items yet")|force_escape }}"
                          class="max-w-40 h-auto" />
                     <p class="text-base text-base-content text-center leading-normal">
                         {% translate "To grow your shared inventory, show your friends how easy it is to add items on Borrow'd!" %}
                     </p>
                 {% else %}
                     <img src="{% static 'items/no-items-img.png' %}"
-                         alt="{% translate "Add an item" %}"
+                         alt="{{ _("Add an item")|force_escape }}"
                          class="max-w-40 h-auto" />
                     <p class="text-base text-base-content text-center leading-normal">
                         {% translate "Add an item to start sharing!" %}

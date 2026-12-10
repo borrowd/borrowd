@@ -30,7 +30,7 @@ See messaging/_poll.html and messaging/_composer_archived.html. #}
                          rows="2"
                          max_length="{{ message_body_max_length }}"
                          required="true"
-                         placeholder="{% translate 'Write a message' %}">
+                         placeholder="{{ _('Write a message')|force_escape }}">
             <c-slot name="send_action">
                 <button type="submit" class="btn btn-primary">
                     {% translate "Send" %}

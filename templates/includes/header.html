@@ -19,7 +19,7 @@
                 {% endif %}
                 <img class="w-30"
                      src="{% static 'borrowd-logo.svg' %}"
-                     alt="{% translate "Borrow'd's logo, complete with friendly bumble bee" %}" />
+                     alt="{{ _("Borrow'd's logo, complete with friendly bumble bee")|force_escape }}" />
             </a>
         </div>
         <div class="navbar-end">
@@ -38,7 +38,7 @@
             </div>
             <div class="drawer-side z-40">
                 <label for="main-drawer"
-                       aria-label="{% translate "close sidebar" %}"
+                       aria-label="{{ _("close sidebar")|force_escape }}"
                        class="drawer-overlay">
                 </label>
                 <ul class="menu bg-white min-h-full w-80 pt-20 px-4 pb-4 shadow-xl">

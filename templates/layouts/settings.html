@@ -8,7 +8,7 @@
             <h1 class="text-xl font-semibold">
                 {% trans "Settings" %}
             </h1>
-            <nav class="overflow-x-auto" aria-label="{% trans 'Settings sections' %}">
+            <nav class="overflow-x-auto" aria-label="{{ _('Settings sections')|force_escape }}">
                 <div class="join">
                     {% include "settings/_tab.html" with url_name="settings-security" label=_("Security") %}
                     {% include "settings/_tab.html" with url_name="notification-preferences" label=_("Notifications") %}

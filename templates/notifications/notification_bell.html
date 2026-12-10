@@ -8,7 +8,7 @@
     <div tabindex="0"
          role="button"
          class="btn btn-circle btn-notification-bell relative md:mr-6"
-         aria-label="{% trans 'Notifications' %}"
+         aria-label="{{ _('Notifications')|force_escape }}"
          hx-get="{% url 'notification-popup' %}"
          hx-trigger="focus"
          hx-target="#notification-popup-content"

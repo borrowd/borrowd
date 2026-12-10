@@ -48,10 +48,10 @@
                    id="{{ filter.form.search.id_for_label }}"
                    class="grow"
                    value="{{ filter.form.search.value|default:'' }}"
-                   placeholder="{% translate "Search for an item" %}">
+                   placeholder="{{ _("Search for an item")|force_escape }}">
         </label>
         <input type="submit"
-               value="{% translate "Search" %}"
+               value="{{ _("Search")|force_escape }}"
                class="btn btn-primary">
     </div>
 

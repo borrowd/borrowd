@@ -6,7 +6,7 @@
         <!-- Borrowd logo -->
         <img class="w-36"
              src="{% static 'borrowd-logo.svg' %}"
-             alt="{% translate "Borrow'd's logo, complete with friendly bumble bee" %}" />
+             alt="{{ _("Borrow'd's logo, complete with friendly bumble bee")|force_escape }}" />
         <!-- Privacy Policy -->
         <a href="https://borrowd.org/privacy-policy/"
            target="_blank"

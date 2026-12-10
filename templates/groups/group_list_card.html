@@ -88,7 +88,7 @@
             {% load static %}
 
             <img src="{% static 'groups/Groups_2.PNG' %}"
-                 alt="{% translate 'Create a group' %}"
+                 alt="{{ _('Create a group')|force_escape }}"
                  class="w-72 h-auto" />
             <p class="text-base text-base-content text-center leading-normal">
                 {% translate "Add a group to start sharing and borrowing items" %}

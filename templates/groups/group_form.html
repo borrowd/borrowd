@@ -102,7 +102,7 @@ check if we are creating or editing. {% endcomment %}
                                              x-show="showExisting">
                                             <div class="w-full aspect-square overflow-hidden rounded-t">
                                                 <img src="{{ view.object.banner.url }}"
-                                                     alt="{% translate 'Current picture' %}"
+                                                     alt="{{ _('Current picture')|force_escape }}"
                                                      class="w-full h-full object-cover" />
                                             </div>
                                             <button type="button"
@@ -119,7 +119,7 @@ check if we are creating or editing. {% endcomment %}
                                         <div class="border border-dashed border-base-content/30 rounded flex flex-col items-center pb-2 overflow-hidden w-full max-w-[96px] relative">
                                             <div class="w-full aspect-square overflow-hidden rounded-t">
                                                 <img :src="pendingPreview"
-                                                     alt="{% translate 'Pending upload' %}"
+                                                     alt="{{ _('Pending upload')|force_escape }}"
                                                      class="w-full h-full object-cover" />
                                             </div>
                                             <span class="absolute top-1 right-1 bg-base-content/70 text-base-100 text-[9px] font-semibold px-1 py-px rounded leading-none">{% translate "New" %}</span>
