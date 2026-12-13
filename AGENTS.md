@@ -14,7 +14,7 @@ Follow [docs/AI_POLICY.md](docs/AI_POLICY.md). In particular:
 
 ## Project Overview
 
-Borrow'd is a Django 5.2 web application (Python 3.13+) for peer-to-peer item lending within groups. Users can share items with group members based on group sharing configuration.
+Borrow'd is a Django 6.1 web application (Python 3.13+) for peer-to-peer item lending within groups. Users can share items with group members based on group sharing configuration.
 
 For full setup walkthrough and deployment notes, see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
@@ -94,7 +94,7 @@ Repo-local `PostToolUse` hooks (configured in `.claude/settings.json`, scripts i
 - `borrowd_groups/` — `BorrowdGroup`, `Membership` (with group sharing + lifecycle status)
 - `borrowd_items/` — `Item`, `ItemCategory`, `ItemPhoto`, `Transaction`, `AvailabilitySubscription`
 - `borrowd_badges/` — `Badge` (choices enum of every badge, with unlock criteria in `BADGE_CRITERIA`), `UserBadge` (earned-badge records) — profile gamification layer
-- `borrowd_notifications/` — Notification services on top of `django-notifications-hq`
+- `borrowd_notifications/` — Notification services on top of `django-notifications-community`. `notify.send()` creates rows with `bulk_create`, which doesn't fire `post_save`, so `signals.notify_and_dispatch` (which replaces the package's `notify` handler) dispatches each created row. Don't rely on `post_save` for rows made by `notify.send()`.
 - `borrowd_beta/` — Beta-access wall (middleware, signup form, allowlist)
 - `borrowd_permissions/` — Object-level permission enums (`ItemOLP`, `BorrowdGroupOLP`) and view mixins (`LoginOr403PermissionMixin`, `LoginOr404PermissionMixin`)
 - `borrowd_web/` — Landing pages and shared web bits (favicon, etc.)
@@ -130,7 +130,7 @@ objects returned by the locks; previously loaded objects may be out of date.
   `FOR NO KEY UPDATE` lock lets notifications and transactions reference
   the user while locked. A regular `FOR UPDATE` lock can deadlock two users
   acting on one item. See [PostgreSQL row locks](https://www.postgresql.org/docs/17/explicit-locking.html#LOCKING-ROWS)
-  and [Django select_for_update](https://docs.djangoproject.com/en/5.2/ref/models/querysets/#select-for-update).
+  and [Django select_for_update](https://docs.djangoproject.com/en/6.1/ref/models/querysets/#select-for-update).
 - Lock only the acting user's account. If multiple account locks are
   needed, take them in pk order.
 - `Item._process_action_locked`, `Item.soft_delete`, and account deletion
@@ -150,7 +150,7 @@ objects returned by the locks; previously loaded objects may be out of date.
 **System user**: `borrowd_users.system.get_system_user()` returns the user with username `"system"`, used as `created_by` / `updated_by` for actions not initiated by a real user.
 
 ### Frontend
-- Server-rendered Django templates; **django-cotton** components live in `templates/components/` (configured via `COTTON_DIR = "components"`). Subfolder components are referenced with dot notation. `django-cotton` is pinned at `2.1.2` because newer versions break debug mode.
+- Server-rendered Django templates; **django-cotton** components live in `templates/components/` (configured via `COTTON_DIR = "components"`). Subfolder components are referenced with dot notation. Template tags and `{# #}` comments must each fit on one line (Django doesn't support multi-line ones, and `django-cotton` no longer patches that in); use `{% comment %}…{% endcomment %}` for multi-line comments.
 - **TailwindCSS** + **DaisyUI** via **Vite** (`@tailwindcss/vite`); see `docs/FigmaDaisyGuidelines.md` for converting Figma designs to Daisy components.
 - **django-vite** wires the Vite dev server (hot reload) and the production manifest at `build/manifest.json`.
 - **alpine.js** and **htmx** (loaded via CDN in `templates/base.html`) for lightweight interactivity; no React/Vue.

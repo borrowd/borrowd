@@ -391,13 +391,14 @@ class NotificationService:
         """Send summary digest emails for all due pending digests. Returns count sent."""
         now = timezone.now()
 
-        # Notification.data is stored as serialised text (jsonfield library), so
-        # nested ORM key lookups are not supported. Pre-filter by a known substring
-        # then do precise Python-side checks for status and scheduled_for.
+        # Pre-filter by a known substring of the serialised JSON, then do precise
+        # Python-side checks for status and scheduled_for. A substring match
+        # (rather than a JSON key lookup) works whether the `data` column is
+        # `jsonb` or `text`.
         pending = list(
-            Notification.objects.filter(data__contains="summary_digest").select_related(
-                "recipient"
-            )
+            Notification.objects.filter(
+                data__icontains="summary_digest"
+            ).select_related("recipient")
         )
 
         by_recipient: dict[int, tuple[BorrowdUser, list[Notification]]] = {}
