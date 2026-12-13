@@ -9,23 +9,43 @@ OPEN_STATUSES = (10, 15, 30, 40, 50, 52, 55, 60, 65)
 
 
 def check_for_multiple_open_transactions(apps, schema_editor):
-    """Fail with the item IDs to fix, rather than a bare IntegrityError."""
+    """Fail listing the transactions to resolve, rather than a bare IntegrityError."""
     Transaction = apps.get_model("borrowd_items", "Transaction")
-    duplicates = list(
-        Transaction.objects.using(schema_editor.connection.alias)
-        .filter(status__in=OPEN_STATUSES)
-        .values("item_id")
+    open_transactions = Transaction.objects.using(
+        schema_editor.connection.alias
+    ).filter(status__in=OPEN_STATUSES)
+    duplicate_item_ids = list(
+        open_transactions.values("item_id")
         .annotate(total=Count("id"))
         .filter(total__gt=1)
-        .order_by("item_id")[:20]
+        .order_by("item_id")
+        .values_list("item_id", flat=True)
     )
-    if duplicates:
-        item_ids = ", ".join(str(row["item_id"]) for row in duplicates)
-        raise RuntimeError(
-            "Cannot add unique_open_transaction_per_item: items "
-            f"{item_ids} have more than one open transaction. Run "
-            "audit_item_transactions, resolve them, and migrate again."
-        )
+    if not duplicate_item_ids:
+        return
+
+    shown = duplicate_item_ids[:20]
+    by_item: dict[int, list[str]] = {item_id: [] for item_id in shown}
+    for item_id, pk, status in (
+        open_transactions.filter(item_id__in=shown)
+        .order_by("item_id", "pk")
+        .values_list("item_id", "id", "status")
+    ):
+        by_item[item_id].append(f"{pk} (status {status})")
+    details = "; ".join(
+        f"item {item_id}: transactions {', '.join(transactions)}"
+        for item_id, transactions in by_item.items()
+    )
+    more = (
+        f" (showing the first {len(shown)} of {len(duplicate_item_ids)} items)"
+        if len(duplicate_item_ids) > len(shown)
+        else ""
+    )
+    raise RuntimeError(
+        "Cannot add unique_open_transaction_per_item: these items have more "
+        f"than one open transaction{more}: {details}. Cancel or resolve all but "
+        "one open transaction per item, then migrate again."
+    )
 
 
 class Migration(migrations.Migration):

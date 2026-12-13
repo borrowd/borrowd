@@ -123,11 +123,15 @@ class MigrationPreCheckTests(OneOpenTransactionTestCase):
         (constraint,) = Transaction._meta.constraints
         with connection.schema_editor() as editor:
             editor.remove_constraint(Transaction, constraint)
-        self.make_transaction(TransactionStatus.ACCEPTED)
-        self.make_transaction(TransactionStatus.REQUESTED)
+        accepted = self.make_transaction(TransactionStatus.ACCEPTED)
+        requested = self.make_transaction(TransactionStatus.REQUESTED)
 
-        with self.assertRaisesMessage(RuntimeError, f"items {self.item.pk} have"):
+        with self.assertRaises(RuntimeError) as raised:
             self.run_check()
+        message = str(raised.exception)
+        self.assertIn(f"item {self.item.pk}", message)
+        self.assertIn(f"{accepted.pk} (status {TransactionStatus.ACCEPTED})", message)
+        self.assertIn(f"{requested.pk} (status {TransactionStatus.REQUESTED})", message)
 
     def test_passes_on_clean_data(self) -> None:
         self.make_transaction(TransactionStatus.RETURNED)
