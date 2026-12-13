@@ -1,5 +1,5 @@
-{# Render one Message.
-messaging/_messages.html uses this template for initial page loads and send/poll responses. #}
+{% comment %} Render one Message.
+messaging/_messages.html uses this template for initial page loads and send/poll responses. {% endcomment %}
 
 {% if message.is_system %}
     {# System notices are centered and do not show a participant avatar. #}
@@ -12,10 +12,10 @@ messaging/_messages.html uses this template for initial page loads and send/poll
         </time>
     </li>
 {% else %}
-    {# `viewer` controls alignment:
+    {% comment %} `viewer` controls alignment:
     the viewer's messages go right and the other participant's messages go left.
     `viewer` should be passed in by the parent template/component e.g.:
-    `include "messaging/_message.html" with message=message viewer=user.`#}
+    `include "messaging/_message.html" with message=message viewer=user.`{% endcomment %}
     <li id="message-{{ message.pk }}"
         {% if forloop.last %} data-read-ack hx-post="{% url 'chat-thread-read' message.thread_id %}" hx-trigger="load[document.visibilityState === 'visible' &amp;&amp; document.hasFocus()], read-ack:send" hx-vals='{"through":"{{ message.pk }}"}' hx-swap="none" {% endif %}
         class="chat {% if message.sender_id == viewer.pk %}chat-end{% else %}chat-start{% endif %}">

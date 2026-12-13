@@ -13,7 +13,7 @@
         {{ label }}
     </legend>
 
-    {# send_action is an optional named slot: a submit control that joins the
+    {% comment %} send_action is an optional named slot: a submit control that joins the
     counter row, below the textarea.
 
     leading_action is an optional named slot that takes the counter's usual
@@ -21,7 +21,7 @@
     displacing leading_action until the length drops back below that mark.
 
     Both slots are unused by other callers of this component, which keep the
-    plain stacked layout and an always-visible counter. #}
+    plain stacked layout and an always-visible counter. {% endcomment %}
     <div x-data="{ charCount: {{ value|length|default:0 }}, maxLength: {{ max_length }}, get nearLimit() { return this.charCount >= this.maxLength * 0.9 } }">
         <textarea name="{{ name }}"
                   id="{{ id }}"

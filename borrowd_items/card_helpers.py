@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from django.db.models import QuerySet
 from django.urls import reverse
-from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.utils.text import capfirst
 
 from .models import (
@@ -580,9 +580,9 @@ def build_item_card_context(
     if is_removed:
         banner_type = "removed"
     banner_style = BANNER_STYLES.get(banner_type, {})
-    # format_html necessary to display svg, otherwise it just gets shown as plaintext
-    # https://docs.djangoproject.com/en/6.0/ref/utils/#django.utils.html.format_html
-    banner_icon = format_html(BANNER_ICONS.get(banner_type, ""))
+    # mark_safe necessary to display svg, otherwise it just gets shown as plaintext.
+    # BANNER_ICONS values are trusted constants, not user input.
+    banner_icon = mark_safe(BANNER_ICONS.get(banner_type, ""))
 
     image = item_thumbnail_url(item) or ""
 

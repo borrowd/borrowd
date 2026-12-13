@@ -1,14 +1,14 @@
-{# Active-thread controls: message composer (typing box) and pre-request close link.
+{% comment %} Active-thread controls: message composer (typing box) and pre-request close link.
 The fixed `chat-composer` id lets an archived poll response replace this block.
-See messaging/_poll.html and messaging/_composer_archived.html. #}
+See messaging/_poll.html and messaging/_composer_archived.html. {% endcomment %}
 
 {% load i18n %}
 
 <div id="chat-composer" class="mt-4">
-    {# Send the last rendered message id as `after` like ?after=123.
+    {% comment %} Send the last rendered message id as `after` like ?after=123.
     ChatThreadSendView returns every message after that id through the newly stored message.
     `hx-sync` keeps send and poll responses in order.
-    See borrowd_messaging.views.ChatThreadSendView and https://htmx.org/attributes/hx-sync/ #}
+    See borrowd_messaging.views.ChatThreadSendView and https://htmx.org/attributes/hx-sync/ {% endcomment %}
     <form hx-post="{% url 'chat-thread-send' chat_thread.pk %}"
           data-draft-revision="0"
           hx-target="#chat-messages"
@@ -19,9 +19,9 @@ See messaging/_poll.html and messaging/_composer_archived.html. #}
           hx-on::before-request="this.dataset.sentDraftRevision = this.dataset.draftRevision; this.querySelector('#chat-composer-error').textContent = ''"
           hx-on::after-request="if (event.detail.successful &amp;&amp; this.dataset.sentDraftRevision === this.dataset.draftRevision) { const textarea = this.querySelector('textarea'); textarea.value = ''; textarea.dispatchEvent(new Event('input', { bubbles: true })); }"
           hx-on::response-error="this.querySelector('#chat-composer-error').textContent = event.detail.xhr.responseText">
-        {# A successful send clears the textarea only when it has not changed
+        {% comment %} A successful send clears the textarea only when it has not changed
         since that request began. A failed send keeps the text and shows the server's explanation.
-        See components/form/textarea.html. #}
+        See components/form/textarea.html. {% endcomment %}
         {% csrf_token %}
         <c-form.textarea name="body"
                          id="chat-composer-body"
@@ -36,9 +36,9 @@ See messaging/_poll.html and messaging/_composer_archived.html. #}
                     {% translate "Send" %}
                 </button>
             </c-slot>
-            {#  Either party may close a pre-request chat manually. Takes the
+            {% comment %}  Either party may close a pre-request chat manually. Takes the
             word counter's place until typing nears the limit.
-            Transaction lifecycle handles linked thread progression/archival. (see borrowd_messaging.signals) #}
+            Transaction lifecycle handles linked thread progression/archival. (see borrowd_messaging.signals) {% endcomment %}
             {% if not chat_thread.transaction_id %}
                 <c-slot name="leading_action">
                     <div id="chat-close-conversation-action">
@@ -58,8 +58,8 @@ See messaging/_poll.html and messaging/_composer_archived.html. #}
         </p>
     </form>
 
-    {# Separate wrapper id from #chat-pre-request-actions (in the item card
-    header) so a poll can remove each independently. #}
+    {% comment %} Separate wrapper id from #chat-pre-request-actions (in the item card
+    header) so a poll can remove each independently. {% endcomment %}
     {% if not chat_thread.transaction_id %}
         <form id="close-conversation-form"
               class="hidden"

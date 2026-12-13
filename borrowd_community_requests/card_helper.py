@@ -1,6 +1,6 @@
 from typing import Any
 
-from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.utils.timesince import timesince
 
 from borrowd_items.card_helpers import BANNER_ICONS, BANNER_STYLES
@@ -21,7 +21,7 @@ def build_commmunity_request_card(
     # everyone else's open requests. The copy still reads "Requested".
     banner_style_key = "borrowed" if belongs_to_viewer else banner_type
     banner_style = BANNER_STYLES.get(banner_style_key, {})
-    banner_icon = format_html(BANNER_ICONS.get(banner_style_key, ""))
+    banner_icon = mark_safe(BANNER_ICONS.get(banner_style_key, ""))
     person_name = (
         "you" if belongs_to_viewer else request.requester.first_name.capitalize()
     )

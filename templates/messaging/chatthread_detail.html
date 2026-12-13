@@ -26,11 +26,11 @@
             {% include "messaging/_composer_archived.html" %}
 
         {% else %}
-            {# Poll for messages after the last rendered id. Responses append
+            {% comment %} Poll for messages after the last rendered id. Responses append
             to #chat-messages. The shared `hx-sync` lock keeps poll and send
             responses in order; a poll tick is dropped when that lock is busy
             because the next tick catches up from the latest rendered cursor.
-            https://htmx.org/docs/#polling #}
+            https://htmx.org/docs/#polling {% endcomment %}
             <div hx-get="{% url 'chat-thread-poll' chat_thread.pk %}"
                  hx-trigger="every 4s"
                  hx-target="#chat-messages"

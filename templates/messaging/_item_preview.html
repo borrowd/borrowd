@@ -36,14 +36,14 @@ loses the Item. A removed Item still shows its name and photo, muted.
 
     {% include "messaging/_conversation_status.html" %}
 
-    {# The borrower may turn a pre-request chat into a request. Visible only
+    {% comment %} The borrower may turn a pre-request chat into a request. Visible only
     while pre_request_action is set: a pre-request, non-archived thread, seen
     only by the borrower. See ChatThreadDetailView._pre_request_action.
     Sits in the same spot as the status badge above: during pre-request this
     button stands in for the "Pre-request" label, so the two are never both
     visible at once.
     This wrapper also lets a poll response remove it out-of-band once a
-    Transaction owns the thread or the thread archives. #}
+    Transaction owns the thread or the thread archives. {% endcomment %}
     {% if not chat_thread.transaction_id and not chat_thread.is_archived %}
         <div id="chat-pre-request-actions" class="shrink-0">
             {% if pre_request_action.name == "REQUEST_ITEM" %}

@@ -3,8 +3,8 @@
 {% load i18n %}
 
 {% block head_title %}
-    {% translate "Group details" %}{%
-    endblock %}
+    {% translate "Group details" %}
+{% endblock %}
     {% block groups_content %}
 
         {% if object.needs_moderator and not is_moderator %}
