@@ -14,6 +14,7 @@ from datetime import datetime
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.safestring import SafeString
 
 from borrowd_items.card_helpers import (
     build_card_ids,
@@ -150,6 +151,16 @@ class BuildItemCardContextTests(TestCase):
 
         self.assertIn("banner_type", ctx)
         self.assertEqual(ctx["banner_type"], "available")
+
+    def test_banner_icon_is_markup_not_escaped_text(self) -> None:
+        """The icon is marked safe, so templates render the SVG instead of
+        showing its source."""
+        item = self.create_item()
+
+        ctx = build_item_card_context(item, self.viewer, "search")
+
+        self.assertIsInstance(ctx["banner_icon"], SafeString)
+        self.assertTrue(ctx["banner_icon"].startswith("<svg"))
 
     def test_is_yours_true_for_owner(self) -> None:
         """is_yours is True when viewer is the owner."""
