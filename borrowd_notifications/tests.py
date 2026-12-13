@@ -3,6 +3,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
+from types import SimpleNamespace
 from typing import Any
 from unittest import skipUnless
 from unittest.mock import patch
@@ -14,10 +15,12 @@ from django.db.transaction import atomic
 from django.http import HttpResponseBase
 from django.templatetags.static import static
 from django.test import TestCase, TransactionTestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 from notifications.models import Notification
+from notifications.signals import notify
 from pywebpush import WebPushException
 
 from borrowd_community_requests.models import CommunityRequest
@@ -2562,6 +2565,198 @@ class NormalizeMixedCategoryPreferencesMigrationTests(TestCase):
         self.assertTrue(pref.push_enabled)
         self.assertTrue(pref.in_app_enabled)
         self.assertTrue(pref.email_enabled)
+
+
+class NotifyDispatchTests(TestCase):
+    """Every Notification row is dispatched exactly once, whether it was made
+    by `notify.send()` (which uses `bulk_create` and so skips `post_save`) or
+    saved on its own."""
+
+    def setUp(self) -> None:
+        self.sender = BorrowdUser.objects.create_user(
+            username="sender", email="sender@example.com", password="password"
+        )
+        self.recipients = [
+            BorrowdUser.objects.create_user(
+                username=f"recipient{i}",
+                email=f"recipient{i}@example.com",
+                password="password",
+            )
+            for i in range(2)
+        ]
+
+    def _dispatched_to(self, send: Any) -> list[BorrowdUser]:
+        """Runs `send()` and returns the recipient of each dispatch call."""
+        with patch.object(NotificationService, "send_notification") as dispatch:
+            with self.captureOnCommitCallbacks(execute=True):
+                send()
+        return [call.args[0].recipient for call in dispatch.call_args_list]
+
+    def test_has_a_single_notify_receiver(self) -> None:
+        self.assertEqual(len(notify.receivers), 1)
+
+    def test_notify_send_dispatches_each_created_row(self) -> None:
+        dispatched = self._dispatched_to(
+            lambda: notify.send(
+                self.sender,
+                recipient=self.recipients,
+                verb=NotificationType.ITEM_REQUESTED.value,
+            )
+        )
+
+        self.assertCountEqual(dispatched, self.recipients)
+
+    def test_notify_send_records_metadata_and_hides_the_row_from_public(self) -> None:
+        notify.send(
+            self.sender,
+            recipient=self.recipients,
+            verb=NotificationType.ITEM_REQUESTED.value,
+        )
+
+        rows = Notification.objects.filter(recipient__in=self.recipients)
+        self.assertEqual(rows.count(), 2)
+        for row in rows:
+            self.assertEqual(
+                NotificationMetadata.objects.filter(notification=row).count(), 1
+            )
+            self.assertFalse(row.public)
+
+    def test_notify_send_returns_the_created_notifications(self) -> None:
+        responses = notify.send(
+            self.sender,
+            recipient=self.recipients,
+            verb=NotificationType.ITEM_REQUESTED.value,
+        )
+
+        created = [n for _handler, notifications in responses for n in notifications]
+        self.assertCountEqual([n.recipient for n in created], self.recipients)
+        self.assertTrue(all(n.pk for n in created))
+
+    def test_a_notification_saved_on_its_own_is_dispatched_once(self) -> None:
+        notification = Notification(
+            recipient=self.recipients[0],
+            actor=self.sender,
+            verb=NotificationType.ITEM_REQUESTED.value,
+        )
+
+        dispatched = self._dispatched_to(notification.save)
+
+        self.assertEqual(dispatched, [self.recipients[0]])
+        self.assertEqual(
+            NotificationMetadata.objects.filter(notification=notification).count(), 1
+        )
+
+    def test_updating_a_notification_does_not_dispatch_it_again(self) -> None:
+        notify.send(
+            self.sender,
+            recipient=self.recipients[0],
+            verb=NotificationType.ITEM_REQUESTED.value,
+        )
+        notification = Notification.objects.get(recipient=self.recipients[0])
+
+        dispatched = self._dispatched_to(notification.mark_as_read)
+
+        self.assertEqual(dispatched, [])
+
+
+@skipUnless(connection.vendor == "postgresql", "Column types are PostgreSQL-specific")
+class EnsureNotificationDataIsJsonbMigrationTests(TestCase):
+    """The 0019 migration converts a `text` `Notification.data` column to
+    `jsonb` without losing data, and leaves a `jsonb` column alone."""
+
+    TABLE = Notification._meta.db_table
+
+    def setUp(self) -> None:
+        user = BorrowdUser.objects.create_user(
+            username="veteran", email="veteran@example.com", password="password"
+        )
+        notify.send(user, recipient=user, verb=NotificationType.ITEM_REQUESTED.value)
+        self.notification = Notification.objects.get(recipient=user)
+
+    def _column_type(self) -> str:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT data_type FROM information_schema.columns "
+                "WHERE table_schema = current_schema() "
+                "AND table_name = %s AND column_name = 'data'",
+                [self.TABLE],
+            )
+            row = cursor.fetchone()
+        assert row is not None
+        return str(row[0])
+
+    def _make_text_column(self, stored: str | None) -> None:
+        """Puts the column in the state of a database created before the
+        package moved to a native JSON field, holding `stored`."""
+        with connection.cursor() as cursor:
+            # Altering a table that has pending deferred constraint checks fails.
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+            cursor.execute(f'ALTER TABLE {self.TABLE} ALTER COLUMN "data" TYPE text')
+            cursor.execute(
+                f"UPDATE {self.TABLE} SET data = %s WHERE id = %s",
+                [stored, self.notification.pk],
+            )
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+
+    def _migrate(self) -> None:
+        from django.apps import apps as live_apps
+
+        migration_module = importlib.import_module(
+            "borrowd_notifications.migrations.0019_ensure_notification_data_is_jsonb"
+        )
+        migration_module.convert_notification_data_to_jsonb(
+            live_apps, SimpleNamespace(connection=connection)
+        )
+
+    def test_a_fresh_database_already_has_a_jsonb_column(self) -> None:
+        self.assertEqual(self._column_type(), "jsonb")
+
+    def test_converts_a_text_column_and_keeps_the_data(self) -> None:
+        stored = {
+            "summary_digest": {"status": "PENDING", "scheduled_for": "2026-12-13"},
+            "note": 'é ü 🎉 "quoted"',
+        }
+        self._make_text_column(json.dumps(stored))
+        self.assertEqual(self._column_type(), "text")
+
+        self._migrate()
+
+        self.assertEqual(self._column_type(), "jsonb")
+        self.notification.refresh_from_db()
+        self.assertEqual(self.notification.data, stored)
+        self.assertTrue(
+            Notification.objects.filter(data__has_key="summary_digest").exists()
+        )
+
+    def test_blank_and_null_data_become_null(self) -> None:
+        for stored in ("", "   ", None):
+            with self.subTest(stored=stored):
+                self._make_text_column(stored)
+
+                self._migrate()
+
+                self.notification.refresh_from_db()
+                self.assertIsNone(self.notification.data)
+
+    def test_leaves_a_jsonb_column_alone(self) -> None:
+        Notification.objects.filter(pk=self.notification.pk).update(
+            data={"summary_digest": {"status": "PENDING"}}
+        )
+
+        with CaptureQueriesContext(connection) as queries:
+            self._migrate()
+
+        self.assertFalse(
+            any("ALTER TABLE" in q["sql"] for q in queries.captured_queries)
+        )
+        self.assertEqual(self._column_type(), "jsonb")
+
+    def test_digest_lookup_finds_the_row_on_a_text_column(self) -> None:
+        self._make_text_column(json.dumps({"summary_digest": {"status": "PENDING"}}))
+
+        found = Notification.objects.filter(data__icontains="summary_digest")
+
+        self.assertEqual(list(found), [self.notification])
 
 
 class NotificationIconTests(TestCase):

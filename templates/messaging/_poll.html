@@ -1,4 +1,4 @@
-{# The poll endpoint's (ChatThreadPollView) response appends unseen messages,
+{% comment %} The poll endpoint's (ChatThreadPollView) response appends unseen messages,
 refreshes the conversation status, removes the pre-request actions once a request owns the thread
 or the thread archives, and replaces the composer if the thread became archived.
 
@@ -6,7 +6,7 @@ The request button (#chat-pre-request-actions, in the item card header) and the
 close link (#chat-close-conversation-action, in the composer) are removed
 independently: archiving swaps out the whole composer, which already carries
 the close link away, but the header button needs its own out-of-band removal
-either way. #}
+either way. {% endcomment %}
 
 {% include "messaging/_messages.html" with chat_messages=chat_messages viewer=viewer %}
 

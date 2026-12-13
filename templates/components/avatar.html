@@ -2,12 +2,12 @@
 
 <c-vars src="" alt="" name="User" class="h-10 w-10 rounded-full" />
 
-{# Fallback chain: provided `src` (real photo) -> ui-avatars (when src empty)
--> inline heroicon `user-circle` (onerror). #}
+{% comment %} Fallback chain: provided `src` (real photo) -> ui-avatars (when src empty)
+-> inline heroicon `user-circle` (onerror). {% endcomment %}
 
-{# Sizing, rounding, and shrink-0 live on this wrapper, not the inner <img> --
+{% comment %} Sizing, rounding, and shrink-0 live on this wrapper, not the inner <img> --
 the wrapper is what a flex row actually sizes, so keeping them only on the
-<img> let the wrapper shrink to nothing when sibling text was long. #}
+<img> let the wrapper shrink to nothing when sibling text was long. {% endcomment %}
 <span class="relative inline-flex shrink-0 overflow-hidden {{ class }}">
     <img src="{% if src %}{{ src }}{% else %}https://ui-avatars.com/api/?name={{ name|urlencode }}&background=random{% endif %}"
          alt="{{ alt }}"

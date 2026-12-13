@@ -3,10 +3,10 @@
 {# Form ID uses modal_id which includes context + pk (e.g. "request-item-modal-search-42"). #}
 {# context originates from the view (see card_helpers.build_card_ids), and #}
 {# modal_id is assembled in item_card.html via {% firstof %}. #}
-{# See:
+{% comment %} See:
     templates/components/items/item_card.html
     templates/components/modal.html
-borrowd_items/card_helpers.py #}
+borrowd_items/card_helpers.py {% endcomment %}
 
 {% url 'item-borrow' item.pk as borrow_url %}
 {% with form_id="form-"|add:modal_id %}

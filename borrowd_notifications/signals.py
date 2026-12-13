@@ -2,15 +2,17 @@
 This module contains signals for handling creating notifications and emailing notifications.
 
 Signal handlers for created app models (e.g. Transaction or Membership) will trigger a notify.send()
-call which will create a Notification object for each user in the recipient list. A separate signal handler
-send_notification() will catch Notification objects post-save, send emails based on Notification attributes,
-and fill in the reserved "emailed" field.
+call which will create a Notification object for each user in the recipient list. Each created
+Notification is then handed to dispatch_created_notification(), which records its metadata and
+sends it on the channels the recipient has enabled (in-app, email, push). notify.send() creates its
+rows with bulk_create, which doesn't fire post_save, so notify_and_dispatch() runs the dispatch
+itself. A post_save receiver covers Notification rows saved individually.
 
 To add a new Notification:
     - follow the notification-type checklist in model.py
     - add/update the appropriate signal and call notify.send()
 
-django-notifications repo: https://github.com/django-notifications/django-notifications
+django-notifications-community repo: https://github.com/django-notifications-community/django-notifications-community
 """
 
 from typing import Any, cast
@@ -19,7 +21,7 @@ from django.db import transaction
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 from django.utils import timezone
-from notifications.models import Notification
+from notifications.models import Notification, notify_handler
 from notifications.signals import notify
 
 from borrowd_community_requests.models import CommunityRequest, CommunityRequestResponse
@@ -35,6 +37,9 @@ from borrowd_users.models import BorrowdUser
 
 from .models import NotificationMetadata, NotificationType
 from .services import NotificationService
+
+# Matches the dispatch_uid `notifications.apps` registers its default handler under.
+NOTIFY_HANDLER_DISPATCH_UID = "notifications.models.notification"
 
 
 def _notify_subscribers_if_available(item: Item) -> None:
@@ -65,22 +70,45 @@ def _notify_subscribers_if_available(item: Item) -> None:
             )
 
 
-@receiver(post_save, sender=Notification)
-def send_notification(
-    sender: type[Notification], instance: Notification, created: bool, **kwargs: Any
-) -> None:
+def dispatch_created_notification(instance: Notification) -> None:
     """
     Delegates to the service layer to handle notification preferences and channel dispatch.
     """
-
-    if not created:
-        return
-
     NotificationMetadata.objects.create(notification=instance)
     Notification.objects.filter(pk=instance.pk).update(public=False)
     transaction.on_commit(
         lambda: NotificationService.send_notification(instance), robust=True
     )
+
+
+@receiver(post_save, sender=Notification)
+def send_notification(
+    sender: type[Notification], instance: Notification, created: bool, **kwargs: Any
+) -> None:
+    """Dispatches notifications saved one at a time (``save()`` / ``create()``)."""
+    if created:
+        dispatch_created_notification(instance)
+
+
+def notify_and_dispatch(verb: str, **kwargs: Any) -> list[Notification]:
+    """
+    ``notify.send()`` handler: creates the notifications, then dispatches each.
+
+    Wraps the package's own handler, which creates the rows with
+    ``bulk_create`` and so never fires ``post_save``.
+    """
+    notifications = cast(list[Notification], notify_handler(verb, **kwargs))
+    for notification in notifications:
+        dispatch_created_notification(notification)
+    return notifications
+
+
+# Replace the package's default handler (registered in `notifications.apps`
+# under the same dispatch_uid) so there is exactly one receiver and rows are
+# never created without being dispatched. `borrowd_notifications` is installed
+# after `notifications`, so its `ready()` has already run by this point.
+notify.disconnect(dispatch_uid=NOTIFY_HANDLER_DISPATCH_UID)
+notify.connect(notify_and_dispatch, dispatch_uid=NOTIFY_HANDLER_DISPATCH_UID)
 
 
 @receiver(pre_save, sender=Transaction)

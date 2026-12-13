@@ -5,13 +5,11 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "django>=5.2",
+    "django>=6.1",
     "django-allauth>=65.7.0",
     "django-browser-reload>=1.18.0",
     "django-cleanup>=9.0.0",
-    # keep django-cotton locked because newer versions break debug mode -- check in again
-    # towards the end of 2026 to see if we can upgrade again
-    "django-cotton==2.1.2",
+    "django-cotton>=2.10.0",
     "django-environ>=0.12.0",
     "django-filter>=25.1",
     "django-guardian>=3.0.0",
@@ -20,7 +18,7 @@ dependencies = [
     "gunicorn>=23.0.0",
     "django-storages[s3]>=1.14.6",
     "django-vite>=3.1.0",
-    "django-notifications-hq @ git+https://github.com/django-notifications/django-notifications.git",
+    "django-notifications-community>=1.12.3",
     "django-imagekit>=6.0.0",
     "sentry-sdk[django]>=2.48.0",
     "django-ipware>=7.0.1",
@@ -36,6 +34,7 @@ dev = [
     "mypy>=2.1.0",
     "polib>=1.2.0",
     "pyyaml>=6.0.2",
+    "tblib>=3.0.0",
     "types-polib>=1.2.0.20260518",
 ]
 
