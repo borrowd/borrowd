@@ -8,7 +8,12 @@ from django.views.decorators.http import require_POST
 
 from borrowd_users.request import get_authenticated_user
 
-from .models import PushSubscription
+from .models import (
+    DEVICE_APP_VERSION_MAX_LENGTH,
+    DevicePlatform,
+    DeviceToken,
+    PushSubscription,
+)
 
 # Real browsers only ever issue Web Push endpoints from this small set of
 # vendor push services. Rejecting anything else stops the server from being
@@ -85,4 +90,60 @@ def unsubscribe_push(request: HttpRequest) -> HttpResponse:
 
     user = get_authenticated_user(request)
     PushSubscription.objects.filter(user=user, endpoint=endpoint).delete()
+    return HttpResponse(status=204)
+
+
+# FCM registration tokens are ~150-200 characters. The cap also keeps the value
+# well under Postgres's ~2700-byte limit for an indexed (unique) column.
+_MAX_DEVICE_TOKEN_LENGTH = 1024
+
+
+@login_required
+@require_POST
+def register_device(request: HttpRequest) -> HttpResponse:
+    """Stores the FCM token the native app received for this install."""
+    try:
+        data = json.loads(request.body)
+        token = data["token"]
+        platform = data["platform"]
+        app_version = data.get("app_version", "")
+    except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+        return HttpResponse(status=400)
+
+    if (
+        not isinstance(token, str)
+        or not token
+        or len(token) > _MAX_DEVICE_TOKEN_LENGTH
+        or platform not in DevicePlatform.values
+        or not isinstance(app_version, str)
+        or len(app_version) > DEVICE_APP_VERSION_MAX_LENGTH
+    ):
+        return HttpResponse(status=400)
+
+    user = get_authenticated_user(request)
+    # A token identifies one app install, and only one user is signed in to an
+    # install at a time, so registering takes the token over from any previous
+    # user. Their notifications stop reaching this device even if the app never
+    # unregistered them on sign-out.
+    DeviceToken.objects.update_or_create(
+        token=token,
+        defaults={"user": user, "platform": platform, "app_version": app_version},
+    )
+    return HttpResponse(status=201)
+
+
+@login_required
+@require_POST
+def unregister_device(request: HttpRequest) -> HttpResponse:
+    """Removes this install's FCM token, e.g. when the user signs out."""
+    try:
+        data = json.loads(request.body)
+        token = data["token"]
+    except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+        return HttpResponse(status=400)
+    if not isinstance(token, str):
+        return HttpResponse(status=400)
+
+    user = get_authenticated_user(request)
+    DeviceToken.objects.filter(user=user, token=token).delete()
     return HttpResponse(status=204)
