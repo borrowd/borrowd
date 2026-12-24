@@ -220,6 +220,24 @@ def lender_page(request: pytest.FixtureRequest, browser: Browser, lender_auth_st
     _maybe_attach_video(request, page)
 
 
+@pytest.fixture
+def anonymous_page(
+    request: pytest.FixtureRequest, browser: Browser, base_url, beta_code
+):
+    """A logged-out visitor, already past the beta wall if there is one."""
+    video_dir = pathlib.Path(tempfile.mkdtemp())
+    context = browser.new_context(record_video_dir=str(video_dir))
+    page = context.new_page()
+    if beta_code:
+        auth = AuthFlow(page)
+        auth.open_base(base_url)
+        auth.pass_beta(beta_code)
+    yield page
+    _maybe_attach_screenshot(request, page, "anonymous_page")
+    context.close()
+    _maybe_attach_video(request, page)
+
+
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
