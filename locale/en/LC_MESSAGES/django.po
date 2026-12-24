@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 03:03+0000\n"
+"POT-Creation-Date: 2026-12-24 16:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1084,6 +1084,7 @@ msgstr ""
 
 #: templates/account/login.html
 #: templates/account/password_reset_from_key_done.html
+#: templates/groups/group_join_landing.html
 msgid "Log in"
 msgstr ""
 
@@ -2118,6 +2119,38 @@ msgstr ""
 
 #: templates/groups/group_join_error.html
 msgid "Invite link invalid"
+msgstr ""
+
+#: templates/groups/group_join_landing.html
+#, python-format
+msgid "Join %(name)s on Borrow'd"
+msgstr ""
+
+#: templates/groups/group_join_landing.html
+msgid "Borrow'd illustration"
+msgstr ""
+
+#: templates/groups/group_join_landing.html
+msgid "You're invited!"
+msgstr ""
+
+#: templates/groups/group_join_landing.html
+msgid ""
+"Borrow'd helps you borrow and lend things with people you trust in real "
+"life, so you buy less and waste less. <a href=\"https://borrowd.org\" "
+"class=\"underline underline-offset-2 hover:text-primary\">Learn more.</a>"
+msgstr ""
+
+#: templates/groups/group_join_landing.html
+msgid "You've been invited to join"
+msgstr ""
+
+#: templates/groups/group_join_landing.html
+msgid "Sign up to join"
+msgstr ""
+
+#: templates/groups/group_join_landing.html
+msgid "Already have an account?"
 msgstr ""
 
 #: templates/groups/group_list_card.html

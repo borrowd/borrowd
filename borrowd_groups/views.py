@@ -409,6 +409,9 @@ class GroupJoinView(LoginRequiredMixin, View):
     First validates the token in the invite link, redirecting to a
     descriptive error page if neccessary.
 
+    Logged-out visitors get a landing page introducing Borrow'd and the
+    group, with links to sign up or log in that bring them back here.
+
     On GET, displays basic information about the Group and a button
     to confirm joining.
 
@@ -422,6 +425,8 @@ class GroupJoinView(LoginRequiredMixin, View):
         if not request.user.is_authenticated:
             join_path = request.get_full_path()
             request.session["post_onboarding_redirect"] = join_path
+            if request.method == "GET":
+                return self._render_landing_page(request, encoded, join_path)
 
             login_url = reverse("account_login")
             query = urlencode({"next": join_path})
@@ -430,13 +435,33 @@ class GroupJoinView(LoginRequiredMixin, View):
         # guardian's LoginRequiredMixin.dispatch is unannotated upstream.
         return super().dispatch(request, encoded=encoded, *args, **kwargs)  # type: ignore[no-untyped-call,no-any-return]
 
-    def _validate_invite(
+    def _render_landing_page(
+        self, request: HttpRequest, encoded: str, join_path: str
+    ) -> HttpResponse:
+        """
+        Introduces Borrow'd and the inviting group to a logged-out visitor,
+        with links to sign up or log in that return them to this join page.
+        Shows only group-level details, never its members.
+        """
+        val_res = self._resolve_invite(request, encoded)
+        if isinstance(val_res, HttpResponse):
+            return val_res
+
+        query = urlencode({"next": join_path})
+        context = {
+            "group": val_res,
+            "signup_url": f"{reverse('account_signup')}?{query}",
+            "login_url": f"{reverse('account_login')}?{query}",
+        }
+        return render(request, "groups/group_join_landing.html", context)
+
+    def _resolve_invite(
         self, request: HttpRequest, encoded: str
     ) -> BorrowdGroup | HttpResponse:
         """
-        Validates the invite token and returns either the relevant
-        BorrowdGroup if validation passes, or an HttpResponse with
-        the appropriate action if validation fails.
+        Returns the group the invite token is for, or the error page if
+        the token is expired, malformed, or no longer the group's current
+        invite.
         """
         group_invite: GroupInvite
         err: str = ""
@@ -471,6 +496,21 @@ class GroupJoinView(LoginRequiredMixin, View):
             # Don't reveal any info about Group lookup
             context = {"error_type": "invalid"}
             return render(request, "groups/group_join_error.html", context, status=400)
+
+        return group
+
+    def _validate_invite(
+        self, request: HttpRequest, encoded: str
+    ) -> BorrowdGroup | HttpResponse:
+        """
+        Validates the invite token and the user's eligibility to join,
+        returning either the relevant BorrowdGroup if validation passes,
+        or an HttpResponse with the appropriate action if it fails.
+        """
+        val_res = self._resolve_invite(request, encoded)
+        if isinstance(val_res, HttpResponse):
+            return val_res
+        group: BorrowdGroup = val_res
 
         # Check if the user already has a membership record
         existing_membership = Membership.objects.filter(

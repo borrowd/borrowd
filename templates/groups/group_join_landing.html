@@ -1,0 +1,61 @@
+{% extends "layouts/auth_card.html" %}
+
+{% load i18n static %}
+
+{% block auth_title %}
+    {% blocktranslate with name=group.name %}Join {{ name }} on Borrow'd{% endblocktranslate %}
+{% endblock %}
+
+{% block auth_intro %}
+    <div class="flex flex-col items-center gap-3 mb-1 md:mb-2">
+        <div class="w-64 short-screen:w-44 very-short-screen:hidden aspect-[714/523] overflow-hidden">
+            <img src="{% static 'auth/landing-page-img.png' %}"
+                 alt="{% translate "Borrow'd illustration" %}"
+                 class="w-[105.04%] max-w-none -translate-x-[3.47%] -translate-y-[10.93%]" />
+        </div>
+
+        <h1 class="font-roboto-slab text-2xl md:text-4xl text-center text-gray-700">
+            {% translate "You're invited!" %}
+        </h1>
+
+        <p class="font-roboto-slab px-4 pb-4 text-center max-w-[400px] text-pretty">
+            {% blocktranslate %}Borrow'd helps you borrow and lend things with people you trust in real life, so you buy less and waste less. <a href="https://borrowd.org" class="underline underline-offset-2 hover:text-primary">Learn more.</a>{% endblocktranslate %}
+        </p>
+    </div>
+{% endblock %}
+
+{% block auth_content %}
+    <div id="invited-group" class="flex flex-col gap-3">
+        <p class="text-xs text-base-content/60">
+            {% translate "You've been invited to join" %}
+        </p>
+        {% if group.banner %}
+            <img src="{{ group.banner.url }}"
+                 alt="{{ group.name }}"
+                 class="w-full aspect-[3/1] object-cover rounded-md" />
+        {% endif %}
+        <h2 class="font-semibold text-base">
+            {{ group.name }}
+        </h2>
+        {% if group.description %}
+            <p class="text-xs leading-normal">
+                {{ group.description }}
+            </p>
+        {% endif %}
+    </div>
+
+    <a href="{{ signup_url }}"
+       class="btn btn-primary btn-active w-full mt-4"
+       id="landing-signup-btn">{% translate "Sign up to join" %}</a>
+{% endblock %}
+
+{% block auth_footer %}
+    <div class="bg-white border border-base-300 rounded-2xl px-5 pb-5 pt-4 md:px-7 md:pb-7 mt-3 flex flex-col gap-3">
+        <p class="text-center text-xs text-base-content/60 font-normal">
+            {% translate "Already have an account?" %}
+        </p>
+        <a href="{{ login_url }}"
+           class="btn btn-soft text-primary w-full font-semibold"
+           id="landing-login-btn">{% translate "Log in" %}</a>
+    </div>
+{% endblock %}
