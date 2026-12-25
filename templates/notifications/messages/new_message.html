@@ -1,27 +1,43 @@
-{% extends "notifications/messages/layout.html" %}
+{% extends "emails/layout.html" %}
 
 {% block title %}
-    New message - Borrow'd
+    New message - Borrow’d
+{% endblock %}
+
+{% block preheader %}
+    {{ message_body|truncatechars:140 }}
 {% endblock %}
 
 {% block content %}
-    <h2>
+    <p style="margin: 0 0 16px;">
         Hi {{ recipient_name }},
-    </h2>
-
-    <p>
-        <strong>{{ sender_name }} sent you a message about {{ item_name }}.</strong>
     </p>
-
-    <p>
-        Sorting out the details up front is what keeps a borrow easy for both of you.
+    <p style="margin: 0 0 16px;">
+        <strong>{{ sender_name }} sent you a message about {{ item_name }}:</strong>
     </p>
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0"
+           style="margin: 0 0 16px;
+                  table-layout: fixed">
+        <tr>
+            <td style="padding: 16px 20px;
+                       background-color: #f3f3f3;
+                       border-left: 4px solid #2c51a1;
+                       word-wrap: break-word;
+                       overflow-wrap: anywhere">
+                {{ message_body|linebreaksbr }}
+            </td>
+        </tr>
+    </table>
+    <p style="margin: 0;">
+        Open the conversation to reply and to see any newer messages.
+    </p>
+    {% include "emails/button.html" with url=conversation_url label="Read and reply" %}
 
-    <div class="text-center">
-        <a href="{{ conversation_url }}" class="button">Read and reply</a>
-    </div>
-
-    <p>
-        The Borrow'd team
+    <p style="margin: 32px 0 0;">
+        The Borrow’d team
     </p>
 {% endblock %}

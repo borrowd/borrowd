@@ -2,6 +2,7 @@ import json
 import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from typing import Any
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -15,6 +16,7 @@ from pywebpush import (
 
 from borrowd_notifications.models import (
     ChannelType,
+    ConversationNudge,
     NotificationData,
     NotificationType,
     PushSubscription,
@@ -57,17 +59,36 @@ class NotificationStrategy(ABC):
 
 
 class EmailNotificationStrategy(NotificationStrategy):
+    @staticmethod
+    def _template_context(payload: NotificationPayload) -> dict[str, Any]:
+        """The payload's context, plus the values only emails need.
+
+        `payload.data.context` is saved on the notification, so these are
+        added to a copy to avoid storing private messages a second time.
+        """
+        context = {
+            **payload.data.context,
+            "logo_url": settings.BASE_URL.rstrip("/") + static("email/logo.png"),
+        }
+        target = payload.notification.target
+        if payload.notification_type is NotificationType.NEW_MESSAGE and isinstance(
+            target, ConversationNudge
+        ):
+            context["message_body"] = target.latest_message.body
+        return context
+
     def send(self, payload: NotificationPayload) -> None:
         """Send an email notification."""
 
         try:
+            context = self._template_context(payload)
             text_message = render_to_string(
                 f"notifications/messages/{payload.template_name}.txt",
-                payload.data.context,
+                context,
             )
             html_message = render_to_string(
                 f"notifications/messages/{payload.template_name}.html",
-                payload.data.context,
+                context,
             )
 
             self._send_email(
