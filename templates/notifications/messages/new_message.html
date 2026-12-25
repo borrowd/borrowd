@@ -10,11 +10,15 @@
     </h2>
 
     <p>
-        <strong>{{ sender_name }} sent you a message about {{ item_name }}.</strong>
+        <strong>{{ sender_name }} sent you a message about {{ item_name }}:</strong>
     </p>
 
+    <div class="info" style="overflow-wrap: anywhere;">
+        {{ message_body|linebreaksbr }}
+    </div>
+
     <p>
-        Sorting out the details up front is what keeps a borrow easy for both of you.
+        Open the conversation to reply and to see any newer messages.
     </p>
 
     <div class="text-center">

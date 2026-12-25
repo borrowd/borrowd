@@ -1,10 +1,11 @@
-Hi {{ recipient_name }},
+{% autoescape off %}Hi {{ recipient_name }},
 
-{{ sender_name }} sent you a message about {{ item_name }}.
+{{ sender_name }} sent you a message about {{ item_name }}:
 
-Sorting out the details up front is what keeps a borrow easy for both of you.
+{{ message_body }}
 
-Read and reply:
+Open the conversation to reply and to see any newer messages:
 {{ conversation_url }}
 
 The Borrow'd team
+{% endautoescape %}

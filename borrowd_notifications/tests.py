@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.core import mail
+from django.core.mail import EmailMultiAlternatives
 from django.db import IntegrityError, close_old_connections, connection, connections
 from django.db.transaction import atomic
 from django.http import HttpResponseBase
@@ -3870,6 +3871,37 @@ class NewMessageNotificationTests(NewMessageFixture):
             notification.description, "Grace sent you a message about Drill"
         )
 
+    def sent_email_bodies(self) -> tuple[str, str]:
+        """Return the plain-text and HTML bodies of the only email sent."""
+        self.assertEqual(len(mail.outbox), 1)
+        email = mail.outbox[0]
+        assert isinstance(email, EmailMultiAlternatives)
+        return str(email.body), str(email.alternatives[0][0])
+
+    def test_the_email_includes_the_message_text(self) -> None:
+        mail.outbox.clear()
+        self.send(self.borrower, "Free Saturday?\nI can't do Sunday.")
+
+        text, html = self.sent_email_bodies()
+        self.assertIn("Free Saturday?\nI can't do Sunday.", text)
+        self.assertIn("Free Saturday?<br>I can&#x27;t do Sunday.", html)
+
+    def test_markup_in_a_message_is_escaped_in_the_html_email(self) -> None:
+        mail.outbox.clear()
+        self.send(self.borrower, "<b>Free</b> & easy")
+
+        text, html = self.sent_email_bodies()
+        self.assertIn("<b>Free</b> & easy", text)
+        self.assertIn("&lt;b&gt;Free&lt;/b&gt; &amp; easy", html)
+        self.assertNotIn("<b>Free</b>", html)
+
+    def test_the_message_text_is_not_stored_on_the_notification(self) -> None:
+        self.send(self.borrower, "Free Saturday?")
+
+        notification = self.new_message_notifications().get()
+        self.assertTrue(notification.emailed)
+        self.assertNotIn("Free Saturday?", str(notification.data))
+
     def test_a_removed_item_still_produces_a_nudge(self) -> None:
         ChatThread.objects.filter(pk=self.thread.pk).update(item=None)
         self.thread.refresh_from_db()
@@ -3938,6 +3970,7 @@ class NewMessageCoalescingTests(NewMessageFixture):
 
         notification = self.new_message_notifications().get()
         self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Or Sunday?", mail.outbox[0].body)
         self.assertTrue(notification.borrowd_metadata.visible_in_app)
         self.assertEqual(ConversationNudge.objects.count(), 1)
 
