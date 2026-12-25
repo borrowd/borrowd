@@ -3885,6 +3885,8 @@ class NewMessageNotificationTests(NewMessageFixture):
         text, html = self.sent_email_bodies()
         self.assertIn("Free Saturday?\nI can't do Sunday.", text)
         self.assertIn("Free Saturday?<br>I can&#x27;t do Sunday.", html)
+        self.assertIn('/email/logo.png"', html)
+        self.assertIn(reverse("chat-thread-detail", args=[self.thread.pk]), html)
 
     def test_markup_in_a_message_is_escaped_in_the_html_email(self) -> None:
         mail.outbox.clear()
@@ -5128,11 +5130,11 @@ class DisableEmailForOnboardingTypesMigrationTests(TestCase):
 
 
 class MessageEmailTemplatesExtendLayoutTests(TestCase):
-    """Every HTML email template in notifications/messages/ must extend the
-    shared layout.html, or it renders as a bare, unstyled fragment with no
+    """Every HTML email template in notifications/messages/ must extend a
+    shared layout, or it renders as a bare, unstyled fragment with no
     header, logo or footer (see UX audit finding EML-02)."""
 
-    def test_every_html_template_except_layout_extends_the_shared_layout(
+    def test_every_html_template_except_layout_extends_a_shared_layout(
         self,
     ) -> None:
         messages_dir = settings.BASE_DIR / "templates" / "notifications" / "messages"
@@ -5144,9 +5146,9 @@ class MessageEmailTemplatesExtendLayoutTests(TestCase):
                 continue
             with self.subTest(template=template_path.name):
                 source = template_path.read_text()
-                self.assertIn(
-                    '{% extends "notifications/messages/layout.html" %}',
+                self.assertRegex(
                     source,
-                    f"{template_path.name} does not extend the shared layout, "
+                    r'{% extends "(notifications/messages|emails)/layout\.html" %}',
+                    f"{template_path.name} does not extend a shared layout, "
                     "so it will render as an unstyled fragment.",
                 )

@@ -61,12 +61,15 @@ class NotificationStrategy(ABC):
 class EmailNotificationStrategy(NotificationStrategy):
     @staticmethod
     def _template_context(payload: NotificationPayload) -> dict[str, Any]:
-        """The payload's context, plus the message text for a new message.
+        """The payload's context, plus the values only emails need.
 
-        `payload.data.context` is saved on the notification, so the text is
+        `payload.data.context` is saved on the notification, so these are
         added to a copy to avoid storing private messages a second time.
         """
-        context = dict(payload.data.context)
+        context = {
+            **payload.data.context,
+            "logo_url": settings.BASE_URL.rstrip("/") + static("email/logo.png"),
+        }
         target = payload.notification.target
         if payload.notification_type is NotificationType.NEW_MESSAGE and isinstance(
             target, ConversationNudge
