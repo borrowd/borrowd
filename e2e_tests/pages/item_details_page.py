@@ -12,6 +12,9 @@ class ItemDetails:
         self.edit_button = page.get_by_role("link", name="Edit")
         self.yours_badge = page.get_by_text("Yours", exact=True)
 
+        self.message_lender_button = page.get_by_role("button", name="Message lender")
+        self.conversation_group_modal = page.locator("#conversation-group-modal")
+
         # confirm request modal
         self.confirm_requst_modal = page.locator("#form-request-item-modal-search-85")
         self.confirm_requst_modal_heading = self.confirm_requst_modal.get_by_role(
@@ -44,7 +47,7 @@ class ItemDetails:
         return self.page.get_by_role("heading", name=name)
 
     def category(self, name: str):
-        return self.page.get_by_text(name)
+        return self.page.get_by_text(name, exact=True)
 
     def item_description_text(self, text: str):
         return self.page.get_by_text(text, exact=True)
@@ -52,6 +55,20 @@ class ItemDetails:
     def click_edit(self):
         expect(self.edit_button).to_be_visible()
         self.edit_button.click()
+
+    def message_lender(self):
+        """Start a conversation, filing it under the first group if asked.
+
+        The page only asks when the two users share several groups.
+        """
+        expect(self.message_lender_button).to_be_visible()
+        must_choose_group = self.conversation_group_modal.count() > 0
+        self.message_lender_button.click()
+        if must_choose_group:
+            self.conversation_group_modal.get_by_role("combobox").select_option(index=1)
+            self.conversation_group_modal.get_by_role(
+                "button", name="Start conversation"
+            ).click()
 
     def expect_opened(self):
         expect(self.page).to_have_url(re.compile(r"/items/\d+/?(\?.*)?$"))

@@ -257,7 +257,7 @@ run the tests from `e2e_tests/`:
 
 ```
 docker compose up -d db
-export DJANGO_SETTINGS_MODULE=borrowd.config.ci.django DJANGO_SECRET_KEY=local DEBUG=True
+export DJANGO_SETTINGS_MODULE=borrowd.config.ci.django DJANGO_SECRET_KEY=local DEBUG=True MESSAGING_ENABLED=True
 npm run build
 uv run manage.py collectstatic --noinput
 uv run manage.py migrate
@@ -270,6 +270,9 @@ cd e2e_tests
 pip install -r requirements.txt && playwright install chromium
 E2E_MODE=ephemeral pytest -m regression --reruns 0
 ```
+
+The server needs `MESSAGING_ENABLED=True`: messaging is off by default, and the
+messaging and borrowing tests open conversations.
 
 New user-facing functionality should come with an end-to-end test of its main
 path in the same pull request; edge cases belong in unit tests. If you change

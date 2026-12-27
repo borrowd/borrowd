@@ -206,6 +206,7 @@ jobs:
       DJANGO_SECRET_KEY: ci-not-a-real-secret
       BORROWD_BETA_ENABLED: "False"
       DEBUG: "True"
+      MESSAGING_ENABLED: "True"
       DB_NAME: borrowd
       DB_USER: borrowd
       DB_PASSWORD: borrowd
