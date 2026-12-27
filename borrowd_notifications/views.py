@@ -11,12 +11,14 @@ from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from notifications.models import Notification
 
 from borrowd.util import is_safe_back_url
+from borrowd_badges.models import UserBadge
 from borrowd_community_requests.models import CommunityRequest
 from borrowd_groups.models import BorrowdGroup, Membership
 from borrowd_items.models import Item
@@ -105,8 +107,7 @@ def app_channel_qs(qs: QuerySet[Notification]) -> QuerySet[Notification]:
 
     Also prefetches action_object (a GenericForeignKey, so a plain
     select_related/prefetch_related can't cover it): every notify.send()
-    call sets it to an Item, Membership, BorrowdGroup, or CommunityRequest
-    (see signals.py), and display helpers read it for every row on the
+    call sets it to one of the models listed below (see signals.py), and display helpers read it for every row on the
     page, so without this each row costs its own query.
     """
     return qs.filter(borrowd_metadata__visible_in_app=True).prefetch_related(
@@ -120,6 +121,7 @@ def app_channel_qs(qs: QuerySet[Notification]) -> QuerySet[Notification]:
                 BorrowdGroup.objects.all(),
                 CommunityRequest.objects.select_related("requester"),
                 ChatThread.objects.all(),
+                UserBadge.objects.all(),
             ],
         )
     )
@@ -183,10 +185,13 @@ def _notification_message_parts(
 
 def _notification_action_object(
     notification: Notification,
-) -> Item | Membership | BorrowdGroup | CommunityRequest | ChatThread | None:
+) -> (
+    Item | Membership | BorrowdGroup | CommunityRequest | ChatThread | UserBadge | None
+):
     action_object = notification.action_object
     if isinstance(
-        action_object, (Item, Membership, BorrowdGroup, CommunityRequest, ChatThread)
+        action_object,
+        (Item, Membership, BorrowdGroup, CommunityRequest, ChatThread, UserBadge),
     ):
         return action_object
     return None
@@ -197,8 +202,8 @@ def _notification_action_url(notification: Notification) -> str | None:
     action_object set by notify.send() calls across the app (see signals.py
     in this app, borrowd_groups, and borrowd_users/services.py): an Item
     goes to its detail page, a Membership or BorrowdGroup to the group's
-    detail page, and a CommunityRequest (COMMUNITY_REQUEST_POSTED) to the
-    community requests list.
+    detail page, a CommunityRequest (COMMUNITY_REQUEST_POSTED) to the
+    community requests list, and a UserBadge to the profile that shows it.
     """
     if notification.verb == NotificationType.ITEM_ADDED_NEEDS_GROUP.value:
         return reverse("borrowd_groups:group-create")
@@ -235,6 +240,8 @@ def _notification_action_url(notification: Notification) -> str | None:
     if isinstance(action_object, ChatThread):
         # Archived conversations remain readable by their participants.
         return reverse("chat-thread-detail", kwargs={"pk": action_object.pk})
+    if isinstance(action_object, UserBadge):
+        return reverse("profile")
     return None
 
 
@@ -278,6 +285,8 @@ def _notification_avatar_content(notification: Notification) -> str | None:
         return _membership_avatar_url(notification, action_object)
     if isinstance(action_object, BorrowdGroup):
         return _group_avatar_url(action_object)
+    if isinstance(action_object, UserBadge):
+        return static(f"badges/{action_object.badge}.png")
     return None
 
 

@@ -141,6 +141,17 @@ NOTIFICATION_CATEGORIES: list[dict[str, Any]] = [
         ],
     },
     {
+        "name": "Badges",
+        "slug": "badges",
+        "icon": "trophy",
+        "description": "When you earn a new badge for your profile.",
+        "always_sent": [],
+        "included": [],
+        "types": [
+            (NotificationType.BADGE_EARNED, "New badge earned"),
+        ],
+    },
+    {
         "name": "Onboarding",
         "slug": "onboarding",
         "icon": "sparkles",

@@ -15,6 +15,7 @@ from django.urls import reverse
 # from .base.models import AbstractNotification
 from notifications.models import Notification
 
+from borrowd_badges.models import UserBadge
 from borrowd_community_requests.models import CommunityRequest
 from borrowd_groups.models import BorrowdGroup, Membership
 from borrowd_items.models import (
@@ -38,7 +39,8 @@ from borrowd_users.models import BorrowdUser
            borrowd_users/services.py.
         4. Add matching email body templates at
            templates/notifications/messages/<notification_type>.html and .txt.
-           The filename is the lowercase NotificationType member name.
+           The filename is the lowercase NotificationType member name. Types in
+           NotificationType.email_excluded_types() don't need them.
         5. Add the type and its inbox title to one category in
            NOTIFICATION_CATEGORIES in borrowd_notifications/preferences.py, and
            extend that category's "included" list if the type isn't covered.
@@ -112,6 +114,9 @@ class NotificationType(models.TextChoices):
     GIVEAWAY_REQUEST_DECLINED = "GIVEAWAY_REQUEST_DECLINED"
     GIVEAWAY_COMPLETED = "GIVEAWAY_COMPLETED"
 
+    # Badges
+    BADGE_EARNED = "BADGE_EARNED"
+
     @classmethod
     def mandatory_types(cls) -> "frozenset[NotificationType]":
         return frozenset(
@@ -129,8 +134,8 @@ class NotificationType(models.TextChoices):
     @classmethod
     def email_excluded_types(cls) -> "frozenset[NotificationType]":
         """Types that never go out over email, regardless of the user's
-        preference — the onboarding nudges are in-app-only prompts, not
-        the kind of thing worth an email alert.
+        preference — the onboarding nudges and badge awards are not the
+        kind of thing worth an email alert.
         """
         return _EMAIL_EXCLUDED_TYPES
 
@@ -345,6 +350,13 @@ class NotificationType(models.TextChoices):
                     + reverse("item-detail", args=[fulfilled_item.pk]),
                 }
             )
+        elif isinstance(notification.target, UserBadge):
+            context.update(
+                {
+                    "badge_name": notification.target.get_badge_display(),
+                    "profile_url": settings.BASE_URL.rstrip("/") + reverse("profile"),
+                }
+            )
         elif isinstance(notification.target, AvailabilitySubscription):
             subscription: AvailabilitySubscription = notification.target
             base_url = settings.BASE_URL.rstrip("/")
@@ -378,6 +390,7 @@ _EMAIL_EXCLUDED_TYPES: "frozenset[NotificationType]" = frozenset(
         NotificationType.GROUP_CREATED_NEEDS_PHOTO,
         NotificationType.PHOTO_ADDED_NEEDS_INVITES,
         NotificationType.GROUP_JOINED_NEEDS_ITEM,
+        NotificationType.BADGE_EARNED,
     }
 )
 
@@ -415,6 +428,7 @@ _MESSAGE_TEMPLATES: dict[NotificationType, str] = {
     NotificationType.GROUP_CREATED_NEEDS_PHOTO: "Great job creating {group_name}! Add a photo to your profile to help your friends recognize you.",
     NotificationType.PHOTO_ADDED_NEEDS_INVITES: "Great job adding a photo! Now invite friends to join {group_name}.",
     NotificationType.GROUP_JOINED_NEEDS_ITEM: "Add your first item to start sharing with {group_name}.",
+    NotificationType.BADGE_EARNED: "Congratulations! You earned the {badge_name} badge.",
 }
 
 

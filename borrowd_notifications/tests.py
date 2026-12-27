@@ -2090,7 +2090,7 @@ class NotificationCategoriesTests(TestCase):
     def test_rows_are_in_display_order(self) -> None:
         self.assertEqual(
             [cat["slug"] for cat in NOTIFICATION_CATEGORIES],
-            ["loans", "availability", "messages", "groups", "onboarding"],
+            ["loans", "availability", "messages", "groups", "badges", "onboarding"],
         )
 
     def test_rows_with_required_types_list_them_as_always_sent(self) -> None:
