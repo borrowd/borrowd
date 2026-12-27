@@ -11,6 +11,7 @@ from borrowd_permissions.models import ItemOLP
 from borrowd_users.request import get_authenticated_user
 
 from .models import Item, ItemCategory
+from .search import search_items
 
 
 def _groups_queryset(request: HttpRequest | None) -> QuerySet[BorrowdGroup]:
@@ -47,9 +48,7 @@ class ItemFilter(FilterSet):  # type: ignore[misc]
     ) -> QuerySet[Item]:
         if not value:
             return queryset
-        return queryset.filter(
-            Q(name__icontains=value) | Q(description__icontains=value)
-        )
+        return search_items(queryset, value)
 
     def filter_by_categories(
         self, queryset: QuerySet[Item], name: str, value: Any
