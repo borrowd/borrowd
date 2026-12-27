@@ -63,10 +63,12 @@ from .models import (
     NotificationType,
     PushSubscription,
 )
-from .views import (
+from .preferences import (
     NOTIFICATION_CATEGORIES,
     _build_preferences_context,
     _get_notification_icon,
+)
+from .views import (
     _notification_action_url,
     _notification_avatar_content,
     app_channel_qs,
