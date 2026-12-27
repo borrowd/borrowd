@@ -6,7 +6,7 @@ Item 404s, and a participant who left the Item's group keeps the conversation bu
 loses the Item. A removed Item still shows its name and photo, muted.
 {% endcomment %}
 
-{% load static i18n %}
+{% load static i18n attribute_filters %}
 
 {% translate "Item image" as item_image_alt %}
 {% translate "Item unavailable" as item_unavailable %}
@@ -16,13 +16,13 @@ loses the Item. A removed Item still shows its name and photo, muted.
     {% if item_url %}
         <a href="{{ item_url }}" class="block shrink-0">
             <img src="{{ item_thumbnail_url|default:fallback_image }}"
-                 alt="{{ item_name|default:item_image_alt }}"
+                 alt="{{ item_name|default:item_image_alt|escape_quotes }}"
                  loading="lazy"
                  class="h-12 w-12 rounded-lg object-cover {% if item_removed %}opacity-60 grayscale{% endif %}" />
         </a>
     {% else %}
         <img src="{{ item_thumbnail_url|default:fallback_image }}"
-             alt="{{ item_name|default:item_image_alt }}"
+             alt="{{ item_name|default:item_image_alt|escape_quotes }}"
              loading="lazy"
              class="h-12 w-12 shrink-0 rounded-lg object-cover {% if item_removed %}opacity-60 grayscale{% endif %}" />
     {% endif %}

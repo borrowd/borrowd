@@ -43,9 +43,9 @@
             {% csrf_token %}
         </form>
         <c-modal modal_id="reset-invite-link-modal"
-                 modal_title="{% translate 'Reset the invite link?' %}"
-                 cancel_button_text="{% translate 'Cancel' %}"
-                 confirm_button_text="{% translate 'Reset link' %}"
+                 modal_title="{{ _("Reset the invite link?") |force_escape }}"
+                 cancel_button_text="{{ _("Cancel") |force_escape }}"
+                 confirm_button_text="{{ _("Reset link") |force_escape }}"
                  confirm_submit_form_id="reset-invite-link-form"
                  button_layout="end"
                  cancel_button_class="btn btn-ghost font-semibold"

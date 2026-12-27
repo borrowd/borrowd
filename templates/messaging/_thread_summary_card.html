@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n attribute_filters %}
 
 {% comment %}
 Parameters:
@@ -23,7 +23,7 @@ Parameters:
     {% if show_item %}
         {% static 'items/categories/logo-tools.png' as fallback_image %}
         <img src="{{ item_thumbnail_url|default:fallback_image }}"
-             alt="{{ item_name|default:item_image_alt }}"
+             alt="{{ item_name|default:item_image_alt|escape_quotes }}"
              loading="lazy"
              class="h-12 w-12 shrink-0 rounded-lg object-cover {% if item_removed %}opacity-60 grayscale{% endif %}" />
     {% endif %}

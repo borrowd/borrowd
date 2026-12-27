@@ -40,14 +40,14 @@ own legend adds space above it that the other sides don't have. #}
 
     <form method="post"
           class="flex flex-col gap-4"
-          aria-label="{% trans 'Log in' %}">
+          aria-label="{{ _("Log in") |force_escape }}">
         {% csrf_token %}
         {{ redirect_field }}
         {% for field in form.hidden_fields %}
             {{ field }}
         {% endfor %}
 
-        <c-form.field label="{% trans 'Email' %}"
+        <c-form.field label="{{ _("Email") |force_escape }}"
                       type="email"
                       name="login"
                       id="id_login"
@@ -58,7 +58,7 @@ own legend adds space above it that the other sides don't have. #}
         the fieldset/legend's own built-in padding already supplies the target
         spacing from the field above #}
         <div class="-mt-4">
-            <c-form.field label="{% trans 'Password' %}"
+            <c-form.field label="{{ _("Password") |force_escape }}"
                           type="password"
                           name="password"
                           id="id_password"

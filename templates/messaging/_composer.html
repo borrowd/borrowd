@@ -25,12 +25,12 @@ See messaging/_poll.html and messaging/_composer_archived.html. #}
         {% csrf_token %}
         <c-form.textarea name="body"
                          id="chat-composer-body"
-                         label="{% translate 'Message' %}"
+                         label="{{ _("Message") |force_escape }}"
                          hide_label="true"
                          rows="2"
                          max_length="{{ message_body_max_length }}"
                          required="true"
-                         placeholder="{% translate 'Write a message' %}">
+                         placeholder="{{ _("Write a message") |force_escape }}">
             <c-slot name="send_action">
                 <button type="submit" class="btn btn-primary">
                     {% translate "Send" %}
@@ -69,9 +69,9 @@ See messaging/_poll.html and messaging/_composer_archived.html. #}
         </form>
 
         <c-modal modal_id="close-conversation-modal"
-                 modal_title="{% translate 'Close conversation?' %}"
-                 cancel_button_text="{% translate 'Cancel' %}"
-                 confirm_button_text="{% translate 'Close conversation' %}"
+                 modal_title="{{ _("Close conversation?") |force_escape }}"
+                 cancel_button_text="{{ _("Cancel") |force_escape }}"
+                 confirm_button_text="{{ _("Close conversation") |force_escape }}"
                  confirm_submit_form_id="close-conversation-form"
                  confirm_button_class="btn btn-error btn-soft font-semibold">
             <p>

@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n attribute_filters %}
 
 {% comment %}
 Item Card Component
@@ -46,13 +46,13 @@ Parameters:
             <div class="w-1/2 shrink-0">
                 {% if is_removed %}
                     <img src="{{ image|default:'/static/items/categories/logo-tools.png' }}"
-                         alt="{{ name|default:item_image_alt }}"
+                         alt="{{ name|default:item_image_alt|escape_quotes }}"
                          loading="lazy"
                          class="w-full aspect-square object-cover rounded-md" />
                 {% else %}
                     <a href="{% url 'item-detail' pk %}">
                         <img src="{{ image|default:'/static/items/categories/logo-tools.png' }}"
-                             alt="{{ name|default:item_image_alt }}"
+                             alt="{{ name|default:item_image_alt|escape_quotes }}"
                              loading="lazy"
                              class="w-full aspect-square object-cover rounded-md" />
                     </a>

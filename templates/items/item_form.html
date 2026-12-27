@@ -1,6 +1,6 @@
 {% extends "items/layout.html" %}
 
-{% load heroicons i18n %}
+{% load heroicons i18n attribute_filters %}
 
 {% comment %}
     This template is used for both creating and editing.
@@ -55,7 +55,7 @@
                             <c-form.category-picker :field="field"
                                                     modal_id="item-category-modal"
                                                     multiple
-                                                    confirm_button_text="{% translate 'Select categories' %}" />
+                                                    confirm_button_text="{{ _("Select categories") |force_escape }}" />
                         {% elif field.name == "listing_type" %}
                             {# Lend | Give away radio cards. Selection state mirrors the
                                category/group-sharing pickers above: an Alpine x-data scope
@@ -215,7 +215,7 @@
                                 <div class="border border-base-100 rounded flex flex-col items-center pb-2 overflow-hidden w-full max-w-[96px]">
                                     <div class="w-full aspect-square overflow-hidden rounded-t">
                                         <img src="{{ photo.image.url }}"
-                                             alt="{% blocktranslate with name=view.object.name number=forloop.counter %}{{ name }} photo {{ number }}{% endblocktranslate %}"
+                                             alt="{% filter escape_quotes %}{% blocktranslate with name=view.object.name number=forloop.counter %}{{ name }} photo {{ number }}{% endblocktranslate %}{% endfilter %}"
                                              class="w-full h-full object-cover" />
                                     </div>
                                     <button type="button"
@@ -232,7 +232,7 @@
                                 <div class="border border-dashed border-base-content/30 rounded flex flex-col items-center pb-2 overflow-hidden w-full max-w-[96px] relative">
                                     <div class="relative w-full aspect-square overflow-hidden rounded-t">
                                         <img :src="preview"
-                                             alt="{% translate "Pending upload" %}"
+                                             alt="{{ _("Pending upload") |force_escape }}"
                                              class="w-full h-full object-cover" />
                                         <span x-show="isSubmitting"
                                               x-cloak

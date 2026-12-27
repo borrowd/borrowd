@@ -42,8 +42,8 @@
                 </legend>
                 <c-form.category-picker :field="form.category"
                                         modal_id="community-request-category-modal"
-                                        modal_title="{% translate 'Select a category' %}"
-                                        confirm_button_text="{% translate 'Select category' %}" />
+                                        modal_title="{{ _("Select a category") |force_escape }}"
+                                        confirm_button_text="{{ _("Select category") |force_escape }}" />
 
                 {% if form.category.errors %}
                     <div class="label pt-1">

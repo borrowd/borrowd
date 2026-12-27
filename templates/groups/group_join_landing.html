@@ -10,7 +10,7 @@
     <div class="flex flex-col items-center gap-3 mb-1 md:mb-2">
         <div class="w-64 short-screen:w-44 very-short-screen:hidden aspect-[714/523] overflow-hidden">
             <img src="{% static 'auth/landing-page-img.png' %}"
-                 alt="{% translate "Borrow'd illustration" %}"
+                 alt="{{ _("Borrow'd illustration") |force_escape }}"
                  class="w-[105.04%] max-w-none -translate-x-[3.47%] -translate-y-[10.93%]" />
         </div>
 

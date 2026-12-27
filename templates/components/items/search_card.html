@@ -17,7 +17,7 @@ Parameters:
 - person_name: Name shown in status banner (for requested/reserved/borrowed)
 - time_ago: Human-readable elapsed time (e.g. "2 hours")
 {% endcomment %}
-{% load static i18n %}
+{% load static i18n attribute_filters %}
 
 {% translate "Item image" as item_image_alt %}
 
@@ -71,7 +71,7 @@ Parameters:
         <div class="shrink-0 w-20 h-20 overflow-hidden rounded">
             {% static 'items/categories/logo-tools.png' as fallback_image %}
             <img src="{{ image|default:fallback_image }}"
-                 alt="{{ name|default:item_image_alt }}"
+                 alt="{{ name|default:item_image_alt|escape_quotes }}"
                  loading="lazy"
                  class="w-full h-full object-cover" />
         </div>

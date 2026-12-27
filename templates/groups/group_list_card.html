@@ -1,4 +1,4 @@
-{% load heroicons i18n %}
+{% load heroicons i18n attribute_filters %}
 
 <div id="groups-card-container"
      class="rounded-2xl shadow-md bg-white overflow-hidden">
@@ -20,7 +20,7 @@
                 {% if membership.group.banner %}
                     <img class="w-full h-full object-cover"
                          src="{{ membership.group.banner.url }}"
-                         alt="{% blocktranslate with name=membership.group.name %}{{ name }} banner{% endblocktranslate %}" />
+                         alt="{% filter escape_quotes %}{% blocktranslate with name=membership.group.name %}{{ name }} banner{% endblocktranslate %}{% endfilter %}" />
                 {% else %}
                     <div class="w-full h-full bg-gray-200 flex items-center justify-center">
                         {% heroicon_outline "user-group" class="w-6 h-6 text-gray-400" stroke_width=2 %}
@@ -88,7 +88,7 @@
             {% load static %}
 
             <img src="{% static 'groups/Groups_2.PNG' %}"
-                 alt="{% translate 'Create a group' %}"
+                 alt="{{ _("Create a group") |force_escape }}"
                  class="w-72 h-auto" />
             <p class="text-base text-base-content text-center leading-normal">
                 {% translate "Add a group to start sharing and borrowing items" %}

@@ -21,9 +21,9 @@
             </button>
 
             <c-modal modal_id="conversation-group-modal"
-                     modal_title="{% translate 'Choose a group' %}"
-                     cancel_button_text="{% translate 'Cancel' %}"
-                     confirm_button_text="{% translate 'Start conversation' %}"
+                     modal_title="{{ _("Choose a group") |force_escape }}"
+                     cancel_button_text="{{ _("Cancel") |force_escape }}"
+                     confirm_button_text="{{ _("Start conversation") |force_escape }}"
                      confirm_submit_form_id="open-conversation-form"
                      button_layout="equal">
                 <form id="open-conversation-form"
