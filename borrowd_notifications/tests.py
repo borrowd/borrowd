@@ -5316,31 +5316,56 @@ class NativePushDeliveryTests(TestCase):
             payload.data.channels[ChannelType.PUSH].status, NotificationState.SUCCESS
         )
 
-    def test_stale_tokens_are_deleted(self) -> None:
+    def test_stale_tokens_are_deleted_without_counting_as_failures(self) -> None:
+        """An uninstalled app isn't a delivery failure, so it doesn't raise (and
+        doesn't create a Sentry event); the user just has nowhere left to deliver to."""
         mismatched = DeviceToken.objects.create(
             user=self.user, token="other-project-token", platform=DevicePlatform.IOS
         )
 
-        with self.assertRaises(RuntimeError):
-            self._send(
-                [
-                    _fcm_result(messaging.UnregisteredError("app uninstalled")),
-                    _fcm_result(messaging.SenderIdMismatchError("wrong project")),
-                ]
-            )
+        payload, _, _ = self._send(
+            [
+                _fcm_result(messaging.UnregisteredError("app uninstalled")),
+                _fcm_result(messaging.SenderIdMismatchError("wrong project")),
+            ]
+        )
 
         self.assertFalse(DeviceToken.objects.filter(pk=self.device.pk).exists())
         self.assertFalse(DeviceToken.objects.filter(pk=mismatched.pk).exists())
+        self.assertEqual(
+            payload.data.channels[ChannelType.PUSH].status,
+            NotificationState.NOT_SUBSCRIBED,
+        )
 
-    def test_tokens_fcm_rejects_as_invalid_are_deleted(self) -> None:
-        """A malformed token can never succeed, so keeping it would fail every
-        notification to this user forever."""
-        with self.assertRaises(RuntimeError):
+    def test_stale_token_alongside_a_delivered_one_is_a_clean_success(self) -> None:
+        DeviceToken.objects.create(
+            user=self.user, token="uninstalled-token", platform=DevicePlatform.IOS
+        )
+
+        payload, _, _ = self._send(
+            [
+                _fcm_result(),
+                _fcm_result(messaging.UnregisteredError("app uninstalled")),
+            ]
+        )
+
+        result = payload.data.channels[ChannelType.PUSH]
+        self.assertEqual(result.status, NotificationState.SUCCESS)
+        self.assertIsNone(result.partial_errors)
+
+    def test_tokens_fcm_rejects_as_invalid_are_kept_and_logged(self) -> None:
+        """FCM also returns InvalidArgumentError for a malformed message, so
+        deleting on it could wipe every recipient's token."""
+        with (
+            patch("borrowd_notifications.channels.logger") as mock_logger,
+            self.assertRaises(RuntimeError),
+        ):
             self._send(
                 [_fcm_result(firebase_exceptions.InvalidArgumentError("bad token"))]
             )
 
-        self.assertFalse(DeviceToken.objects.filter(pk=self.device.pk).exists())
+        self.assertTrue(DeviceToken.objects.filter(pk=self.device.pk).exists())
+        mock_logger.warning.assert_called_once()
 
     @override_settings(FIREBASE_CREDENTIALS_JSON="not valid json")
     def test_unusable_firebase_key_is_reported_once(self) -> None:
@@ -5380,6 +5405,11 @@ class NativePushDeliveryTests(TestCase):
         self.assertEqual(len(result.partial_errors or []), 1)
 
     def test_all_targets_failing_marks_the_channel_error(self) -> None:
+        """When the whole FCM call fails, the error is recorded once rather than
+        repeated per device, and the tokens are kept."""
+        DeviceToken.objects.create(
+            user=self.user, token="second-device", platform=DevicePlatform.IOS
+        )
         payload = self._payload()
         with (
             patch(
@@ -5390,9 +5420,31 @@ class NativePushDeliveryTests(TestCase):
         ):
             PUSHNotificationStrategy().send(payload)
 
-        self.assertEqual(
-            payload.data.channels[ChannelType.PUSH].status, NotificationState.ERROR
-        )
+        result = payload.data.channels[ChannelType.PUSH]
+        self.assertEqual(result.status, NotificationState.ERROR)
+        self.assertEqual(result.error, "FCM unreachable")
+        self.assertEqual(DeviceToken.objects.filter(user=self.user).count(), 2)
+
+    def test_gone_browser_subscription_is_deleted_without_counting_as_failure(
+        self,
+    ) -> None:
+        self._add_web_subscription()
+        gone = WebPushException("gone", response=MagicMock(status_code=410))
+
+        payload = self._payload()
+        with (
+            patch("borrowd_notifications.channels.webpush", side_effect=gone),
+            patch(
+                "borrowd_notifications.channels.messaging.send_each",
+                return_value=messaging.BatchResponse([_fcm_result()]),
+            ),
+        ):
+            PUSHNotificationStrategy().send(payload)
+
+        self.assertFalse(PushSubscription.objects.filter(user=self.user).exists())
+        result = payload.data.channels[ChannelType.PUSH]
+        self.assertEqual(result.status, NotificationState.SUCCESS)
+        self.assertIsNone(result.partial_errors)
 
     @override_settings(FIREBASE_CREDENTIALS_JSON="")
     def test_missing_firebase_credentials_still_sends_web_push(self) -> None:

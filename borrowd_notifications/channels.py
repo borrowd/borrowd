@@ -2,7 +2,7 @@ import json
 import logging
 import threading
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -34,16 +34,31 @@ _FCM_TIMEOUT_SECONDS = 5
 _FIREBASE_APP_NAME = "borrowd"
 
 # FCM errors that mean the token will never work (app uninstalled, token
-# rotated, issued by a different Firebase project, or not a token at all), so
-# the row is deleted. InvalidArgumentError can also mean a malformed message,
-# but the message here is a fixed title/body/url shape covered by tests.
+# rotated, or issued by a different Firebase project), so the row is deleted.
+# InvalidArgumentError isn't one: FCM returns it for a malformed token but also
+# for a malformed message, and deleting on it would wipe every recipient's
+# token if a message were ever invalid.
 _STALE_FCM_TOKEN_ERRORS = (
     messaging.UnregisteredError,
     messaging.SenderIdMismatchError,
-    firebase_exceptions.InvalidArgumentError,
 )
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class _DeliveryOutcome:
+    """Result of sending to one mechanism's targets.
+
+    removed counts targets that were deleted as permanently gone; they aren't
+    failures, since there's nothing left to deliver to. failed counts the
+    remaining targets that didn't receive the message, and errors describes
+    them (one entry can cover several targets that failed for the same reason).
+    """
+
+    removed: int = 0
+    failed: int = 0
+    errors: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -145,13 +160,15 @@ class PUSHNotificationStrategy(NotificationStrategy):
         title, body, url = self._build_message(payload)
 
         attempts = 0
+        failed = 0
         errors: list[str] = []
         unconfigured: list[str] = []
+        outcomes: list[_DeliveryOutcome] = []
 
         if subscriptions:
             if settings.VAPID_PRIVATE_KEY and settings.VAPID_PUBLIC_KEY:
                 attempts += len(subscriptions)
-                errors += self._send_web_push(subscriptions, title, body, url)
+                outcomes.append(self._send_web_push(subscriptions, title, body, url))
             else:
                 unconfigured.append("VAPID keys not configured")
 
@@ -162,9 +179,14 @@ class PUSHNotificationStrategy(NotificationStrategy):
                 unconfigured.append(str(exc))
             else:
                 attempts += len(devices)
-                errors += self._send_native_push(
-                    devices, title, body, url, firebase_app
+                outcomes.append(
+                    self._send_native_push(devices, title, body, url, firebase_app)
                 )
+
+        for outcome in outcomes:
+            attempts -= outcome.removed
+            failed += outcome.failed
+            errors += outcome.errors
 
         for message in unconfigured:
             # Guard required for channels needing external credentials — see the
@@ -175,14 +197,21 @@ class PUSHNotificationStrategy(NotificationStrategy):
             logger.warning("PUSH channel skipped a delivery mechanism: %s.", message)
 
         if attempts == 0:
-            payload.data._error(channel=ChannelType.PUSH, error="; ".join(unconfigured))
+            if outcomes and not unconfigured:
+                # Every target turned out to be permanently gone and was removed:
+                # nothing failed, the user just has nowhere left to deliver to.
+                payload.data._not_subscribed(channel=ChannelType.PUSH)
+            else:
+                payload.data._error(
+                    channel=ChannelType.PUSH, error="; ".join(unconfigured)
+                )
             return
 
-        if len(errors) == attempts:
+        if failed == attempts:
             error_message = "; ".join(errors)
             payload.data._error(channel=ChannelType.PUSH, error=error_message)
             raise RuntimeError(
-                f"Push delivery failed for {len(errors)} of {attempts} "
+                f"Push delivery failed for {failed} of {attempts} "
                 f"target(s): {error_message}"
             )
 
@@ -216,8 +245,8 @@ class PUSHNotificationStrategy(NotificationStrategy):
     @staticmethod
     def _send_web_push(
         subscriptions: list[PushSubscription], title: str, body: str, url: str
-    ) -> list[str]:
-        """Sends to each browser subscription; returns one error per failure."""
+    ) -> _DeliveryOutcome:
+        """Sends to each browser subscription, deleting ones the vendor says are gone."""
         push_data = json.dumps(
             {
                 "title": title,
@@ -230,7 +259,7 @@ class PUSHNotificationStrategy(NotificationStrategy):
             }
         )
 
-        errors: list[str] = []
+        outcome = _DeliveryOutcome()
         for sub in subscriptions:
             try:
                 webpush(
@@ -244,18 +273,22 @@ class PUSHNotificationStrategy(NotificationStrategy):
                     timeout=_WEBPUSH_TIMEOUT_SECONDS,
                 )
             except WebPushException as exc:
-                errors.append(str(exc))
                 if exc.response is not None and exc.response.status_code in (404, 410):
                     sub.delete()
+                    outcome.removed += 1
+                else:
+                    outcome.failed += 1
+                    outcome.errors.append(str(exc))
             except Exception as exc:
-                errors.append(str(exc))
-        return errors
+                outcome.failed += 1
+                outcome.errors.append(str(exc))
+        return outcome
 
     @staticmethod
     def _send_native_push(
         devices: list[DeviceToken], title: str, body: str, url: str, app: App
-    ) -> list[str]:
-        """Sends to each app install through FCM; returns one error per failure."""
+    ) -> _DeliveryOutcome:
+        """Sends to each app install through FCM, deleting tokens FCM says are gone."""
         messages = [
             messaging.Message(
                 token=device.token,
@@ -268,16 +301,25 @@ class PUSHNotificationStrategy(NotificationStrategy):
         try:
             response = messaging.send_each(messages, app=app)
         except Exception as exc:
-            return [str(exc)] * len(devices)
+            return _DeliveryOutcome(failed=len(devices), errors=[str(exc)])
 
-        errors: list[str] = []
+        outcome = _DeliveryOutcome()
         for device, result in zip(devices, response.responses, strict=True):
             if result.success:
                 continue
-            errors.append(str(result.exception))
             if isinstance(result.exception, _STALE_FCM_TOKEN_ERRORS):
                 device.delete()
-        return errors
+                outcome.removed += 1
+                continue
+            if isinstance(result.exception, firebase_exceptions.InvalidArgumentError):
+                logger.warning(
+                    "FCM rejected a push as invalid; keeping the token (pk=%s): %s",
+                    device.pk,
+                    result.exception,
+                )
+            outcome.failed += 1
+            outcome.errors.append(str(result.exception))
+        return outcome
 
 
 class _FirebaseState:
