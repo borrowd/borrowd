@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 22:50+0000\n"
+"POT-Creation-Date: 2026-12-28 22:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3217,9 +3217,9 @@ msgstr ""
 
 #: templates/web/faq.html
 msgid ""
-"Your email is only shared once a lender accepts your request, at which point "
-"they can see it to help arrange pickup. It's never shared before that, and a "
-"borrower's email is never shared with the lender."
+"If you're lending, your email is shared with the borrower once you accept "
+"their request, so you can arrange pickup. It's never shared before that. If "
+"you're borrowing, your email is never shared with the lender."
 msgstr ""
 
 #: templates/web/faq.html
