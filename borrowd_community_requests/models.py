@@ -13,6 +13,8 @@ from django.db.models import (
     UniqueConstraint,
 )
 from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from borrowd_groups.models import Membership, MembershipStatus
 from borrowd_items.models import Item, ItemCategory
@@ -115,7 +117,9 @@ class CommunityRequest(Model):
             status=MembershipStatus.ACTIVE,
         ).exists():
             raise ValidationError(
-                "You must belong to at least one group to create a community request."
+                _(
+                    "You must belong to at least one group to create a community request."
+                )
             )
 
         active_requests = CommunityRequest.objects.filter(
@@ -128,7 +132,12 @@ class CommunityRequest(Model):
 
         if active_requests.count() >= MAX_ACTIVE_REQUESTS_PER_USER:
             raise ValidationError(
-                f"You can only have {MAX_ACTIVE_REQUESTS_PER_USER} active community requests at a time."
+                ngettext(
+                    "You can only have %(limit)d active community request at a time.",
+                    "You can only have %(limit)d active community requests at a time.",
+                    MAX_ACTIVE_REQUESTS_PER_USER,
+                )
+                % {"limit": MAX_ACTIVE_REQUESTS_PER_USER}
             )
 
     def cancel(self) -> None:

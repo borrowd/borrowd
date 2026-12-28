@@ -10,7 +10,7 @@
         <div class="lg:py-[30px] w-full flex flex-col justify-center items-center self-stretch gap-5 px-[16px] py-[14px] rounded-[4px] shadow-2xl mt-5 bg-white">
             <img class="rounded-full w-20 h-20 object-cover"
                  src="{% if profile_context.profile_image_url %}{{ profile_context.profile_image_url }}{% else %}https://ui-avatars.com/api/?name={{ profile_context.full_name|urlencode }}&background=random{% endif %}"
-                 alt="Profile picture"
+                 alt="{{ _("Profile picture") |force_escape }}"
                  id="avatar-preview"
                  onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
             <span style="display: none"
@@ -21,7 +21,7 @@
                 {{ profile_context.full_name }}
             </div>
             <div class="text-center font-inter text-sm font-normal leading-normal tracking-[-0.5px]">
-                {{ profile_context.bio|default:"This user hasn't added a bio yet." }}
+                {{ profile_context.bio|default:_("This user hasn't added a bio yet.") }}
             </div>
 
             <section class="flex flex-col w-full gap-2">
@@ -48,7 +48,7 @@
                                     {% heroicon_micro stat.icon class=stat.icon_class %}
                                 </div>
                                 <p class="text-xs text-base-content">
-                                    {% trans stat.description %}
+                                    {{ stat.description }}
                                 </p>
                             </div>
                             <p class="text-xl font-semibold leading-none {{ stat.text_class }}">
@@ -61,7 +61,7 @@
             </section>
             {% if profile_context.email %}
                 <div class="text-[#757575]">
-                    <span class="font-semibold">Email:</span> {{ profile_context.email }}
+                    <span class="font-semibold">{% translate "Email:" %}</span> {{ profile_context.email }}
                 </div>
             {% endif %}
         </div>

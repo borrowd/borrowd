@@ -4,7 +4,7 @@
 {% load heroicons %}
 
 {% block head_title %}
-    {{ profile.user.username }}'s profile
+    {% blocktranslate with username=profile.user.username %}{{ username }}'s profile{% endblocktranslate %}
 {% endblock %}
 
 {% block content %}
@@ -84,21 +84,21 @@
                     <div x-show="openDrawer === 'info'"
                          x-collapse
                          class="border-t border-base-300">
-                        <c-form.field label="First name"
+                        <c-form.field label="{{ _("First name") |force_escape }}"
                                       name="{{ form.first_name.html_name }}"
                                       id="{{ form.first_name.id_for_label }}"
                                       type="text"
                                       value="{{ form.first_name.value }}"
                                       errors="{{ form.first_name.errors.0 }}" />
 
-                        <c-form.field label="Last name"
+                        <c-form.field label="{{ _("Last name") |force_escape }}"
                                       name="{{ form.last_name.html_name }}"
                                       id="{{ form.last_name.id_for_label }}"
                                       type="text"
                                       value="{{ form.last_name.value }}"
                                       errors="{{ form.last_name.errors.0 }}" />
 
-                        <c-form.field label="Email"
+                        <c-form.field label="{{ _("Email") |force_escape }}"
                                       name="{{ form.email.html_name }}"
                                       id="{{ form.email.id_for_label }}"
                                       type="email"
@@ -106,11 +106,11 @@
                                       autocomplete="email"
                                       errors="{{ form.email.errors.0 }}" />
 
-                        <c-form.textarea label="About yourself"
+                        <c-form.textarea label="{{ _("About yourself") |force_escape }}"
                                          name="{{ form.bio.html_name }}"
                                          id="{{ form.bio.id_for_label }}"
                                          value="{{ form.bio.value|default:'' }}"
-                                         placeholder="Tell others a bit about yourself"
+                                         placeholder="{{ _("Tell others a bit about yourself") |force_escape }}"
                                          max_length="200"
                                          rows="4"
                                          errors="{{ form.bio.errors.0 }}" />
@@ -154,7 +154,7 @@
                                     {% heroicon_micro stat.icon class=stat.icon_class %}
                                 </div>
                                 <p class="text-xs text-base-content">
-                                    {% trans stat.description %}
+                                    {{ stat.description }}
                                 </p>
                             </div>
                             <p class="text-xl font-semibold leading-none {{ stat.text_class }}">
@@ -199,11 +199,14 @@
         </div>
         <form method="dialog" class="modal-backdrop">
             <button>
-                close
+                {% translate "close" %}
             </button>
         </form>
     </dialog>
 
+    {% translate "An error occurred." as error_text %}
+    {% translate "An error occurred while uploading your profile picture." as upload_error_text %}
+    {% translate "An error occurred while deleting your profile picture." as delete_error_text %}
     <script>
   const imageInput = document.getElementById('id_image');
   const avatarPreview = document.getElementById('avatar-preview');
@@ -281,12 +284,12 @@
           document.dispatchEvent(new CustomEvent('notifications:refresh'));
         } else {
           setAvatarSrc(previousSrc);
-          showToast(data.message || 'An error occurred.', 'error');
+          showToast(data.message || '{{ error_text|escapejs }}', 'error');
         }
       })
       .catch(function () {
         setAvatarSrc(previousSrc);
-        showToast('An error occurred while uploading your profile picture.', 'error');
+        showToast('{{ upload_error_text|escapejs }}', 'error');
       })
       .finally(function () { imageInput.value = ''; });
     });
@@ -312,10 +315,10 @@
         if (imageInput) imageInput.value = '';
         showToast(data.message);
       } else {
-        showToast(data.message || 'An error occurred.', 'error');
+        showToast(data.message || '{{ error_text|escapejs }}', 'error');
       }
     })
-    .catch(function () { showToast('An error occurred while deleting your profile picture.', 'error'); })
+    .catch(function () { showToast('{{ delete_error_text|escapejs }}', 'error'); })
     .finally(function () { modal.close(); });
   }
     </script>

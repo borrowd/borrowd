@@ -4,6 +4,7 @@ from allauth.account.models import EmailAddress
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from notifications.signals import notify
 
 from borrowd_groups.models import DepartureReason, Membership, MembershipStatus
@@ -62,8 +63,10 @@ def soft_delete_account(user: BorrowdUser, *, deleted_by: BorrowdUser) -> None:
             party2=user, status__in=_ITEM_IN_HAND_STATUSES
         ).exists():
             raise AccountDeletionBlocked(
-                "You're still holding borrowed items. Return them and wait for the "
-                "owner to confirm before deleting your account."
+                _(
+                    "You're still holding borrowed items. Return them and wait for the "
+                    "owner to confirm before deleting your account."
+                )
             )
 
         _cancel_open_transactions(user, deleted_by)

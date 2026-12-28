@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 03:03+0000\n"
+"POT-Creation-Date: 2026-12-28 23:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,6 +20,29 @@ msgstr ""
 #: borrowd/config/base.py
 msgid "English"
 msgstr ""
+
+#: borrowd/validators.py
+#, python-format
+msgid "File size must be under %(max_size)s. Your file is %(size)s."
+msgstr ""
+
+#: borrowd/validators.py
+#, python-format
+msgid "Image dimensions are too large. Max is %(max)d megapixel."
+msgid_plural "Image dimensions are too large. Max is %(max)d megapixels."
+msgstr[0] ""
+msgstr[1] ""
+
+#: borrowd/validators.py
+#, python-format
+msgid ""
+"Image dimensions are too large (%(width)dx%(height)dpx). Max is %(max)d "
+"megapixel."
+msgid_plural ""
+"Image dimensions are too large (%(width)dx%(height)dpx). Max is %(max)d "
+"megapixels."
+msgstr[0] ""
+msgstr[1] ""
 
 #: borrowd_badges/models.py
 msgid "Sharing is Caring"
@@ -53,6 +76,18 @@ msgstr ""
 msgid "Return 3 borrowed items with no disputes."
 msgstr ""
 
+#: borrowd_beta/forms.py
+msgid "Code must be 7 uppercase letters/numbers."
+msgstr ""
+
+#: borrowd_beta/forms.py
+msgid "Invalid beta code."
+msgstr ""
+
+#: borrowd_beta/forms.py
+msgid "Beta code usage limit reached."
+msgstr ""
+
 #: borrowd_community_requests/forms.py borrowd_items/forms.py
 msgid "Item name"
 msgstr ""
@@ -73,6 +108,17 @@ msgstr ""
 msgid "You already have an open request for this item in that category."
 msgstr ""
 
+#: borrowd_community_requests/models.py
+msgid "You must belong to at least one group to create a community request."
+msgstr ""
+
+#: borrowd_community_requests/models.py
+#, python-format
+msgid "You can only have %(limit)d active community request at a time."
+msgid_plural "You can only have %(limit)d active community requests at a time."
+msgstr[0] ""
+msgstr[1] ""
+
 #: borrowd_community_requests/views.py
 #: templates/community_requests/communityrequest_form.html
 #: templates/community_requests/communityrequest_list.html
@@ -85,7 +131,7 @@ msgid "Your request is posted. We'll let you know if someone responds."
 msgstr ""
 
 #: borrowd_community_requests/views.py borrowd_groups/views.py
-#: borrowd_messaging/views.py
+#: borrowd_messaging/views.py borrowd_users/views.py
 msgid "All"
 msgstr ""
 
@@ -711,6 +757,7 @@ msgid "Unable to perform that action on '%(item)s' right now."
 msgstr ""
 
 #: borrowd_items/views.py templates/items/item_form.html
+#: templates/users/inventory.html
 msgid "Add item"
 msgstr ""
 
@@ -858,11 +905,11 @@ msgstr ""
 msgid "This conversation belongs to a request now, so it stays open."
 msgstr ""
 
-#: borrowd_messaging/views.py
+#: borrowd_messaging/views.py borrowd_users/views.py
 msgid "Lending"
 msgstr ""
 
-#: borrowd_messaging/views.py
+#: borrowd_messaging/views.py borrowd_users/views.py
 msgid "Borrowing"
 msgstr ""
 
@@ -892,6 +939,111 @@ msgstr ""
 
 #: borrowd_messaging/views.py
 msgid "No archived borrowing conversations."
+msgstr ""
+
+#: borrowd_users/forms.py templates/users/profile.html
+msgid "Tell others a bit about yourself"
+msgstr ""
+
+#: borrowd_users/forms.py
+msgid "Password must contain both uppercase and lowercase characters."
+msgstr ""
+
+#: borrowd_users/forms.py
+msgid "Email is required."
+msgstr ""
+
+#: borrowd_users/forms.py
+msgid "A user with this email already exists."
+msgstr ""
+
+#: borrowd_users/forms.py
+msgid "Add a little information about yourself! (optional)"
+msgstr ""
+
+#: borrowd_users/forms.py
+msgid ""
+"Your password can't be too similar to your other personal information, must "
+"contain at least 8 characters, can't be a commonly used password, and can't "
+"be entirely numeric."
+msgstr ""
+
+#: borrowd_users/forms.py
+msgid "Enter the same password as before, for verification."
+msgstr ""
+
+#: borrowd_users/forms.py
+msgid "Password is required."
+msgstr ""
+
+#: borrowd_users/forms.py
+msgid "First Name cannot be empty."
+msgstr ""
+
+#: borrowd_users/forms.py
+msgid "Last Name cannot be empty."
+msgstr ""
+
+#: borrowd_users/forms.py
+msgid "Fill a password to change it."
+msgstr ""
+
+#: borrowd_users/services.py
+msgid ""
+"You're still holding borrowed items. Return them and wait for the owner to "
+"confirm before deleting your account."
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "Successful borrows"
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "Successful lends"
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "Items given away"
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "Item returns requested"
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "Past disputes"
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "Profile updated"
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "You deleted your profile picture."
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "No profile picture to delete."
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "Invalid image."
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "Profile photo updated."
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "That username didn't match, so your account was not deleted."
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "Welcome! Your account has been created successfully."
+msgstr ""
+
+#: borrowd_users/views.py
+msgid "Please correct the errors below."
 msgstr ""
 
 #: templates/403.html
@@ -1043,6 +1195,10 @@ msgid ""
 "link below to reset your password."
 msgstr ""
 
+#: templates/account/email/password_reset_key_subject.txt
+msgid "Password Reset"
+msgstr ""
+
 #: templates/account/email/unknown_account_message.html
 msgid "Account not found"
 msgstr ""
@@ -1088,6 +1244,10 @@ msgid "Log in"
 msgstr ""
 
 #: templates/account/login.html
+msgid "Borrow'd illustration"
+msgstr ""
+
+#: templates/account/login.html
 msgid "Welcome!"
 msgstr ""
 
@@ -1100,7 +1260,7 @@ msgstr ""
 
 #: templates/account/login.html templates/account/password_reset.html
 #: templates/account/request_login_code.html templates/account/signup.html
-#: templates/notifications/preferences.html
+#: templates/notifications/preferences.html templates/users/profile.html
 msgid "Email"
 msgstr ""
 
@@ -1124,7 +1284,22 @@ msgstr ""
 
 #: templates/account/password_change.html
 #: templates/account/password_reset_from_key.html
+#: templates/settings/security.html
 msgid "Change password"
+msgstr ""
+
+#: templates/account/password_change.html
+msgid "New password"
+msgstr ""
+
+#: templates/account/password_change.html
+#: templates/account/password_reset_from_key.html
+msgid "Use 8+ characters and upper and lower cases."
+msgstr ""
+
+#: templates/account/password_change.html
+#: templates/account/password_reset_from_key.html
+msgid "Repeat password"
 msgstr ""
 
 #: templates/account/password_reset.html
@@ -1167,14 +1342,6 @@ msgstr ""
 #: templates/account/password_reset_from_key.html
 #: templates/onboarding/step2.html templates/onboarding/step3.html
 msgid "Back"
-msgstr ""
-
-#: templates/account/password_reset_from_key.html
-msgid "Use 8+ characters and upper and lower cases."
-msgstr ""
-
-#: templates/account/password_reset_from_key.html
-msgid "Repeat password"
 msgstr ""
 
 #: templates/account/password_reset_from_key_done.html
@@ -1224,15 +1391,38 @@ msgid ""
 msgstr ""
 
 #: templates/account/signup.html
-msgid "First name"
+msgid "Sign Up"
 msgstr ""
 
 #: templates/account/signup.html
+msgid "Create your account"
+msgstr ""
+
+#: templates/account/signup.html
+msgid ""
+"Using your real name helps others in your communities know who they're "
+"sharing with!"
+msgstr ""
+
+#: templates/account/signup.html templates/users/profile.html
+msgid "First name"
+msgstr ""
+
+#: templates/account/signup.html templates/users/profile.html
 msgid "Last name"
 msgstr ""
 
 #: templates/account/signup.html
 msgid "Confirm password"
+msgstr ""
+
+#: templates/account/signup.html
+msgid ""
+"By continuing registration, you agree to <a href=\"https://borrowd.org/terms-"
+"of-use/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-"
+"info\">Terms of Use</a> and <a href=\"https://borrowd.org/liability-"
+"agreement/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-"
+"info\">Liability Agreement</a>."
 msgstr ""
 
 #: templates/base.html
@@ -1335,6 +1525,7 @@ msgid "Select category"
 msgstr ""
 
 #: templates/community_requests/communityrequest_list.html
+#: templates/users/inventory.html
 msgid "A picture of a watering can with flowers"
 msgstr ""
 
@@ -1888,7 +2079,8 @@ msgstr ""
 msgid "Reserved %(time_ago)s ago"
 msgstr ""
 
-#: templates/components/modal.html
+#: templates/components/modal.html templates/settings/account.html
+#: templates/users/profile.html
 msgid "close"
 msgstr ""
 
@@ -2039,7 +2231,7 @@ msgstr ""
 msgid "Upload picture"
 msgstr ""
 
-#: templates/groups/group_form.html
+#: templates/groups/group_form.html templates/items/item_form.html
 msgid "Choose file"
 msgstr ""
 
@@ -2269,7 +2461,7 @@ msgstr ""
 msgid "Item search"
 msgstr ""
 
-#: templates/includes/header.html
+#: templates/includes/header.html templates/users/inventory.html
 msgid "My inventory"
 msgstr ""
 
@@ -2794,6 +2986,26 @@ msgstr ""
 msgid "Security settings"
 msgstr ""
 
+#: templates/users/inventory.html
+msgid "You have nothing out to lend right now."
+msgstr ""
+
+#: templates/users/inventory.html
+msgid "Add an item to start sharing."
+msgstr ""
+
+#: templates/users/inventory.html
+msgid "You're not borrowing anything right now."
+msgstr ""
+
+#: templates/users/inventory.html
+msgid "Items you request or borrow will show up here."
+msgstr ""
+
+#: templates/users/inventory.html
+msgid "You have no items yet."
+msgstr ""
+
 #: templates/users/profile-deleted.html
 msgid "Account deleted"
 msgstr ""
@@ -2810,6 +3022,11 @@ msgstr ""
 msgid "Back to home"
 msgstr ""
 
+#: templates/users/profile.html
+#, python-format
+msgid "%(username)s's profile"
+msgstr ""
+
 #: templates/users/profile.html templates/users/public-profile.html
 msgid "Profile"
 msgstr ""
@@ -2824,6 +3041,10 @@ msgstr ""
 
 #: templates/users/profile.html
 msgid "Personal information"
+msgstr ""
+
+#: templates/users/profile.html
+msgid "About yourself"
 msgstr ""
 
 #: templates/users/profile.html
@@ -2847,12 +3068,36 @@ msgid ""
 "We advise everyone to have a profile picture so they can identify each other."
 msgstr ""
 
+#: templates/users/profile.html
+msgid "An error occurred."
+msgstr ""
+
+#: templates/users/profile.html
+msgid "An error occurred while uploading your profile picture."
+msgstr ""
+
+#: templates/users/profile.html
+msgid "An error occurred while deleting your profile picture."
+msgstr ""
+
+#: templates/users/public-profile.html
+msgid "Profile picture"
+msgstr ""
+
+#: templates/users/public-profile.html
+msgid "This user hasn't added a bio yet."
+msgstr ""
+
 #: templates/users/public-profile.html
 msgid "Badges"
 msgstr ""
 
 #: templates/users/public-profile.html
 msgid "Platform transparency metrics"
+msgstr ""
+
+#: templates/users/public-profile.html
+msgid "Email:"
 msgstr ""
 
 #: templates/web/faq.html
