@@ -1,6 +1,15 @@
+import importlib
+from typing import Any
+from unittest import mock
+
+from django.apps import apps as live_apps
+from django.conf import settings
+from django.core import mail
 from django.db import IntegrityError
 from django.test import TestCase
-from django.utils import timezone
+from django.urls import reverse
+from django.utils import timezone, translation
+from notifications.models import Notification
 
 from borrowd_groups.models import BorrowdGroup
 from borrowd_items.models import (
@@ -10,6 +19,7 @@ from borrowd_items.models import (
     Transaction,
     TransactionStatus,
 )
+from borrowd_notifications.models import NotificationPreference, NotificationType
 from borrowd_users.models import BorrowdUser
 
 from .models import BADGE_CRITERIA, Badge, UserBadge
@@ -432,3 +442,127 @@ class BackfillBadgesTests(TestCase):
         backfill_badges()
 
         self.assertEqual(UserBadge.objects.filter(user=self.user).count(), 1)
+
+
+class BadgeEarnedNotificationTests(TestCase):
+    """Earning a badge sends its owner one BADGE_EARNED notification."""
+
+    def setUp(self) -> None:
+        self.user = BorrowdUser.objects.create_user(
+            username="earner", email="earner@example.com", password="password"
+        )
+
+    def _notifications(self) -> Any:
+        return Notification.objects.filter(verb=NotificationType.BADGE_EARNED.value)
+
+    def _earn_sharing_is_caring(self) -> None:
+        for i in range(5):
+            _create_item(self.user, name=f"Item {i}")
+        with self.captureOnCommitCallbacks(execute=True):
+            award_sharing_is_caring_if_needed(self.user)
+
+    def test_sent_to_the_user_who_earned_the_badge(self) -> None:
+        self._earn_sharing_is_caring()
+
+        notification = self._notifications().get()
+
+        self.assertEqual(notification.recipient, self.user)
+        self.assertEqual(notification.action_object.badge, Badge.SHARING_IS_CARING)
+
+    def test_not_sent_below_the_threshold(self) -> None:
+        award_sharing_is_caring_if_needed(self.user)
+
+        self.assertFalse(self._notifications().exists())
+
+    def test_not_sent_again_for_a_badge_already_earned(self) -> None:
+        self._earn_sharing_is_caring()
+        award_sharing_is_caring_if_needed(self.user)
+
+        self.assertEqual(self._notifications().count(), 1)
+
+    def test_backfill_sends_nothing(self) -> None:
+        for i in range(5):
+            _create_item(self.user, name=f"Item {i}")
+
+        backfill_badges()
+
+        self.assertTrue(_earned(self.user, Badge.SHARING_IS_CARING))
+        self.assertFalse(self._notifications().exists())
+
+    def test_two_badges_earned_together_both_reach_the_inbox(self) -> None:
+        for i in range(2):
+            BorrowdGroup.objects.create_group(
+                name=f"Group {i}",
+                created_by=self.user,
+                updated_by=self.user,
+                membership_requires_approval=False,
+            )
+        with self.captureOnCommitCallbacks(execute=True):
+            award_local_activist_if_needed(self.user)
+        self._earn_sharing_is_caring()
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("notification-inbox"))
+
+        self.assertContains(response, "Local Activist")
+        self.assertContains(response, "Sharing is Caring")
+
+    def test_inbox_card_shows_the_badge_and_opens_the_profile(self) -> None:
+        self._earn_sharing_is_caring()
+        self.client.force_login(self.user)
+
+        inbox = self.client.get(reverse("notification-inbox"))
+        opened = self.client.post(
+            reverse("notification-open", args=[self._notifications().get().pk])
+        )
+
+        self.assertContains(inbox, "New badge earned")
+        self.assertContains(inbox, "badges/sharing-is-caring.png")
+        self.assertRedirects(opened, reverse("profile"))
+
+    def test_badge_name_is_not_saved_in_the_acting_users_language(self) -> None:
+        # Someone else's action can earn a user a badge, so the language
+        # active at that moment may not be the recipient's.
+        with (
+            mock.patch.object(
+                UserBadge,
+                "get_badge_display",
+                lambda _badge: f"Sharing is Caring ({translation.get_language()})",
+            ),
+            translation.override("sv"),
+        ):
+            self._earn_sharing_is_caring()
+
+        self.assertEqual(
+            self._notifications().get().data["context"]["badge_name"],
+            f"Sharing is Caring ({settings.LANGUAGE_CODE})",
+        )
+
+    def test_no_email_is_sent(self) -> None:
+        self._earn_sharing_is_caring()
+
+        self.assertEqual(mail.outbox, [])
+
+
+class BadgeEarnedPreferenceSeedMigrationTests(TestCase):
+    """Existing users get a preference row for BADGE_EARNED, in-app only."""
+
+    def test_seeds_existing_users_once(self) -> None:
+        user = BorrowdUser.objects.create_user(
+            username="veteran", email="veteran@example.com", password="password"
+        )
+        prefs = NotificationPreference.objects.filter(
+            user=user, notification_type=NotificationType.BADGE_EARNED.value
+        )
+        prefs.delete()
+        migration = importlib.import_module(
+            "borrowd_notifications.migrations.0021_seed_badge_earned_preferences"
+        )
+
+        migration.seed_badge_earned_preferences(live_apps, None)
+        migration.seed_badge_earned_preferences(live_apps, None)
+
+        pref = prefs.get()
+        self.assertTrue(pref.in_app_enabled)
+        self.assertFalse(pref.email_enabled)
+        self.assertFalse(pref.push_enabled)

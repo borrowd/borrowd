@@ -12,6 +12,7 @@ from django.utils import timezone, translation
 from notifications.models import Notification
 from notifications.signals import notify
 
+from borrowd_badges.models import UserBadge
 from borrowd_groups.models import BorrowdGroup, Membership, MembershipStatus
 from borrowd_items.models import Item
 from borrowd_notifications.channels import (
@@ -385,6 +386,18 @@ class NotificationService:
             description="Add an item to share with your group",
         )
         Profile.objects.filter(pk=profile.pk).update(add_item_nudge_sent=True)
+
+    @staticmethod
+    def send_badge_earned(user_badge: UserBadge) -> None:
+        """Tell a user they earned a badge."""
+        notify.send(
+            get_system_user(),
+            recipient=[user_badge.user],
+            verb=NotificationType.BADGE_EARNED.value,
+            action_object=user_badge,
+            target=user_badge,
+            description="You earned a new badge!",
+        )
 
     @classmethod
     def send_pending_digests(cls) -> int:

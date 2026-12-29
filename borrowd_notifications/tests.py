@@ -63,10 +63,12 @@ from .models import (
     NotificationType,
     PushSubscription,
 )
-from .views import (
+from .preferences import (
     NOTIFICATION_CATEGORIES,
     _build_preferences_context,
     _get_notification_icon,
+)
+from .views import (
     _notification_action_url,
     _notification_avatar_content,
     app_channel_qs,
@@ -2088,7 +2090,7 @@ class NotificationCategoriesTests(TestCase):
     def test_rows_are_in_display_order(self) -> None:
         self.assertEqual(
             [cat["slug"] for cat in NOTIFICATION_CATEGORIES],
-            ["loans", "availability", "messages", "groups", "onboarding"],
+            ["loans", "availability", "messages", "groups", "badges", "onboarding"],
         )
 
     def test_rows_with_required_types_list_them_as_always_sent(self) -> None:
