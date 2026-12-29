@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 from django.db.models import Model
 from django.http import HttpRequest
 from django.urls import Resolver404, resolve
+from django.utils.http import url_has_allowed_host_and_scheme
 
 logger = logging.getLogger(__name__)
 
@@ -41,27 +42,24 @@ BROWSABLE_BACK_TARGETS = frozenset(
 )
 
 
-def is_safe_back_url(url: str, request: HttpRequest) -> bool:
+def is_safe_redirect_url(url: str, request: HttpRequest) -> bool:
     """
-    True if `url` is safe to use as a back-button target: a relative path,
-    or an absolute URL whose host matches the current request's host.
+    True if `url` is safe to send someone to: a relative path, or an absolute
+    URL whose host matches the current request's host.
     Blocks open-redirect targets (`https://evil.example/...`),
-    protocol-relative URLs (`//evil.example/...`), and dangerous schemes
-    (`javascript:`, `data:`, etc.).
+    protocol-relative URLs (`//evil.example/...`) and the variants browsers
+    treat the same way (`///evil.example`, `/\\evil.example`), and dangerous
+    schemes (`javascript:`, `data:`, etc.).
 
-    I debated using Django's `url_has_allowed_host_and_scheme` rather than this
-    custom function. However, I opted for this at the momnet as `url_has_allowed_host_and_scheme`
-    is a private function for 5.2, and the following forum post put me off a bit.
-    https://forum.djangoproject.com/t/why-is-the-use-of-url-has-allowed-host-and-scheme-discouraged/35314
+    Check any address that comes from the request, such as `?next=`, because
+    anyone can write a link to this site.
     Why validate at all: https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
     """
-
-    parsed = urlparse(url)
-    if parsed.scheme and parsed.scheme not in ("http", "https"):
-        return False
-    if parsed.netloc and parsed.netloc != request.get_host():
-        return False
-    return True
+    return url_has_allowed_host_and_scheme(
+        url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    )
 
 
 # https://peps.python.org/pep-3102/
@@ -89,21 +87,8 @@ def resolve_back_url(
     https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html#allowlist-vs-denylist
     """
 
-    """
-    Using `url_has_allowed_host_and_scheme` instead of `is_safe_back_url`
-    would look something like:
-    ```
     next_url = request.GET.get("next")
-    if next_url and url_has_allowed_host_and_scheme(
-        next_url,
-        allowed_hosts={request.get_host()},
-        require_https=request.is_secure(),
-    ):
-        return next_url
-    ```
-    """
-    next_url = request.GET.get("next")
-    if next_url and is_safe_back_url(next_url, request):
+    if next_url and is_safe_redirect_url(next_url, request):
         return next_url
 
     referer = request.META.get("HTTP_REFERER")

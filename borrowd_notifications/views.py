@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from notifications.models import Notification
 
-from borrowd.util import is_safe_back_url
+from borrowd.util import is_safe_redirect_url
 from borrowd_community_requests.models import CommunityRequest
 from borrowd_groups.models import BorrowdGroup, Membership
 from borrowd_items.models import Item
@@ -688,7 +688,7 @@ def _redirect_to_caller(request: HttpRequest) -> HttpResponse:
     """
     fallback_url = reverse("notification-inbox")
     referer = request.META.get("HTTP_REFERER", "")
-    if referer and is_safe_back_url(referer, request):
+    if referer and is_safe_redirect_url(referer, request):
         return redirect(referer)
     return redirect(fallback_url)
 
