@@ -28,6 +28,7 @@ dependencies = [
     "pywebpush>=2.3.0",
     "django-stubs-ext>=6.0.5",
     "tenacity>=9.0.0",
+    "firebase-admin>=7.0.0",
 ]
 
 [dependency-groups]
