@@ -92,6 +92,72 @@ class OnboardingStepLinksTests(TestCase):
         self.assertNotContains(response, 'href="/onboarding/3"')
 
 
+class OnboardingFinalStepTests(TestCase):
+    """Onboarding ends by prompting direct signups to add an item or create a
+    group, while invited users still land on their group's join page."""
+
+    def setUp(self) -> None:
+        user = BorrowdUser.objects.create_user(
+            username="onboarder", email="onboarder@example.com", password="password"
+        )
+        self.client.force_login(user)
+
+    def _set_post_onboarding_redirect(self, url: str) -> None:
+        session = self.client.session
+        session["post_onboarding_redirect"] = url
+        session.save()
+
+    def test_step3_continues_to_the_final_step(self) -> None:
+        response = self.client.get(reverse("onboarding_step3"))
+
+        self.assertContains(response, f'href="{reverse("onboarding_step4")}"')
+
+    def test_direct_signup_gets_add_item_create_group_and_skip_choices(self) -> None:
+        response = self.client.get(reverse("onboarding_step4"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'href="{reverse("item-create")}"')
+        self.assertContains(
+            response, f'href="{reverse("borrowd_groups:group-create")}"'
+        )
+        self.assertContains(response, f'href="{reverse("onboarding_complete")}"')
+
+    def test_skip_goes_to_item_search(self) -> None:
+        response = self.client.get(reverse("onboarding_complete"))
+
+        self.assertRedirects(response, reverse("item-list"))
+
+    def test_invited_user_still_lands_on_the_group_join_page(self) -> None:
+        join_path = reverse("borrowd_groups:group-join", args=["abc123"])
+        self._set_post_onboarding_redirect(join_path)
+
+        response = self.client.get(reverse("onboarding_step4"))
+        self.assertRedirects(
+            response, reverse("onboarding_complete"), fetch_redirect_response=False
+        )
+
+        response = self.client.get(reverse("onboarding_complete"))
+        self.assertRedirects(response, join_path, fetch_redirect_response=False)
+
+    def test_other_next_url_still_sees_the_choices_and_keeps_it_for_skip(self) -> None:
+        next_url = reverse("faq")
+        self._set_post_onboarding_redirect(next_url)
+
+        response = self.client.get(reverse("onboarding_step4"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'href="{reverse("item-create")}"')
+
+        response = self.client.get(reverse("onboarding_complete"))
+        self.assertRedirects(response, next_url, fetch_redirect_response=False)
+
+    def test_final_step_requires_login(self) -> None:
+        self.client.logout()
+
+        response = self.client.get(reverse("onboarding_step4"))
+
+        self.assertEqual(response.status_code, 302)
+
+
 # Written out rather than imported from the view, so dropping a path fails.
 EXCLUDED_PATH_RULES = [
     {"/": "/admin/*", "exclude": True},

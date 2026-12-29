@@ -23,3 +23,6 @@ class GroupInvitePage:
 
     def expect_join_link_not_empty(self):
         expect(self.join_link).not_to_be_empty()
+
+    def get_join_url(self) -> str:
+        return self.join_link.inner_text().strip()

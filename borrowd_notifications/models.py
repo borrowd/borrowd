@@ -699,3 +699,47 @@ class PushSubscription(Model):
                 name="unique_push_subscription_per_user",
             )
         ]
+
+
+DEVICE_APP_VERSION_MAX_LENGTH = 50
+
+
+class DevicePlatform(TextChoices):
+    IOS = "ios", "iOS"
+    ANDROID = "android", "Android"
+
+
+class DeviceToken(Model):
+    """
+    A native app install that can receive push notifications through Firebase
+    Cloud Messaging. The native counterpart of PushSubscription: both are
+    delivery targets for the PUSH channel, so one push_enabled preference
+    covers web and native delivery.
+    """
+
+    user = ForeignKey(
+        BorrowdUser,
+        on_delete=CASCADE,
+        related_name="device_tokens",
+    )
+    platform = models.CharField(max_length=20, choices=DevicePlatform.choices)
+    token = models.TextField(
+        unique=True,
+        help_text=(
+            "FCM registration token for this install. Unique because an install "
+            "belongs to whichever user last registered it."
+        ),
+    )
+    app_version = models.CharField(
+        max_length=DEVICE_APP_VERSION_MAX_LENGTH,
+        blank=True,
+        help_text="Version of the installed app, for targeting features by version",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        help_text="Last time the app re-registered this token",
+    )
+
+    def __str__(self) -> str:
+        return f"{self.user} ({self.platform})"
