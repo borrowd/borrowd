@@ -1,38 +1,12 @@
-import re
 from datetime import datetime
 
 import allure
 import pytest
-from faker import Faker
-from pages.inventory_page import InventoryPage
-from pages.item_add_new_page import AddNewItem
+from pages.conversation_page import ConversationPage
+from pages.item_flow import create_item
+from pages.messages_page import MessagesPage
 from pages.search_page import SearchPage
-from playwright.sync_api import Page, expect
-
-fake = Faker()
-
-
-def _create_item_as_lender(lender_page: Page, base_url: str, item_name: str) -> str:
-    """Create an item shared with all of the lender's groups; return its id."""
-    lender_page.goto(f"{base_url}/profile/inventory/", wait_until="domcontentloaded")
-    inventory = InventoryPage(lender_page)
-    inventory.expect_opened()
-    inventory.click_add_item_button()
-
-    add = AddNewItem(lender_page)
-    add.expect_opened()
-    add.fill_item_name(item_name)
-    add.fill_item_description(fake.text(max_nb_chars=100))
-    add.click_categories_button()
-    add.select_random_categories(available=["Other"], min_count=1, max_count=1)
-    add.click_add_item_button()
-
-    inventory.expect_opened()
-    inventory.click_item_by_name(item_name)
-    expect(lender_page).to_have_url(re.compile(r"/items/\d+/?(\?.*)?$"))
-    match = re.search(r"/items/(\d+)", lender_page.url)
-    assert match is not None
-    return match.group(1)
+from playwright.sync_api import Page
 
 
 @pytest.mark.regression
@@ -43,7 +17,7 @@ def test_borrow_and_return_item(borrower_page: Page, lender_page: Page, base_url
     item_name = f"E2E borrow {datetime.now().strftime('%H%M%S')}"
 
     with allure.step("Lender creates an item shared with the group"):
-        item_id = _create_item_as_lender(lender_page, base_url, item_name)
+        item_id = create_item(lender_page, base_url, item_name)
 
     borrower_search_page = SearchPage(borrower_page, item_id)
     # The lender acts on their own item from the inventory, where each card
@@ -102,3 +76,10 @@ def test_borrow_and_return_item(borrower_page: Page, lender_page: Page, base_url
     ):
         borrower_search_page.open_and_search(base_url, item_name)
         borrower_search_page.expect_item_is_available()
+
+    with allure.step("The transaction's conversation is archived as returned"):
+        borrower_messages = MessagesPage(borrower_page)
+        borrower_messages.open(base_url)
+        borrower_messages.show_archived()
+        borrower_messages.open_conversation(item_name)
+        ConversationPage(borrower_page).expect_archived("Returned")
