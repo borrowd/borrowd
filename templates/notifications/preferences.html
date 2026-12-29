@@ -1,6 +1,6 @@
 {% extends "layouts/settings.html" %}
 
-{% load i18n %}
+{% load i18n attribute_filters %}
 {% load heroicons %}
 
 {% block head_title %}
@@ -125,7 +125,7 @@
                         <div class="flex shrink-0 items-center">
                             <label class="flex w-14 min-h-11 items-center justify-center cursor-pointer">
                                 <input type="checkbox"
-                                       aria-label="{{ app_label }}"
+                                       aria-label="{{ app_label|escape_quotes }}"
                                        :checked="categoryEnabled('{{ category.slug }}', 'in_app')"
                                        @change="bulkToggle('{{ category.slug }}', 'APP', 'in_app', $event.target.checked)"
                                        class="toggle toggle-primary toggle-sm">
@@ -133,7 +133,7 @@
                             {% if category.has_togglable_email %}
                                 <label class="flex w-14 min-h-11 items-center justify-center cursor-pointer">
                                     <input type="checkbox"
-                                           aria-label="{{ email_label }}"
+                                           aria-label="{{ email_label|escape_quotes }}"
                                            :checked="categoryEnabled('{{ category.slug }}', 'email')"
                                            @change="bulkToggle('{{ category.slug }}', 'EMAIL', 'email', $event.target.checked)"
                                            class="toggle toggle-primary toggle-sm">
@@ -149,7 +149,7 @@
                                        x-cloak
                                        class="flex w-14 min-h-11 items-center justify-center cursor-pointer">
                                     <input type="checkbox"
-                                           aria-label="{{ push_label }}"
+                                           aria-label="{{ push_label|escape_quotes }}"
                                            :checked="categoryEnabled('{{ category.slug }}', 'push')"
                                            @change="bulkToggle('{{ category.slug }}', 'PUSH', 'push', $event.target.checked)"
                                            class="toggle toggle-primary toggle-sm">

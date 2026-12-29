@@ -27,7 +27,7 @@
             {{ field }}
         {% endfor %}
 
-        <c-form.field label="{% trans 'Email' %}"
+        <c-form.field label="{{ _("Email") |force_escape }}"
                       type="email"
                       name="email"
                       id="id_email"

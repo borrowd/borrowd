@@ -28,11 +28,11 @@
         {% endfor %}
 
         {# Code field #}
-        <c-form.field label="{% trans 'Code' %}"
+        <c-form.field label="{{ _("Code") |force_escape }}"
                       type="text"
                       name="code"
                       id="id_code"
-                      placeholder="{% trans 'Enter your code' %}"
+                      placeholder="{{ _("Enter your code") |force_escape }}"
                       autocomplete="one-time-code"
                       inputmode="numeric"
                       errors="{{ form.code.errors|join:', ' }}" />

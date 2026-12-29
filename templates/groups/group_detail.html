@@ -1,6 +1,6 @@
 {% extends "groups/layout.html" %}
 
-{% load i18n %}
+{% load i18n attribute_filters %}
 
 {% block head_title %}
     {% translate "Group details" %}{%
@@ -38,7 +38,7 @@
                 <div class="mb-4">
                     <!-- this to counteract automatic c-box padding -->
                     <img src="{{ object.banner.url }}"
-                         alt="{% translate 'Group banner image' %}"
+                         alt="{{ _("Group banner image") |force_escape }}"
                          class="w-full h-[120px] object-cover rounded-md md:h-[200px]" />
                 </div>
             {% endif %}
@@ -46,7 +46,7 @@
                 <div class="flex">
                     {% if object.logo %}
                         {% blocktranslate with name=object.name asvar logo_alt %}{{ name }} logo{% endblocktranslate %}
-                        <c-thumbnail src="{{ object.logo.url }}" alt="{{ logo_alt }}" />
+                        <c-thumbnail src="{{ object.logo.url }}" alt="{{ logo_alt|escape_quotes }}" />
                         <span class="pl-2 flex items-center">
                             <c-h1 class="text-base md:text-lg font-semibold line-clamp-2">
                                 {{ object.name }}
@@ -166,9 +166,9 @@
         </form>
 
         <c-modal modal_id="leave-group-confirm-modal"
-                 modal_title="{% translate 'Are you sure you want to leave this group?' %}"
-                 cancel_button_text="{% translate 'Cancel' %}"
-                 confirm_button_text="{% translate 'Leave group' %}"
+                 modal_title="{{ _("Are you sure you want to leave this group?") |force_escape }}"
+                 cancel_button_text="{{ _("Cancel") |force_escape }}"
+                 confirm_button_text="{{ _("Leave group") |force_escape }}"
                  confirm_submit_form_id="leave-group-form"
                  button_layout="end"
                  cancel_button_class="btn btn-ghost font-semibold"
@@ -183,8 +183,8 @@
         </c-modal>
 
         <c-modal modal_id="leave-group-borrower-modal"
-                 modal_title="{% translate 'You have an active borrowing activity with a member of this group.' %}"
-                 cancel_button_text="{% translate 'Got it' %}"
+                 modal_title="{{ _("You have an active borrowing activity with a member of this group.") |force_escape }}"
+                 cancel_button_text="{{ _("Got it") |force_escape }}"
                  cancel_button_class="btn btn-ghost font-semibold">
             <p class="text-base leading-8">
                 {% translate "Before you can leave, you must first confirm the return of any borrowed items." %}
@@ -192,8 +192,8 @@
         </c-modal>
 
         <c-modal modal_id="leave-group-lender-modal"
-                 modal_title="{% translate 'You have an active lending activity with a member of this group.' %}"
-                 cancel_button_text="{% translate 'Got it' %}"
+                 modal_title="{{ _("You have an active lending activity with a member of this group.") |force_escape }}"
+                 cancel_button_text="{{ _("Got it") |force_escape }}"
                  cancel_button_class="btn btn-ghost font-semibold">
             <p class="text-base leading-8">
                 {% translate "Before you can leave, you must first confirm the return of any borrowed items." %}
@@ -202,9 +202,9 @@
 
         {% translate "You're the group moderator. Are you sure you want to leave?" as moderator_leave_title %}
         <c-modal modal_id="leave-group-moderator-confirm-modal"
-                 modal_title="{{ moderator_leave_title }}"
-                 cancel_button_text="{% translate 'Cancel' %}"
-                 confirm_button_text="{% translate 'Leave group' %}"
+                 modal_title="{{ moderator_leave_title|force_escape }}"
+                 cancel_button_text="{{ _("Cancel") |force_escape }}"
+                 confirm_button_text="{{ _("Leave group") |force_escape }}"
                  confirm_submit_form_id="leave-group-form"
                  button_layout="end"
                  cancel_button_class="btn btn-ghost font-semibold"

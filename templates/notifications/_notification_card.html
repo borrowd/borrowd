@@ -74,8 +74,8 @@
                     {% trans "Mark as read" as mark_read_label %}
                     <button type="submit"
                             class="btn btn-ghost btn-xs inline-flex items-center gap-1 whitespace-nowrap px-2 text-borrowd-indigo-600"
-                            aria-label="{{ mark_read_label }}"
-                            title="{{ mark_read_label }}">
+                            aria-label="{{ mark_read_label|force_escape }}"
+                            title="{{ mark_read_label|force_escape }}">
                         {% heroicon_outline "envelope-open" class="size-5" %}
                         <span class="hidden sm:inline">{{ mark_read_label }}</span>
                     </button>
@@ -92,8 +92,8 @@
                 {% trans "Delete" as delete_label %}
                 <button type="submit"
                         class="btn btn-ghost btn-xs inline-flex size-7 items-center justify-center p-0 text-red-600"
-                        aria-label="{{ delete_label }}"
-                        title="{{ delete_label }}">
+                        aria-label="{{ delete_label|force_escape }}"
+                        title="{{ delete_label|force_escape }}">
                     {% heroicon_solid "trash" class="size-5" %}
                 </button>
             </form>

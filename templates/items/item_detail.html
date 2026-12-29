@@ -1,6 +1,6 @@
 {% extends "items/layout.html" %}
 
-{% load i18n %}
+{% load i18n attribute_filters %}
 
 {% block head_title %}
     {% translate "View item" %}
@@ -37,7 +37,7 @@
                                     {% for photo in item.photos.all %}
                                         <div class="shrink-0 w-full">
                                             <img src="{{ photo.image.url }}"
-                                                 alt="{% blocktranslate with name=item.name number=forloop.counter %}{{ name }} photo {{ number }}{% endblocktranslate %}"
+                                                 alt="{% filter escape_quotes %}{% blocktranslate with name=item.name number=forloop.counter %}{{ name }} photo {{ number }}{% endblocktranslate %}{% endfilter %}"
                                                  class="w-full h-[320px] md:h-[400px] object-contain rounded-xl bg-base-200" />
                                         </div>
                                     {% endfor %}
@@ -62,7 +62,7 @@
                                         <button type="button"
                                                 class="item-slider-dot w-2.5 h-2.5 rounded-full bg-gray-300"
                                                 data-index="{{ forloop.counter0 }}"
-                                                aria-label="{% blocktranslate with number=forloop.counter %}Go to slide {{ number }}{% endblocktranslate %}">
+                                                aria-label="{% filter escape_quotes %}{% blocktranslate with number=forloop.counter %}Go to slide {{ number }}{% endblocktranslate %}{% endfilter %}">
                                         </button>
                                     {% endfor %}
                                 </div>
