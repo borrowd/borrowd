@@ -11,7 +11,7 @@ class GroupJoinLandingPage:
         self.heading = page.get_by_role("heading", name="You're invited!")
         self.invited_group = page.locator("#invited-group")
         self.signup_button = page.get_by_role("link", name="Sign up to join")
-        self.login_button = page.get_by_role("link", name="Log in")
+        self.login_button = page.get_by_role("link", name="Log in", exact=True)
 
     def expect_opened(self):
         expect(self.page).to_have_url(re.compile(r"/groups/join/[^/]+/?$"))

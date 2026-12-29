@@ -19,7 +19,7 @@
         </h1>
 
         <p class="font-roboto-slab px-4 pb-4 text-center max-w-[400px] text-pretty">
-            {% blocktranslate %}Borrow'd helps you borrow and lend things with people you trust in real life, so you buy less and waste less. <a href="https://borrowd.org" class="underline underline-offset-2 hover:text-primary">Learn more.</a>{% endblocktranslate %}
+            {% blocktranslate with url="https://borrowd.org" %}Borrow'd helps you borrow and lend things with people you trust in real life, so you buy less and waste less. <a href="{{ url }}" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-primary">Learn more.</a>{% endblocktranslate %}
         </p>
     </div>
 {% endblock %}

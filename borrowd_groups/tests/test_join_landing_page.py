@@ -2,8 +2,9 @@ from urllib.parse import urlencode
 
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
-from borrowd_groups.models import BorrowdGroup
+from borrowd_groups.models import BorrowdGroup, Membership
 from borrowd_groups.views import InviteSigner
 from borrowd_users.models import BorrowdUser
 
@@ -78,6 +79,53 @@ class GroupJoinLandingPageTests(TestCase):
 
         self.assertTemplateUsed(response, "groups/group_join_error.html")
         self.assertNotContains(response, self.group.name, status_code=400)
+
+    def test_link_to_a_deleted_group_shows_error_page(self) -> None:
+        self.group.deleted_at = timezone.now()
+        self.group.save()
+
+        response = self.client.get(self.join_path)
+
+        self.assertTemplateUsed(response, "groups/group_join_error.html")
+        self.assertNotContains(response, self.group.name, status_code=400)
+
+    def test_logged_in_user_cannot_join_a_deleted_group(self) -> None:
+        self.group.deleted_at = timezone.now()
+        self.group.save()
+        outsider = BorrowdUser.objects.create_user(
+            username="outsider", email="outsider@example.com", password="password"
+        )
+        self.client.force_login(outsider)
+
+        response = self.client.post(self.join_path)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(
+            Membership.objects.filter(user=outsider, group=self.group).exists()
+        )
+
+    def test_only_a_valid_link_is_remembered_for_after_onboarding(self) -> None:
+        invalid_path = reverse(
+            "borrowd_groups:group-join", kwargs={"encoded": "garbage"}
+        )
+
+        self.client.get(invalid_path)
+        self.assertNotIn("post_onboarding_redirect", self.client.session)
+
+        self.client.get(self.join_path)
+        self.assertEqual(
+            self.client.session["post_onboarding_redirect"], self.join_path
+        )
+
+    def test_landing_page_is_kept_out_of_search_results(self) -> None:
+        response = self.client.get(self.join_path)
+
+        self.assertEqual(response.headers["X-Robots-Tag"], "noindex")
+
+    def test_logged_out_head_request_is_not_sent_to_login(self) -> None:
+        response = self.client.head(self.join_path)
+
+        self.assertEqual(response.status_code, 200)
 
     def test_logged_out_post_redirects_to_login(self) -> None:
         response = self.client.post(self.join_path)

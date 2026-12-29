@@ -424,10 +424,14 @@ class GroupJoinView(LoginRequiredMixin, View):
     ) -> HttpResponseBase:
         if not request.user.is_authenticated:
             join_path = request.get_full_path()
-            request.session["post_onboarding_redirect"] = join_path
-            if request.method == "GET":
-                return self._render_landing_page(request, encoded, join_path)
+            if request.method in ("GET", "HEAD"):
+                response = self._render_landing_page(request, encoded, join_path)
+                # Invite links are for the people they're shared with, so keep
+                # the group's details out of search results if one goes public.
+                response["X-Robots-Tag"] = "noindex"
+                return response
 
+            request.session["post_onboarding_redirect"] = join_path
             login_url = reverse("account_login")
             query = urlencode({"next": join_path})
             return redirect(f"{login_url}?{query}")
@@ -447,6 +451,9 @@ class GroupJoinView(LoginRequiredMixin, View):
         if isinstance(val_res, HttpResponse):
             return val_res
 
+        # Only a working link is worth returning to after onboarding.
+        request.session["post_onboarding_redirect"] = join_path
+
         query = urlencode({"next": join_path})
         context = {
             "group": val_res,
@@ -461,7 +468,7 @@ class GroupJoinView(LoginRequiredMixin, View):
         """
         Returns the group the invite token is for, or the error page if
         the token is expired, malformed, or no longer the group's current
-        invite.
+        invite, or if the group has been deleted.
         """
         group_invite: GroupInvite
         err: str = ""
@@ -483,7 +490,9 @@ class GroupJoinView(LoginRequiredMixin, View):
         # instead; they keep working until a moderator first resets the link.
         group: BorrowdGroup | None
         try:
-            group = BorrowdGroup.objects.filter(pk=group_invite.group_id).first()
+            group = BorrowdGroup.objects.filter(
+                pk=group_invite.group_id, deleted_at__isnull=True
+            ).first()
         except ValueError:
             group = None
         if group is None or not (
