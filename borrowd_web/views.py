@@ -12,6 +12,7 @@ from django.templatetags.static import static
 from django.urls import Resolver404, resolve
 from django.utils.cache import patch_cache_control
 
+from borrowd.util import is_safe_redirect_url
 from borrowd_web.pwa import (
     PWA_DARK_COLOR,
     PWA_ICON_VERSION,
@@ -182,7 +183,7 @@ def onboarding_step4(request: HttpRequest) -> HttpResponse:
 def onboarding_complete(request: HttpRequest) -> HttpResponse:
     # Get next in session and remove it from session
     next_url = request.session.pop("post_onboarding_redirect", None)
-    if next_url:
+    if next_url and is_safe_redirect_url(next_url, request):
         return redirect(next_url)
 
     return redirect("item-list")

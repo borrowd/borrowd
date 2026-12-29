@@ -150,6 +150,13 @@ class OnboardingFinalStepTests(TestCase):
         response = self.client.get(reverse("onboarding_complete"))
         self.assertRedirects(response, next_url, fetch_redirect_response=False)
 
+    def test_complete_ignores_a_stored_link_to_another_site(self) -> None:
+        self._set_post_onboarding_redirect("https://evil.example/")
+
+        response = self.client.get(reverse("onboarding_complete"))
+
+        self.assertRedirects(response, reverse("item-list"))
+
     def test_final_step_requires_login(self) -> None:
         self.client.logout()
 

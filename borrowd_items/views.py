@@ -26,6 +26,7 @@ from guardian.mixins import LoginRequiredMixin
 from borrowd.util import (
     BROWSABLE_BACK_TARGETS,
     BorrowdTemplateFinderMixin,
+    is_safe_redirect_url,
     resolve_back_url,
 )
 from borrowd.validators import ALLOWED_IMAGE_ACCEPT, MAX_PHOTO_SIZE_BYTES
@@ -802,7 +803,7 @@ class ItemPhotoCreateView(
 
         # Check if a 'next' parameter was provided
         next_url: str | None = self.request.GET.get("next")
-        if next_url:
+        if next_url and is_safe_redirect_url(next_url, self.request):
             return next_url
 
         # Default to item edit page

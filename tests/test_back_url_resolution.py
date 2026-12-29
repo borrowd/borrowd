@@ -64,6 +64,17 @@ class ResolveBackUrlTests(TestCase):
         # External ?next= rejected, so we land on the referer (item-list).
         self.assertEqual(self._resolve(request), "/items/")
 
+    def test_next_param_disguised_external_url_is_rejected(self) -> None:
+        """
+        Browsers read extra slashes and backslashes as `//`, so these lead to
+        another site even though they look like paths.
+        """
+        for next_url in ("///evil.example/", "/\\evil.example/"):
+            with self.subTest(next_url=next_url):
+                request = self.factory.get("/items/1/", {"next": next_url})
+
+                self.assertEqual(self._resolve(request), _TEST_FALLBACK_URL)
+
     def test_next_param_javascript_scheme_is_rejected(self) -> None:
         """
         `?next=javascript:...` is rejected -- only http(s) and relative

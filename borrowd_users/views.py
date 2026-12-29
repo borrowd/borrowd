@@ -22,7 +22,7 @@ from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.generic import CreateView
 
-from borrowd.util import BROWSABLE_BACK_TARGETS, resolve_back_url
+from borrowd.util import BROWSABLE_BACK_TARGETS, is_safe_redirect_url, resolve_back_url
 from borrowd_badges.services import get_badge_display_list
 from borrowd_groups.models import Membership
 from borrowd_items.card_helpers import (
@@ -549,7 +549,8 @@ class CustomSignupView(CreateView[BorrowdUser, CustomSignupForm]):
         )
 
         next_url = self.request.POST.get("next") or self.request.GET.get("next")
-        if next_url:
+        # Anyone can write a signup link, so only return people to this site.
+        if next_url and is_safe_redirect_url(next_url, self.request):
             self.request.session["post_onboarding_redirect"] = next_url
 
         return redirect(self.success_url)
