@@ -40,7 +40,7 @@ from borrowd_users.models import BorrowdUser
            templates/notifications/messages/<notification_type>.html and .txt.
            The filename is the lowercase NotificationType member name.
         5. Add the type and its inbox title to one category in
-           NOTIFICATION_CATEGORIES in borrowd_notifications/views.py, and
+           NOTIFICATION_CATEGORIES in borrowd_notifications/preferences.py, and
            extend that category's "included" list if the type isn't covered.
         6. If users must not disable the notification, add it to
            NotificationType.mandatory_types().
@@ -54,7 +54,7 @@ from borrowd_users.models import BorrowdUser
         - Email subjects: notify.send(description=...) at the emitter.
         - Email bodies: templates/notifications/messages/*.html and *.txt.
         - Inbox titles and preference-page rows: NOTIFICATION_CATEGORIES in
-          views.py.
+          preferences.py.
 """
 
 
