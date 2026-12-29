@@ -9,6 +9,7 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.templatetags.static import static
+from django.urls import reverse
 from firebase_admin import App, credentials, initialize_app, messaging
 from firebase_admin import exceptions as firebase_exceptions
 from notifications.models import Notification
@@ -102,6 +103,8 @@ class EmailNotificationStrategy(NotificationStrategy):
         context = {
             **payload.data.context,
             "logo_url": settings.BASE_URL.rstrip("/") + static("email/logo.png"),
+            "notification_settings_url": settings.BASE_URL.rstrip("/")
+            + reverse("notification-preferences"),
         }
         target = payload.notification.target
         if payload.notification_type is NotificationType.NEW_MESSAGE and isinstance(

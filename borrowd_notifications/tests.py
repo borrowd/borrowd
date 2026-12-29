@@ -13,6 +13,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.db import IntegrityError, close_old_connections, connection, connections
 from django.db.transaction import atomic
 from django.http import HttpResponseBase
+from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
@@ -3901,6 +3902,36 @@ class NewMessageNotificationTests(NewMessageFixture):
         self.assertIn("<b>Free</b> & easy", text)
         self.assertIn("&lt;b&gt;Free&lt;/b&gt; &amp; easy", html)
         self.assertNotIn("<b>Free</b>", html)
+
+    def test_the_email_says_who_wrote_the_message(self) -> None:
+        mail.outbox.clear()
+        self.send(self.borrower)
+
+        text, html = self.sent_email_bodies()
+        self.assertIn("This message was written by Grace, not by Borrow'd.", text)
+        self.assertIn("This message was written by Grace, not by Borrow’d.", html)
+
+    def test_the_email_links_to_notification_settings(self) -> None:
+        mail.outbox.clear()
+        self.send(self.borrower)
+
+        settings_url = settings.BASE_URL.rstrip("/") + reverse(
+            "notification-preferences"
+        )
+        text, html = self.sent_email_bodies()
+        self.assertIn(settings_url, text)
+        self.assertIn(f'href="{settings_url}"', html)
+
+    def test_the_email_templates_omit_the_quote_without_a_message(self) -> None:
+        context = {"sender_name": "Grace", "item_name": "Drill"}
+        for extension in ("txt", "html"):
+            with self.subTest(extension=extension):
+                body = render_to_string(
+                    f"notifications/messages/new_message.{extension}", context
+                )
+                self.assertIn("Grace sent you a message about Drill.", body)
+                self.assertNotIn("This message was written by", body)
+                self.assertNotIn("border-left", body)
 
     def test_the_message_text_is_not_stored_on_the_notification(self) -> None:
         self.send(self.borrower, "Free Saturday?")

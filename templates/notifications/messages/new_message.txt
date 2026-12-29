@@ -1,11 +1,16 @@
 {% autoescape off %}Hi {{ recipient_name }},
 
-{{ sender_name }} sent you a message about {{ item_name }}:
+{{ sender_name }} sent you a message about {{ item_name }}{% if message_body %}:
 
 {{ message_body }}
+
+(This message was written by {{ sender_name|default:"another member" }}, not by Borrow'd.){% else %}.{% endif %}
 
 Open the conversation to reply and to see any newer messages:
 {{ conversation_url }}
 
 The Borrow'd team
+
+Change your notification settings:
+{{ notification_settings_url }}
 {% endautoescape %}

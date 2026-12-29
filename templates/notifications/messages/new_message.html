@@ -5,7 +5,11 @@
 {% endblock %}
 
 {% block preheader %}
-    {{ message_body|truncatechars:140 }}
+    {% if message_body %}
+        {{ message_body|truncatechars:140 }}
+    {% else %}
+        Open the conversation to read and reply.
+    {% endif %}
 {% endblock %}
 
 {% block content %}
@@ -13,25 +17,30 @@
         Hi {{ recipient_name }},
     </p>
     <p style="margin: 0 0 16px;">
-        <strong>{{ sender_name }} sent you a message about {{ item_name }}:</strong>
+        <strong>{{ sender_name }} sent you a message about {{ item_name }}{{ message_body|yesno:":,." }}</strong>
     </p>
-    <table role="presentation"
-           width="100%"
-           cellpadding="0"
-           cellspacing="0"
-           border="0"
-           style="margin: 0 0 16px;
-                  table-layout: fixed">
-        <tr>
-            <td style="padding: 16px 20px;
-                       background-color: #f3f3f3;
-                       border-left: 4px solid #2c51a1;
-                       word-wrap: break-word;
-                       overflow-wrap: anywhere">
-                {{ message_body|linebreaksbr }}
-            </td>
-        </tr>
-    </table>
+    {% if message_body %}
+        <table role="presentation"
+               width="100%"
+               cellpadding="0"
+               cellspacing="0"
+               border="0"
+               style="margin: 0 0 8px;
+                      table-layout: fixed">
+            <tr>
+                <td style="padding: 16px 20px;
+                           background-color: #f3f3f3;
+                           border-left: 4px solid #2c51a1;
+                           word-wrap: break-word;
+                           overflow-wrap: anywhere">
+                    {{ message_body|linebreaksbr }}
+                </td>
+            </tr>
+        </table>
+        <p style="margin: 0 0 16px; font-size: 13px; color: #52525b;">
+            This message was written by {{ sender_name|default:"another member" }}, not by Borrow’d.
+        </p>
+    {% endif %}
     <p style="margin: 0;">
         Open the conversation to reply and to see any newer messages.
     </p>
