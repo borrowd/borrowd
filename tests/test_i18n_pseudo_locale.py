@@ -133,6 +133,18 @@ class PseudoLocaleRenderingTests(TestCase):
         )
         self.assertContains(response, pseudo_translate("Yours"))
 
+    def test_faq_is_translated(self) -> None:
+        self.client.force_login(BorrowdUser.objects.create(username="reader"))
+        response = self.client.get(reverse("faq"), HTTP_ACCEPT_LANGUAGE=PSEUDO_LOCALE)
+        self.assertContains(response, pseudo_translate("Who can see my items?"))
+        self.assertContains(
+            response,
+            pseudo_translate(
+                "Only people in the groups you've joined can see or request to "
+                "borrow your items."
+            ),
+        )
+
 
 class ProductionLanguageTests(TestCase):
     def test_pseudo_locale_request_gets_clean_english(self) -> None:
