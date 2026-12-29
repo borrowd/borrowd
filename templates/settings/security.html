@@ -7,5 +7,6 @@
 {% endblock %}
 
 {% block settings_content %}
-    <c-settings.nav-row href="{% url 'account_change_password' %}" label="Change password" />
+    <c-settings.nav-row href="{% url 'account_change_password' %}"
+                        label="{{ _("Change password") |force_escape }}" />
 {% endblock %}

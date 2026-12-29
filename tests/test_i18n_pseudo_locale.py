@@ -102,6 +102,43 @@ class PseudoLocaleRenderingTests(TestCase):
         )
         self.assertContains(response, pseudo_translate("Item deleted."))
 
+    def test_inventory_is_translated(self) -> None:
+        self.client.force_login(BorrowdUser.objects.create(username="lender"))
+        response = self.client.get(
+            reverse("profile-inventory"), HTTP_ACCEPT_LANGUAGE=PSEUDO_LOCALE
+        )
+        self.assertContains(response, pseudo_translate("You have no items yet."))
+        self.assertContains(response, pseudo_translate("Lending"))
+
+    def test_profile_stats_and_json_messages_are_translated(self) -> None:
+        self.client.force_login(BorrowdUser.objects.create(username="profile"))
+        response = self.client.get(
+            reverse("profile"), HTTP_ACCEPT_LANGUAGE=PSEUDO_LOCALE
+        )
+        self.assertContains(response, pseudo_translate("Successful borrows"))
+
+        response = self.client.post(
+            reverse("profile-delete-photo"), HTTP_ACCEPT_LANGUAGE=PSEUDO_LOCALE
+        )
+        self.assertEqual(
+            response.json()["message"],
+            pseudo_translate("No profile picture to delete."),
+        )
+
+    def test_signup_page_and_errors_are_translated(self) -> None:
+        response = self.client.post(
+            reverse("custom_signup"),
+            {"password1": "lowercase"},
+            HTTP_ACCEPT_LANGUAGE=PSEUDO_LOCALE,
+        )
+        self.assertContains(response, pseudo_translate("Create your account"))
+        self.assertContains(
+            response,
+            pseudo_translate(
+                "Password must contain both uppercase and lowercase characters."
+            ),
+        )
+
     def test_group_list_scope_labels_are_translated(self) -> None:
         self.client.force_login(BorrowdUser.objects.create(username="member"))
         response = self.client.get(

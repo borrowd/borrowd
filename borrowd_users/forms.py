@@ -8,6 +8,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import FileExtensionValidator
+from django.utils.translation import gettext_lazy as _
+from django_stubs_ext import StrPromise
 
 from borrowd.validators import (
     ALLOWED_IMAGE_ACCEPT,
@@ -52,7 +54,7 @@ def create_last_name_field() -> forms.CharField:
 
 
 def create_bio_field(
-    placeholder: str = "Tell others a bit about yourself",
+    placeholder: str | StrPromise = _("Tell others a bit about yourself"),
     alpine_model: str = "",
 ) -> forms.CharField:
     """Create a textarea field for bio with consistent styling."""
@@ -78,10 +80,10 @@ def create_password_input() -> forms.PasswordInput:
 
 
 # Validation utilities
-def validate_name_field(value: str | None, field_name: str) -> str:
+def validate_name_field(value: str | None, empty_message: str | StrPromise) -> str:
     """Validate a name field, ensuring it's not empty after stripping whitespace."""
     if not value or not value.strip():
-        raise forms.ValidationError(f"{field_name.title()} cannot be empty.")
+        raise forms.ValidationError(empty_message)
     return value.strip()
 
 
@@ -91,16 +93,16 @@ def validate_password_mixed_case(password: str) -> None:
     has_lower = any(c.islower() for c in password)
     if not (has_upper and has_lower):
         raise forms.ValidationError(
-            "Password must contain both uppercase and lowercase characters."
+            _("Password must contain both uppercase and lowercase characters.")
         )
 
 
 def validate_email_unique(email: str | None) -> str | None:
     """Validate that email is provided and unique."""
     if not email:
-        raise forms.ValidationError("Email is required.")
+        raise forms.ValidationError(_("Email is required."))
     if User.objects.filter(email=email).exists():
-        raise forms.ValidationError("A user with this email already exists.")
+        raise forms.ValidationError(_("A user with this email already exists."))
     return email
 
 
@@ -114,18 +116,20 @@ class CustomSignupForm(UserCreationForm[BorrowdUser]):
     first_name = create_first_name_field()
     last_name = create_last_name_field()
     bio = create_bio_field(
-        placeholder="Add a little information about yourself! (optional)",
+        placeholder=_("Add a little information about yourself! (optional)"),
         alpine_model="bioText",
     )
 
     password1 = forms.CharField(
         widget=create_password_input(),
-        help_text="Your password can't be too similar to your other personal information, must contain at least 8 characters, can't be a commonly used password, and can't be entirely numeric.",
+        help_text=_(
+            "Your password can't be too similar to your other personal information, must contain at least 8 characters, can't be a commonly used password, and can't be entirely numeric."
+        ),
     )
 
     password2 = forms.CharField(
         widget=create_password_input(),
-        help_text="Enter the same password as before, for verification.",
+        help_text=_("Enter the same password as before, for verification."),
     )
 
     class Meta:
@@ -145,7 +149,7 @@ class CustomSignupForm(UserCreationForm[BorrowdUser]):
     def clean_password1(self) -> str | None:
         password1: str | None = self.cleaned_data.get("password1")
         if not password1:
-            raise forms.ValidationError("Password is required.")
+            raise forms.ValidationError(_("Password is required."))
         validate_password_mixed_case(password1)
         # Use Django's built-in password validation
         try:
@@ -217,23 +221,23 @@ class ProfileUpdateForm(forms.ModelForm[Profile]):
 
     def clean_first_name(self) -> str:
         first_name: str | None = self.cleaned_data.get("first_name")
-        return validate_name_field(first_name, "first name")
+        return validate_name_field(first_name, _("First Name cannot be empty."))
 
     def clean_last_name(self) -> str:
         last_name: str | None = self.cleaned_data.get("last_name")
-        return validate_name_field(last_name, "last name")
+        return validate_name_field(last_name, _("Last Name cannot be empty."))
 
     def clean_email(self) -> str:
         email: str | None = self.cleaned_data.get("email")
         if not email:
-            raise forms.ValidationError("Email is required.")
+            raise forms.ValidationError(_("Email is required."))
         existing_user = (
             User.objects.filter(email__iexact=email)
             .exclude(pk=self.instance.user.pk)
             .exists()
         )
         if existing_user:
-            raise forms.ValidationError("A user with this email already exists.")
+            raise forms.ValidationError(_("A user with this email already exists."))
         return email
 
     def save(self, commit: bool = True) -> Profile:
@@ -300,7 +304,7 @@ class ChangePasswordForm(SetPasswordForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        msg = "Fill a password to change it."
+        msg = _("Fill a password to change it.")
         self.fields["password1"].error_messages["required"] = msg
         self.fields["password2"].error_messages["required"] = msg
 
@@ -308,6 +312,6 @@ class ChangePasswordForm(SetPasswordForm):
         """Validate password contains both uppercase and lowercase characters."""
         password1: str | None = self.cleaned_data.get("password1")
         if not password1:
-            raise forms.ValidationError("Fill a password to change it.")
+            raise forms.ValidationError(_("Fill a password to change it."))
         validate_password_mixed_case(password1)
         return password1

@@ -1,23 +1,23 @@
 {% extends "layouts/default.html" %}
 
-{% load static %}
+{% load i18n static %}
 
 {% block head_title %}
-    My inventory
+    {% translate "My inventory" %}
 {% endblock %}
 
 {% block content %}
     <div class="flex flex-col w-full px-4 max-w-5xl self-start">
 
         <!-- Page Header -->
-        <c-page-header title="My inventory" hide_back_button="true" />
+        <c-page-header title="{{ _("My inventory") |force_escape }}" hide_back_button="true" />
 
         <!-- Control Row: scope control + primary action -->
         <div class="flex items-center gap-3 mb-6">
             <c-scope-control :segments="scope_segments" />
             <a href="{% url 'item-create' %}"
                class="btn btn-primary flex-shrink-0 ml-auto">
-                Add item
+                {% translate "Add item" %}
             </a>
         </div>
 
@@ -32,42 +32,42 @@
             <!-- Empty State: Lending -->
             <div class="flex flex-col items-center justify-center py-12 px-4">
                 <img src="{% static 'users/inventory/inventory-no-items.png' %}"
-                     alt="A picture of a watering can with flowers"
+                     alt="{{ _("A picture of a watering can with flowers") |force_escape }}"
                      class="w-32 h-32 mb-6">
                 <p class="text-gray-800 text-xl text-center font-semibold mb-2">
-                    You have nothing out to lend right now.
+                    {% translate "You have nothing out to lend right now." %}
                 </p>
                 <p class="text-gray-600 text-center mb-6">
-                    Add an item to start sharing.
+                    {% translate "Add an item to start sharing." %}
                 </p>
-                <a href="{% url 'item-create' %}" class="btn btn-primary">Add item</a>
+                <a href="{% url 'item-create' %}" class="btn btn-primary">{% translate "Add item" %}</a>
             </div>
         {% elif active_scope == "borrowing" %}
             <!-- Empty State: Borrowing -->
             <div class="flex flex-col items-center justify-center py-12 px-4">
                 <img src="{% static 'users/inventory/inventory-no-items.png' %}"
-                     alt="A picture of a watering can with flowers"
+                     alt="{{ _("A picture of a watering can with flowers") |force_escape }}"
                      class="w-32 h-32 mb-6">
                 <p class="text-gray-800 text-xl text-center font-semibold mb-2">
-                    You're not borrowing anything right now.
+                    {% translate "You're not borrowing anything right now." %}
                 </p>
                 <p class="text-gray-600 text-center mb-6">
-                    Items you request or borrow will show up here.
+                    {% translate "Items you request or borrow will show up here." %}
                 </p>
             </div>
         {% else %}
             <!-- Empty State: All -->
             <div class="flex flex-col items-center justify-center py-12 px-4">
                 <img src="{% static 'users/inventory/inventory-no-items.png' %}"
-                     alt="A picture of a watering can with flowers"
+                     alt="{{ _("A picture of a watering can with flowers") |force_escape }}"
                      class="w-32 h-32 mb-6">
                 <p class="text-gray-800 text-xl text-center font-semibold mb-2">
-                    You have no items yet.
+                    {% translate "You have no items yet." %}
                 </p>
                 <p class="text-gray-600 text-center mb-6">
-                    Add an item to start sharing.
+                    {% translate "Add an item to start sharing." %}
                 </p>
-                <a href="{% url 'item-create' %}" class="btn btn-primary">Add item</a>
+                <a href="{% url 'item-create' %}" class="btn btn-primary">{% translate "Add item" %}</a>
             </div>
         {% endif %}
     </div>

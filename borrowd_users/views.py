@@ -19,6 +19,7 @@ from django.http import (
 )
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.generic import CreateView
 
@@ -82,7 +83,7 @@ def build_profile_context(
         "profile_stats": [
             ProfileStat(
                 value=safe_count(Transaction.get_successful_borrows(subject_user)),
-                description="Successful borrows",
+                description=_("Successful borrows"),
                 text_class="text-success",
                 icon_bg_class="bg-success/10",
                 icon_class="w-4 h-4 text-success",
@@ -90,7 +91,7 @@ def build_profile_context(
             ),
             ProfileStat(
                 value=safe_count(Transaction.get_successful_lends(subject_user)),
-                description="Successful lends",
+                description=_("Successful lends"),
                 text_class="text-success",
                 icon_bg_class="bg-success/10",
                 icon_class="w-4 h-4 text-success",
@@ -98,7 +99,7 @@ def build_profile_context(
             ),
             ProfileStat(
                 value=safe_count(Transaction.get_items_given_away(subject_user)),
-                description="Items given away",
+                description=_("Items given away"),
                 text_class="text-info",
                 icon_bg_class="bg-info/10",
                 icon_class="w-4 h-4 text-info",
@@ -106,7 +107,7 @@ def build_profile_context(
             ),
             ProfileStat(
                 value=safe_count(Transaction.get_pending_return_requests(subject_user)),
-                description="Item returns requested",
+                description=_("Item returns requested"),
                 text_class="text-warning",
                 icon_bg_class="bg-warning/10",
                 icon_class="w-4 h-4 text-warning",
@@ -114,7 +115,7 @@ def build_profile_context(
             ),
             ProfileStat(
                 value=safe_count(Transaction.get_past_disputes(subject_user)),
-                description="Past disputes",
+                description=_("Past disputes"),
                 text_class="text-error",
                 icon_bg_class="bg-error/10",
                 icon_class="w-4 h-4 text-error",
@@ -192,7 +193,7 @@ def profile_view(request: HttpRequest) -> HttpResponse:
         if form.is_valid():
             form.instance.updated_by = user
             form.save()
-            messages.success(request, "Profile updated")
+            messages.success(request, _("Profile updated"))
             return redirect("profile")
     else:
         form = ProfileUpdateForm(instance=profile)
@@ -242,13 +243,13 @@ def delete_profile_photo_view(request: HttpRequest) -> JsonResponse:
         return JsonResponse(
             {
                 "success": True,
-                "message": "You deleted your profile picture.",
+                "message": _("You deleted your profile picture."),
                 "full_name": profile.full_name(),
             }
         )
 
     return JsonResponse(
-        {"success": False, "message": "No profile picture to delete."},
+        {"success": False, "message": _("No profile picture to delete.")},
         status=400,
     )
 
@@ -267,7 +268,7 @@ def upload_profile_photo_view(request: HttpRequest) -> JsonResponse:
 
     form = ProfilePhotoUploadForm(request.POST, request.FILES)
     if not form.is_valid():
-        message = next(iter(form.errors.get("image", [])), "Invalid image.")
+        message = next(iter(form.errors.get("image", [])), _("Invalid image."))
         return JsonResponse({"success": False, "message": message}, status=400)
 
     # Assign and save the new image first, then let django-cleanup remove the
@@ -283,7 +284,7 @@ def upload_profile_photo_view(request: HttpRequest) -> JsonResponse:
     return JsonResponse(
         {
             "success": True,
-            "message": "Profile photo updated.",
+            "message": _("Profile photo updated."),
             "image_url": profile.image.url,
         }
     )
@@ -405,19 +406,19 @@ def inventory_view(request: HttpRequest) -> HttpResponse:
     base_url = reverse("profile-inventory")
     scope_segments = [
         {
-            "label": "All",
+            "label": _("All"),
             "url": f"{base_url}?scope=all",
             "count": len(all_cards),
             "selected": scope == "all",
         },
         {
-            "label": "Lending",
+            "label": _("Lending"),
             "url": f"{base_url}?scope=lending",
             "count": len(lending_cards),
             "selected": scope == "lending",
         },
         {
-            "label": "Borrowing",
+            "label": _("Borrowing"),
             "url": f"{base_url}?scope=borrowing",
             "count": len(borrowing_cards),
             "selected": scope == "borrowing",
@@ -499,7 +500,7 @@ def delete_account_view(request: HttpRequest) -> HttpResponse:
 
     if request.POST.get("confirm_username", "").strip() != user.username:
         messages.error(
-            request, "That username didn't match, so your account was not deleted."
+            request, _("That username didn't match, so your account was not deleted.")
         )
         return redirect("settings-account")
 
@@ -545,7 +546,7 @@ class CustomSignupView(CreateView[BorrowdUser, CustomSignupForm]):
         login(self.request, user, backend="django.contrib.auth.backends.ModelBackend")
 
         messages.success(
-            self.request, "Welcome! Your account has been created successfully."
+            self.request, _("Welcome! Your account has been created successfully.")
         )
 
         next_url = self.request.POST.get("next") or self.request.GET.get("next")
@@ -558,7 +559,7 @@ class CustomSignupView(CreateView[BorrowdUser, CustomSignupForm]):
         """
         Handle form validation errors.
         """
-        messages.error(self.request, "Please correct the errors below.")
+        messages.error(self.request, _("Please correct the errors below."))
         return super().form_invalid(form)
 
 

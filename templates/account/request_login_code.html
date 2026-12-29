@@ -31,7 +31,7 @@
                       type="email"
                       name="email"
                       id="id_email"
-                      placeholder="Email"
+                      placeholder="{{ _("Email") |force_escape }}"
                       value="{{ form.email.value|default:'' }}"
                       autocomplete="email"
                       errors="{{ form.email.errors|join:', ' }}" />

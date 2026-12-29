@@ -1,6 +1,8 @@
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.template.defaultfilters import filesizeformat
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from PIL import Image
 
 MAX_PHOTO_SIZE_BYTES = 10 * 1024 * 1024  # 10MB
@@ -30,8 +32,11 @@ def validate_image_size(image: UploadedFile) -> None:
     """Validate that an uploaded image doesn't exceed the maximum file size."""
     if image.size and image.size > MAX_PHOTO_SIZE_BYTES:
         raise forms.ValidationError(
-            f"File size must be under {filesizeformat(MAX_PHOTO_SIZE_BYTES)}. "
-            f"Your file is {filesizeformat(image.size)}."
+            _("File size must be under %(max_size)s. Your file is %(size)s.")
+            % {
+                "max_size": filesizeformat(MAX_PHOTO_SIZE_BYTES),
+                "size": filesizeformat(image.size),
+            }
         )
 
 
@@ -59,13 +64,24 @@ def validate_image_dimensions(image: UploadedFile) -> None:
             width, height = opened.size
     except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
         raise forms.ValidationError(
-            f"Image dimensions are too large. Max is {MAX_IMAGE_MEGAPIXELS} megapixels."
+            ngettext(
+                "Image dimensions are too large. Max is %(max)d megapixel.",
+                "Image dimensions are too large. Max is %(max)d megapixels.",
+                MAX_IMAGE_MEGAPIXELS,
+            )
+            % {"max": MAX_IMAGE_MEGAPIXELS}
         ) from exc
     finally:
         image.seek(0)
 
     if width * height > MAX_IMAGE_PIXELS:
         raise forms.ValidationError(
-            f"Image dimensions are too large ({width}x{height}px). "
-            f"Max is {MAX_IMAGE_MEGAPIXELS} megapixels."
+            ngettext(
+                "Image dimensions are too large (%(width)dx%(height)dpx). "
+                "Max is %(max)d megapixel.",
+                "Image dimensions are too large (%(width)dx%(height)dpx). "
+                "Max is %(max)d megapixels.",
+                MAX_IMAGE_MEGAPIXELS,
+            )
+            % {"width": width, "height": height, "max": MAX_IMAGE_MEGAPIXELS}
         )

@@ -171,7 +171,7 @@
                             </legend>
                             {% translate "No file chosen" as no_file_label %}
                             <label class="border border-base-content/20 rounded flex items-center w-full cursor-pointer bg-primary-content hover:bg-base-200/40 transition-colors h-10 overflow-hidden focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
-                                <span class="inline-flex items-center justify-center self-stretch bg-base-200 font-semibold text-sm px-4 shrink-0">Choose file</span>
+                                <span class="inline-flex items-center justify-center self-stretch bg-base-200 font-semibold text-sm px-4 shrink-0">{% translate "Choose file" %}</span>
                                 <span class="text-base-content/50 text-sm truncate px-4"
                                       x-text="selectedFileName || '{{ no_file_label|escapejs }}'"></span>
                                 <input type="file"
@@ -257,7 +257,7 @@
                                     {% translate "Add Photo" %}
                                 </legend>
                                 <label class="border border-base-content/20 rounded flex items-center w-full cursor-pointer bg-primary-content hover:bg-base-200/40 transition-colors h-10 overflow-hidden">
-                                    <span class="inline-flex items-center justify-center self-stretch bg-base-200 font-semibold text-sm px-4 shrink-0">Choose file</span>
+                                    <span class="inline-flex items-center justify-center self-stretch bg-base-200 font-semibold text-sm px-4 shrink-0">{% translate "Choose file" %}</span>
                                     <span class="text-base-content/50 text-sm truncate px-4">{% translate "No file chosen" %}</span>
                                     {# Picker input — no name, so it is never submitted. Cleared after each selection. #}
                                     <input type="file"

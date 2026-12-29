@@ -15,8 +15,9 @@ own legend adds space above it that the other sides don't have. #}
 {% block auth_intro %}
     <div class="flex flex-col items-center gap-3 mb-1 md:mb-2">
         <div class="w-64 short-screen:w-44 very-short-screen:hidden aspect-[714/523] overflow-hidden">
+            {% translate "Borrow'd illustration" as illustration_alt %}
             <img src="{% static 'auth/landing-page-img.png' %}"
-                 alt="Borrow'd illustration"
+                 alt="{{ illustration_alt|force_escape }}"
                  class="w-[105.04%] max-w-none -translate-x-[3.47%] -translate-y-[10.93%]" />
         </div>
 
