@@ -6,6 +6,7 @@ from faker import Faker
 from pages.group_create_page import GroupCreatePage
 from pages.auth_flow import AuthFlow
 from pages.group_details_page import GroupDetails
+from pages.group_flow import create_group_and_get_invite_link
 from pages.group_invite_page import GroupInvitePage
 from pages.group_join_landing_page import GroupJoinLandingPage
 from pages.group_join_page import GroupJoinPage
@@ -62,26 +63,7 @@ def test_invite_link_landing_page_for_logged_out_visitor(
     group_name = f"E2E {fake.company()[:25]} {uuid4().hex[:8]}"
 
     with allure.step("Moderator creates a group and copies its invite link"):
-        user_page.goto(f"{base_url}/groups/")
-        groups = GroupsPage(user_page)
-        groups.expect_opened()
-        groups.click_create_group_button()
-
-        create = GroupCreatePage(user_page)
-        create.expect_opened()
-        create.fill_group_name(group_name)
-        create.fill_group_description(fake.text(max_nb_chars=200))
-        create.click_create_group_button()
-
-        user_page.goto(f"{base_url}/groups/")
-        groups.click_group_by_name(group_name)
-        details = GroupDetails(user_page)
-        details.expect_opened()
-        details.click_get_invite_link()
-
-        invite = GroupInvitePage(user_page)
-        invite.expect_opened()
-        join_url = invite.get_join_url()
+        join_url = create_group_and_get_invite_link(user_page, base_url, group_name)
 
     with allure.step("Logged-out visitor opens the link and sees the landing page"):
         anonymous_page.goto(join_url)
