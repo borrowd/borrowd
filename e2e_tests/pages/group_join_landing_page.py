@@ -24,3 +24,6 @@ class GroupJoinLandingPage:
 
     def click_login(self):
         self.login_button.click()
+
+    def click_sign_up(self):
+        self.signup_button.click()

@@ -16,6 +16,7 @@ class AuthFlow:
         self.submit_button = page.get_by_role(
             "button", name=re.compile("sign in|log in|login", re.IGNORECASE)
         ).first
+        self.sign_up_link = page.get_by_role("link", name="Sign up", exact=True)
         self.hamburger_button = page.locator("label[for='main-drawer']").first
         self.logout_button = page.get_by_role("button", name="Log out")
 
@@ -69,6 +70,10 @@ class AuthFlow:
         self.password_input.fill(password)
         expect(self.submit_button).to_be_visible()
         self.submit_button.click()
+
+    def click_sign_up(self):
+        expect(self.sign_up_link).to_be_visible()
+        self.sign_up_link.click()
 
     def open_sidebar(self):
         expect(self.hamburger_button).to_be_visible()
