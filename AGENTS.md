@@ -94,6 +94,7 @@ Repo-local `PostToolUse` hooks (configured in `.claude/settings.json`, scripts i
 - `borrowd_groups/` — `BorrowdGroup`, `Membership` (with group sharing + lifecycle status)
 - `borrowd_items/` — `Item`, `ItemCategory`, `ItemPhoto`, `Transaction`, `AvailabilitySubscription`
 - `borrowd_badges/` — `Badge` (choices enum of every badge, with unlock criteria in `BADGE_CRITERIA`), `UserBadge` (earned-badge records) — profile gamification layer
+- `borrowd_analytics/` — `QuerySnapshot`, the daily saved results of the SQL queries in `docs/analytics/queries/`
 - `borrowd_notifications/` — Notification services on top of `django-notifications-hq`
 - `borrowd_beta/` — Beta-access wall (middleware, signup form, allowlist)
 - `borrowd_permissions/` — Object-level permission enums (`ItemOLP`, `BorrowdGroupOLP`) and view mixins (`LoginOr403PermissionMixin`, `LoginOr404PermissionMixin`)

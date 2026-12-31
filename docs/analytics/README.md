@@ -2,11 +2,36 @@
 
 Read-only SQL (PostgreSQL 17) that turns the activity data captured in
 [#632](https://github.com/borrowd/borrowd/issues/632) into Borrow'd's
-activity metrics. One file per metric lives in [`queries/`](queries/). There
-is no report command or dashboard: run the queries by hand against
-production.
+activity metrics. One file per metric lives in [`queries/`](queries/). They
+run [once a day](#daily-snapshots) in production, and you can also run them
+by hand. There is no dashboard yet.
 
-## Running a query
+## Daily snapshots
+
+The `capture-analytics-snapshots` cron in `.platform.app.yaml` runs
+`uv run manage.py capture_analytics_snapshots` every day at 09:10 UTC. It runs
+every file in `queries/` unchanged and saves each result as a
+`QuerySnapshot` (in `borrowd_analytics`): one row per query per UTC day.
+
+- **Safety:** each query runs in its own read-only transaction and is stopped
+  after 60 seconds.
+- **Failures:** a failing query is recorded in `error` and doesn't stop the
+  others. The command then exits with an error that names each failed query.
+- **Reruns:** running the command again on the same day replaces that day's
+  results. If the rerun fails, the earlier result is kept.
+- **History:** every day is kept, except for `group_health` and
+  `stale_requests`. Those list individual groups and transactions, so only
+  the latest successful result is kept.
+
+**Adding or changing a query:**
+
+- A new file is picked up automatically. If its rows describe individual
+  people, groups or transactions, add its name to `LATEST_ONLY_QUERIES` in
+  `borrowd_analytics/services.py`.
+- The daily run uses the file's own `params`, so end dates need to move with
+  the date (`now()`), not be fixed.
+
+## Running a query by hand
 
 1. Open a tunnel to the production database with the Platform.sh CLI, for
    example `platform tunnel:single --relationship db`. It prints the local
@@ -207,4 +232,4 @@ Limitations:
 - Push and notification metrics (arrive with the PWA).
 - Environmental impact estimates; `handovers_by_category.sql` is an input to
   that methodology, not the methodology itself.
-- Any report command, dashboard or scheduled run.
+- A dashboard for the daily snapshots.
