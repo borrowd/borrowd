@@ -75,6 +75,7 @@ INSTALLED_APPS = [
     "borrowd_items",
     "borrowd_groups",
     "borrowd_badges",
+    "borrowd_analytics",
     "borrowd_messaging",
     "borrowd_community_requests",
     "notifications",  # Must be below apps that send notifications and above borrowd_notifications

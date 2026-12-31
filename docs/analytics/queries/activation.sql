@@ -19,7 +19,7 @@
 WITH params AS (
     SELECT
         timestamptz '2026-01-01 00:00:00+00' AS start_at,  -- signups from (inclusive); use the first of a month
-        timestamptz '2027-01-01 00:00:00+00' AS end_at,    -- signups until (exclusive); use the first of a month
+        now() AS end_at,  -- signups until (exclusive); the current month shows as a partial month
         now() AS as_of,
         timestamptz '2026-10-26 00:00:00+00' AS history_complete_from
 ),
